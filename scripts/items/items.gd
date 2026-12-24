@@ -18,6 +18,16 @@ const STAT_NAMES := {"damage": "Obrażenia", "armor": "Pancerz", "life": "Życie
 
 ## Pola: nazwa, miejsce, model, rzadkość, kolory (główny, ozdoby, stały), statystyki.
 const ALL := {
+	"sword_wood": {"classes": ["knight"], "name": "Drewniany miecz", "slot": "weapon", "model": "sword", "model3d": "sword_wood", "rarity": 0,
+		"colors": ["a87a4a", "7a5430", "4a3020"], "stats": {"damage": 5}},
+	"knife_old": {"classes": ["traveler"], "name": "Stary nóż", "slot": "weapon", "model": "sword", "model3d": "knife", "rarity": 0,
+		"colors": ["85807c", "5a3f2a", "4a3020"], "stats": {"damage": 5}},
+	"stick": {"classes": ["mage"], "name": "Kawałek patyka", "slot": "weapon", "model": "staff", "model3d": "stick", "rarity": 0,
+		"colors": ["6b4a30", "8a6a48", "8fd8ff"], "stats": {"damage": 4, "mana": 10}},
+	"bow_plain": {"classes": ["ranger"], "name": "Prosty łuk", "slot": "weapon", "model": "bow", "model3d": "bow_simple", "rarity": 0,
+		"colors": ["7a5534", "6b4a30", "d8cdb0"], "stats": {"damage": 5}},
+	"shield_plank": {"classes": ["traveler", "knight"], "name": "Tarcza z desek", "slot": "shield", "model": "shield_round", "model3d": "shield_wood", "rarity": 0,
+		"colors": ["8a6238", "5e5a58", "4a3020"], "stats": {"armor": 3}},
 	"sword_guard": {"classes": ["traveler", "knight"], "name": "Miecz strażnika", "slot": "weapon", "model": "sword", "rarity": 0,
 		"colors": ["9a9ea8", "8a6a34", "4a3020"], "stats": {"damage": 12}},
 	"sword_black": {"classes": ["traveler", "knight"], "name": "Ostrze Czarnej Straży", "slot": "weapon", "model": "sword", "rarity": 3,

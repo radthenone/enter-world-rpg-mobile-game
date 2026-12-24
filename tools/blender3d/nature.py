@@ -1,144 +1,123 @@
-"""Las: drzewa, krzaki, trawa i głazy do rozsiewania w grze (MultiMesh), z atlasem listowia.
+"""Rysunkowa przyroda do rozsiewania w grze (MultiMesh): drzewa, krzaki, trawa, kwiaty, głazy i grzyby.
 
-Użycie: python nature.py KATALOG_MODELI KATALOG_TEKSTUR
-Kolor wierzchołka: r to zacienienie (ciemniej przy pniu), g to siła kołysania na wietrze.
-Materiały: leaf (atlas foliage.png, z przezroczystością), bark i rock (zwykłe tekstury miasteczka).
+Użycie: python nature.py KATALOG_MODELI
+Bez tekstur: kolor wierzchołka to barwa, a jego alfa to siła kołysania na wietrze. Materiał „leaf” lub „solid”.
 """
 import math, os, random, sys
 import numpy as np
-import bpy
-from PIL import Image, ImageDraw, ImageFilter
+import bpy, bmesh
 
-OUT, TEX = sys.argv[1], sys.argv[2]
-SIDE = 1024
-# atlas 2 x 2: gałąź świerku, trawa, paproć, krzak
-CELL = dict(spruce=(0, 0), grass=(1, 0), fern=(0, 1), bush=(1, 1))
-
-def atlas():
-    """Rysowane w poczwórnej wielkości, żeby igły miały gładkie brzegi."""
-    k = 2; n = SIDE // 2 * k; r = random.Random(3); sheet = Image.new("RGBA", (SIDE, SIDE))
-    shade = lambda c, a: tuple(int(max(0, min(255, q * a))) for q in c) + (255,)
-    def cell(name, back, draw):
-        im = Image.new("RGBA", (n, n), back + (0,)); draw(ImageDraw.Draw(im), im); im = im.resize((n // k, n // k), Image.LANCZOS); a = np.asarray(im).copy()
-        # kolor wychodzi poza krawędź, żeby przy zmniejszaniu nie robiły się ciemne obwódki
-        solid = a[..., 3] > 40; blur = Image.fromarray(np.dstack([a[..., :3] * solid[..., None], solid * 255]).astype(np.uint8)); acc = np.asarray(blur.filter(ImageFilter.GaussianBlur(6))).astype(float)
-        fill = acc[..., :3] / np.maximum(acc[..., 3:] / 255, .02); a[~solid, :3] = np.clip(fill[~solid], 0, 255); a[acc[..., 3] < 6, :3] = back
-        x, y = CELL[name]; sheet.paste(Image.fromarray(a), (x * n // k, y * n // k))
-    def spruce(d, im):      # gałąź rośnie od lewej (pień) do prawej, z odnogami
-        def twig(x, y, ang, ln, lvl):
-            steps = int(ln / 5)
-            for i in range(steps):
-                t = i / steps; px, py = x + math.cos(ang) * ln * t, y + math.sin(ang) * ln * t
-                for sg in (-1, 1):
-                    q = ang + sg * r.uniform(.6, 1.05); l = (34 if lvl else 40) * (1 - .55 * t) * r.uniform(.7, 1.15); c = shade((52, 74, 50) if r.random() > .25 else (78, 98, 62), r.uniform(.55, 1.25))
-                    d.line((px, py, px + math.cos(q) * l, py + math.sin(q) * l), c, 5)
-            d.line((x, y, x + math.cos(ang) * ln, y + math.sin(ang) * ln), shade((74, 54, 38), .9), 9 if not lvl else 5)
-        for i in range(13):
-            t = .06 + .8 * i / 13; ln = n * .43 * (1 - t) ** .7 * (.55 + 1.2 * min(1, t * 3)) * .8
-            for sg in (-1, 1): twig(n * t, n / 2, sg * r.uniform(.75, .95), ln, 1)
-        twig(4, n / 2, 0, n * .93, 0)
-    def grass(d, im):
-        for i in range(120):
-            x = n * r.gauss(.5, .13); h = n * r.uniform(.35, .95); b = r.gauss(0, .24) + (x / n - .5) * .9; w = r.uniform(5, 10); c = shade(r.choice(((86, 92, 48), (62, 74, 38), (112, 100, 62), (52, 62, 36))), r.uniform(.6, 1.15)); pts, q = [], []
-            for j in range(9): t = j / 8; px = x + b * n * .6 * t * t; py = n - h * t * (1 - .15 * abs(b) * t); ww = w * (1 - t) ** .7; pts.append((px - ww, py)); q.append((px + ww, py))
-            d.polygon(pts + q[::-1], c)
-    def fern(d, im):
-        for a in (-1.05, -.62, -.2, .2, .62, 1.05):
-            ln = n * r.uniform(.72, .9); x, y = n / 2, n * .99
-            for j in range(60):
-                t = j / 60; ang = -math.pi / 2 + a * (.6 + .9 * t); x += math.cos(ang) * ln / 60; y += math.sin(ang) * ln / 60; l = n * .13 * math.sin(math.pi * min(1, t * 1.05 + .06)) ** .8
-                for sg in (-1, 1): q = ang + sg * 1.15; c = shade((66, 88, 44), r.uniform(.55, 1.2)); d.line((x, y, x + math.cos(q) * l, y + math.sin(q) * l), c, 8)
-    def bush(d, im):
-        for i in range(70):
-            a = r.uniform(-2.7, -.45); l = n * r.uniform(.3, .85); x, y = n / 2 + r.gauss(0, n * .05), n
-            for j in range(12):
-                a += r.gauss(0, .16); nx, ny = x + math.cos(a) * l / 12, y + math.sin(a) * l / 12; d.line((x, y, nx, ny), shade((66, 50, 40), r.uniform(.5, 1)), max(2, 9 - j)); x, y = nx, ny
-                if j > 3 and r.random() < .75: s = r.uniform(9, 20); q = r.uniform(0, 6.3); c = shade(r.choice(((84, 58, 34), (70, 74, 40), (98, 50, 32))), r.uniform(.6, 1.2)); d.polygon([(x + math.cos(q + e) * s * f, y + math.sin(q + e) * s * f) for e, f in ((0, 1.2), (1.4, .5), (3.14, 1), (4.9, .5))], c)
-    cell("spruce", (44, 60, 42), spruce); cell("grass", (70, 76, 42), grass); cell("fern", (56, 74, 40), fern); cell("bush", (66, 58, 38), bush)
-    sheet.save(os.path.join(TEX, "foliage.png"))
+OUT = sys.argv[1]
+unit = lambda v: np.asarray(v, float) / (np.linalg.norm(v) + 1e-12)
+def rgb(h): return np.array([((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5)])
+def ico(sub):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1); r = np.array([v.co for v in bm.verts]), [tuple(v.index for v in f.verts) for f in bm.faces]; bm.free(); return r
 
 class Mesh:
-    def __init__(s): s.p = {}
-    def add(s, mat, V, N, UV, C, F):
-        q = s.p.setdefault(mat, [[], [], [], [], [], 0]); o = q[5]
-        for a, b in zip(q, (V, N, UV, C)): a.append(np.asarray(b, float))
-        q[4] += [tuple(i + o for i in f) for f in F]; q[5] += len(V)
-    def tube(s, pts, rad, n=7, mat="bark", sway=(0, 0), uv=.9):
-        P = np.array(pts, float); m = len(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); a = np.cross(T[0], (0, 0, 1) if abs(T[0][2]) < .9 else (1, 0, 0)); V, N, U, C = [], [], [], []; ln = 0
+    def __init__(s): s.V, s.N, s.C, s.F, s.M = [], [], [], [], []
+    def add(s, V, N, C, sway, F, mat="solid"):
+        o = sum(len(v) for v in s.V); n = len(V); s.V.append(np.asarray(V, float)); s.N.append(np.asarray(N, float)); s.C.append(np.concatenate([np.broadcast_to(C, (n, 3)), np.broadcast_to(np.asarray(sway, float).reshape(-1, 1), (n, 1))], 1))
+        s.F += [tuple(i + o for i in f) for f in F]; s.M += [0 if mat == "solid" else 1] * len(F)
+    def tube(s, pts, rad, color, n=7, sway=0.0):
+        P = np.array(pts, float); m = len(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); a = np.cross(T[0], (0, 0, 1) if abs(T[0][2]) < .9 else (1, 0, 0)); V, N = [], []
         for i in range(m):
-            a = a - T[i] * (a @ T[i]); a /= np.linalg.norm(a); b = np.cross(T[i], a); ln += np.linalg.norm(P[i] - P[i - 1]) if i else 0
-            for k in range(n + 1): q = 2 * math.pi * k / n; d = a * math.cos(q) + b * math.sin(q); V.append(P[i] + d * rad[i]); N.append(d); U.append((ln / uv, k / n * max(1, round(6.28 * max(rad) / uv)))); C.append((.75, sway[0] + (sway[1] - sway[0]) * i / (m - 1), 0, 1))
-        w = n + 1; F = [(i * w + k, i * w + k + 1, (i + 1) * w + k + 1, (i + 1) * w + k) for i in range(m - 1) for k in range(n)]
-        v = np.array(V); f = F[0]
+            a = unit(a - T[i] * (a @ T[i])); b = np.cross(T[i], a)
+            for k in range(n): q = 2 * math.pi * k / n; d = a * math.cos(q) + b * math.sin(q); V.append(P[i] + d * rad[i]); N.append(d)
+        F = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(m - 1) for k in range(n)]; v = np.array(V); f = F[0]
         if np.cross(v[f[1]] - v[f[0]], v[f[2]] - v[f[0]]) @ N[0] < 0: F = [f[::-1] for f in F]
-        s.add(mat, V, N, U, C, F)
-    def card(s, cell, rows, normal, shade, sway, flip=False):
-        """rows: [(lewy, prawy) ...] od nasady do końca; tekstura biegnie w tę samą stronę."""
-        x, y = CELL[cell]; V, N, U, C = [], [], [], []; m = len(rows) - 1; e = .012
-        for i, (l, r) in enumerate(rows):
-            t = i / m
-            for p, side in ((l, 0), (r, 1)):
-                uv = (t, side) if cell == "spruce" else (side, 1 - t); uv = [e + (1 - 2 * e) * q for q in uv]
-                V.append(p); N.append(normal(np.asarray(p))); U.append(((x + uv[0]) / 2, 1 - (y + uv[1]) / 2)); C.append((shade[0] + (shade[1] - shade[0]) * t, sway[0] + (sway[1] - sway[0]) * t, 0, 1))
-        s.add("leaf", V, N, U, C, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(m)])
+        s.add(V, N, color, np.repeat(np.broadcast_to(sway, (m,)), n), F)
+    def puff(s, c, r, light, dark, rng, sub=2, leaves=46, flat=.86, sway=.5, z0=None, z1=None):
+        """Kępa liści: pofalowana kula z wystającymi listkami, ciemniejsza od spodu."""
+        P, F = ico(sub); q = rng.uniform(0, 9); c = np.array(c, float); bump = 1 + .07 * np.sin(P[:, 0] * 6 + q) * np.sin(P[:, 1] * 5 + q * 2) + .06 * np.sin(P[:, 2] * 7 + q); V = P * bump[:, None] * r * (1, 1, flat) + c
+        z0 = c[2] - r if z0 is None else z0; z1 = c[2] + r if z1 is None else z1; tone = lambda z: np.clip((z - z0) / (z1 - z0), 0, 1)[:, None]; col = lambda V_: dark + (light - dark) * np.floor(tone(V_[:, 2]) * 3.99) / 3
+        s.add(V, P, col(V), sway, F, "leaf"); lv, ln, lc, lf = [], [], [], []
+        for k in range(leaves):
+            d = unit([rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(.25, .8)]); p = c + d * r * (1, 1, flat) * 1.0; t = unit(np.cross(d, unit([rng.gauss(0, 1) for _ in range(3)]))); b = np.cross(d, t); L = r * rng.uniform(.2, .34); o = len(lv)
+            for e in (p - t * L * .5 - d * .03, p + b * L * .3 + d * L * .3, p + t * L * .9 + d * L * .35, p - b * L * .3 + d * L * .3): lv.append(e); ln.append(d)
+            lf += [(o, o + 1, o + 2, o + 3)]
+        if lv: s.add(lv, ln, col(np.array(lv)) * 1.12, sway * 1.2, lf, "leaf")
     def build(s, name):
-        V, N, U, C, F, mi, n = [], [], [], [], [], [], 0; me = bpy.data.meshes.new(name)
-        for k, (mat, q) in enumerate(s.p.items()):
-            V += q[0]; N += q[1]; U += q[2]; C += q[3]; F += [tuple(i + n for i in f) for f in q[4]]; mi += [k] * len(q[4]); n += q[5]; me.materials.append(bpy.data.materials.get(mat) or bpy.data.materials.new(mat))
-        V, N, U, C = (np.concatenate(q) for q in (V, N, U, C)); me.from_pydata(V.tolist(), [], F); me.update(); me.polygons.foreach_set("material_index", mi); me.polygons.foreach_set("use_smooth", [True] * len(F)); vi = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", vi)
-        me.uv_layers.new(name="UVMap").data.foreach_set("uv", U[vi].astype(np.float32).ravel()); me.normals_split_custom_set_from_vertices((N / np.linalg.norm(N, axis=1, keepdims=True)).tolist()); a = me.color_attributes.new("c", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", C.astype(np.float32).ravel()); me.color_attributes.active_color = a
-        ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); print(name, sum(len(f) - 2 for f in F), "trójkątów")
+        me = bpy.data.meshes.new(name); V, N, C = (np.concatenate(q) for q in (s.V, s.N, s.C)); me.from_pydata(V.tolist(), [], s.F); me.update(); used = sorted(set(s.M))
+        for k in used: m = ("solid", "leaf")[k]; me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        me.polygons.foreach_set("material_index", [used.index(k) for k in s.M]); me.polygons.foreach_set("use_smooth", [True] * len(s.F)); me.normals_split_custom_set_from_vertices((N / np.linalg.norm(N, axis=1, keepdims=True)).tolist())
+        a = me.color_attributes.new("c", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", C.astype(np.float32).ravel()); me.color_attributes.active_color = a; bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me)); print(name, sum(len(f) - 2 for f in s.F), "trójkątów")
 
-unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
-def spruce(name, h, spread, seed, bare=.1):
-    r = random.Random(seed); m = Mesh(); lean = np.array([r.uniform(-.03, .03), r.uniform(-.03, .03)]); axis = lambda z: np.array([lean[0] * z * z / h, lean[1] * z * z / h, z])
-    m.tube([axis(h * t) - (0, 0, .15 * (t == 0)) for t in np.linspace(0, .98, 8)], [h * .026 * (1 - t) ** .8 + .008 + (.05 if t == 0 else 0) for t in np.linspace(0, .98, 8)], 7, sway=(0, .6))
-    rows = int(h * 2.5); normal = lambda p: unit((p[0], p[1], .45 * spread + .3 * p[2] / h))
-    for i in range(rows):
-        t = i / (rows - 1); z = h * (bare + (.97 - bare) * t); R = spread * (1 - t) ** .85 * (.75 + .5 * r.random()) + .12; count = 7 if t < .6 else 5; a0 = r.uniform(0, 6.3)
-        for k in range(count):
-            a = a0 + 6.283 * k / count + r.uniform(-.25, .25); d = np.array([math.cos(a), math.sin(a), 0]); sd = np.array([-d[1], d[0], 0]); l = R * r.uniform(.75, 1.15); droop = .28 + .35 * (1 - t); base = axis(z); pts = []
-            for u in (0, .4, .75, 1): c = base + d * l * u + np.array([0, 0, l * (.16 * math.sin(u * 2.2) - droop * u ** 1.6)]); w = l * .44 * np.array([sd[0], sd[1], r.uniform(-.16, .16)]); pts.append((c - w, c + w))
-            m.card("spruce", pts, normal, (.28, 1.0), (.25 * t, .35 + .5 * t))
+BARK, BARK2, WHITE = rgb("#8a5c3c"), rgb("#5b4a63"), rgb("#efe8dc")
+def leafy(name, h, blobs, light, dark, bark, seed, r=.17):
+    g = random.Random(seed); m = Mesh(); light, dark = rgb(light), rgb(dark); lean = g.uniform(-.2, .2); top = np.array([lean, g.uniform(-.15, .15), h]); m.tube([(0, 0, -.1), (0, 0, .25), top * .45 + (.05, 0, 0), top], [r * 1.7, r * 1.05, r * .85, r * .5], bark, 8)
+    for k in range(5): a = k * 1.257 + g.uniform(-.3, .3); m.tube([(0, 0, .3), (math.cos(a) * r * 1.5, math.sin(a) * r * 1.5, .1), (math.cos(a) * r * 3, math.sin(a) * r * 3, -.05)], [r * .6, r * .5, .02], bark, 5)
+    zs = [b[2] - b[3] for b in blobs] + [b[2] + b[3] for b in blobs]
+    for x, y, z, q in blobs: m.tube([top * .7, (x * .6, y * .6, z - q * .3)], [r * .5, r * .3], bark, 5); m.puff((x, y, z), q, light, dark, g, z0=min(zs), z1=max(zs) * .95)
+    m.build(name)
+def spruce(name, light, dark, bark, seed):
+    g = random.Random(seed); m = Mesh(); light, dark = rgb(light), rgb(dark); m.tube([(0, 0, -.1), (0, 0, .4), (0, 0, 4.6)], [.26, .17, .04], bark, 7); tiers = 5
+    for k in range(tiers):
+        t = k / (tiers - 1); z = .75 + 3.7 * t; R = 1.5 * (1 - t) ** .85 + .38; H = 1.55 - .45 * t; n = 14; V, N, C = [], [], []; F = []
+        for i in range(n * 2):
+            a = math.pi * i / n + k * .4; pt = 1.0 if i % 2 == 0 else .74; rad = R * pt * g.uniform(.94, 1.06); V.append((math.cos(a) * rad, math.sin(a) * rad, z - (.16 if i % 2 == 0 else 0))); N.append((math.cos(a), math.sin(a), .25)); C.append(dark + (light - dark) * (.55 + .45 * t))
+        for i in range(n * 2): a = math.pi * i / n + k * .4; V.append((math.cos(a) * R * .48, math.sin(a) * R * .48, z + H * .5)); N.append((math.cos(a), math.sin(a), .5)); C.append(dark + (light - dark) * (.25 + .4 * t))
+        V.append((0, 0, z + H)); N.append((0, 0, 1)); C.append(light); w = n * 2; F = [(i, (i + 1) % w, w + (i + 1) % w, w + i) for i in range(w)] + [(w + i, w + (i + 1) % w, 2 * w) for i in range(w)] + [(i, (i + 1) % w, 2 * w)[::-1] for i in ()]
+        m.add(V, N, np.array(C), [.25 + .5 * t] * len(V), F, "leaf")
     m.build(name)
 def dead(name, h, seed):
-    r = random.Random(seed); m = Mesh()
+    g = random.Random(seed); m = Mesh()
     def grow(p, d, l, rad, lvl):
         pts, rs = [p], [rad]
-        for i in range(3): d = unit(d + np.array([r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-.3, .6)]) * .28); p = p + d * l / 3; pts.append(p); rs.append(rad * (1 - .2 * (i + 1)))
-        if lvl == 3: rs[-1] = .004
-        m.tube(pts, rs, max(3, 7 - 2 * lvl), sway=(.12 * lvl, .12 * (lvl + 1)))
-        if lvl < 3:
-            for k in range(3): a = r.uniform(0, 6.3); q = r.choice((1, 2, 3)) if k else 3; grow(pts[q], unit(d * .75 + np.array([math.cos(a), math.sin(a), r.uniform(-.1, .5)]) * .8), l * r.uniform(.6, .8), rs[q] * .72, lvl + 1)
-    grow(np.array([0, 0, -.1]), np.array([.08, .05, 1.]), h * .42, h * .042, 0)
-    for k in range(5): a = k * 1.26 + r.uniform(-.3, .3); R = h * .042; m.tube([(0, 0, .5), (math.cos(a) * R * 1.6, math.sin(a) * R * 1.6, .2), (math.cos(a) * R * 5, math.sin(a) * R * 5, -.02)], [R * .8, R * .5, .02], 5)
+        for i in range(3): d = unit(d + np.array([g.uniform(-1, 1), g.uniform(-1, 1), g.uniform(-.3, .6)]) * .34); p = p + d * l / 3; pts.append(p); rs.append(rad * (1 - .2 * (i + 1)))
+        if lvl == 2: rs[-1] = .01
+        m.tube(pts, rs, BARK2 * (1 - .12 * lvl), 7 - 2 * lvl, .08 * lvl)
+        if lvl < 2:
+            for k in range(3): a = g.uniform(0, 6.3); q = g.choice((1, 2, 3)) if k else 3; grow(pts[q], unit(d * .7 + np.array([math.cos(a), math.sin(a), g.uniform(-.1, .5)]) * .9), l * g.uniform(.6, .8), rs[q] * .7, lvl + 1)
+    grow(np.array([0, 0, -.1]), np.array([.08, .05, 1.]), h * .46, h * .055, 0)
+    for k in range(5): a = k * 1.26; R = h * .05; m.tube([(0, 0, .5), (math.cos(a) * R * 1.6, math.sin(a) * R * 1.6, .2), (math.cos(a) * R * 4.5, math.sin(a) * R * 4.5, -.05)], [R * .8, R * .5, .02], BARK2, 5)
     m.build(name)
-def tuft(name, cell, w, h, count, seed, out=.1):
-    r = random.Random(seed); m = Mesh()
-    for k in range(count):
-        a = math.pi * k / count + r.uniform(-.3, .3); d = np.array([math.cos(a), math.sin(a), 0]); s = np.array([-d[1], d[0], 0]) * out * r.uniform(.2, 1.5); q = r.uniform(.8, 1.15); rows = [(s - d * w * q / 2 + (0, 0, -.03), s + d * w * q / 2 + (0, 0, -.03)), (s * 1.6 - d * w * q / 2 + (0, 0, h * q * .5), s * 1.6 + d * w * q / 2 + (0, 0, h * q * .5)), (s * 3 - d * w * q / 2 + (0, 0, h * q), s * 3 + d * w * q / 2 + (0, 0, h * q))]
-        m.card(cell, rows, lambda p: np.array([p[0] * .5, p[1] * .5, 1.0]), (.35, 1.0), (0, 1))
+def blades(m, n, h, w, spread, low, high, g, lean=.35):
+    for k in range(n):
+        a = g.uniform(0, 6.283); d = np.array([math.cos(a), math.sin(a), 0]); s = np.array([-d[1], d[0], 0]); p = d * spread * g.random() ** .6; q = h * g.uniform(.6, 1.1); b = d * q * lean * g.uniform(.4, 1.3); V = [p - s * w, p + s * w, p + b * .35 + s * w * .75 + (0, 0, q * .55), p + b * .35 - s * w * .75 + (0, 0, q * .55), p + b + (0, 0, q)]
+        m.add(V, [(0, 0, 1)] * 5, np.array([low, low, (low + high) / 2, (low + high) / 2, high]), [0, 0, .5, .5, 1], [(0, 1, 2, 3), (3, 2, 4)], "leaf")
+def grass(name, low, high, seed): m = Mesh(); blades(m, 13, .36, .032, .22, rgb(low), rgb(high), random.Random(seed)); m.build(name)
+def flower(name, petal, heart, seed):
+    g = random.Random(seed); m = Mesh(); blades(m, 6, .26, .026, .16, rgb("#5fa63d"), rgb("#9bd35c"), g)
+    for k in range(4):
+        a = g.uniform(0, 6.283); p = np.array([math.cos(a), math.sin(a), 0]) * g.uniform(.03, .24); h = g.uniform(.24, .4); t = p * 1.25 + (0, 0, h); m.tube([p, t], [.008, .007], rgb("#5fa63d"), 3, [0, .9]); r = g.uniform(.055, .075)
+        for j in range(5): q = j * 1.2566 + a; d = np.array([math.cos(q), math.sin(q), .25]); s = np.array([-math.sin(q), math.cos(q), 0]); m.add([t, t + d * r * .7 + s * r * .5, t + d * r * 1.35, t + d * r * .7 - s * r * .5], [(0, 0, 1)] * 4, rgb(petal), .9, [(0, 1, 2, 3)], "leaf")
+        P, F = ico(1); m.add(P * .024 + t + (0, 0, .012), P, rgb(heart), .9, F)
     m.build(name)
-def rock(name, r0, seed, flat=.7):
-    import bmesh
-    r = random.Random(seed); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1); P = np.array([v.co for v in bm.verts])
-    for _ in range(14): n = unit([r.gauss(0, 1) for _ in range(3)]); d = r.uniform(.62, .9); P -= np.outer(np.clip(P @ n - d, 0, None), n)
-    P = P * (r.uniform(.9, 1.3), r.uniform(.8, 1.1), flat) * r0 + (0, 0, r0 * .22)
-    for v, p in zip(bm.verts, P): v.co = p
-    me = bpy.data.meshes.new("t"); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new("t", me); bpy.context.scene.collection.objects.link(o); d = o.modifiers.new("d", "DECIMATE"); d.ratio = .06; bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    m = Mesh()
-    for f in e.polygons:
-        V = np.array([e.vertices[i].co for i in f.vertices]); N = np.array([np.array(f.normal) * .75 + np.array(e.vertices[i].normal) * .25 for i in f.vertices]); a = np.abs(f.normal).argmax(); U = np.delete(V, a, 1) / 1.6; m.add("rock", V, N, U, np.tile((np.clip(.55 + .5 * V[:, 2:3] / r0, .4, 1)), 1).repeat(4, 1) * (1, 0, 0, 0) + (0, 0, 0, 1), [tuple(range(len(V)))])
+def fern(name):
+    g = random.Random(4); m = Mesh(); lo, hi = rgb("#3f8a45"), rgb("#7cc65a")
+    for k in range(8):
+        a = k * .785 + g.uniform(-.2, .2); d = np.array([math.cos(a), math.sin(a), 0]); s = np.array([-d[1], d[0], 0]); L = g.uniform(.5, .7); P = [d * L * t + np.array([0, 0, L * (.9 * t - .75 * t * t)]) for t in np.linspace(0, 1, 6)]; W = [.02, .1, .12, .1, .06, .004]; V = [p + s * w * e + (0, 0, -.25 * w) * np.array(abs(e)) for p, w in zip(P, W) for e in (-1, 0, 1)]
+        m.add(V, [(0, 0, 1)] * 18, np.array([lo + (hi - lo) * i / 5 for i in range(6) for _ in range(3)]), [i / 5 for i in range(6) for _ in range(3)], [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(5) for j in range(2)], "leaf")
+    m.build(name)
+def rock(name, r0, seed, flat, color="#b9b4c4"):
+    g = random.Random(seed); P, F = ico(3)
+    for _ in range(12): n = unit([g.gauss(0, 1) for _ in range(3)]); P = P - np.outer(np.clip(P @ n - g.uniform(.6, .85), 0, None), n)
+    P = P * (g.uniform(.9, 1.3), g.uniform(.8, 1.1), flat) * r0 + (0, 0, r0 * .22); m = Mesh(); me = bpy.data.meshes.new("t"); me.from_pydata(P.tolist(), [], F); o = bpy.data.objects.new("t", me); bpy.context.scene.collection.objects.link(o); d = o.modifiers.new("d", "DECIMATE"); d.ratio = .09; bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    for f in e.polygons: V = np.array([e.vertices[i].co for i in f.vertices]); n = np.array(f.normal); c = rgb(color) if n[2] < .72 else rgb("#8cc25a") * .6 + rgb(color) * .4; m.add(V, [n] * len(V), c * g.uniform(.92, 1.05), 0, [tuple(range(len(V)))])
     bpy.data.objects.remove(o); m.build(name)
+def bush(name): g = random.Random(9); m = Mesh(); [m.puff(p, q, rgb("#8fd158"), rgb("#3c8a4a"), g, 2, 30, .8, .4, 0, 1.0) for p, q in (((0, 0, .38), .5), ((.42, .1, .28), .36), ((-.36, .2, .3), .38), ((.05, -.38, .26), .34))]; m.build(name)
 def stump(name):
-    m = Mesh(); m.tube([(0, 0, -.1), (0, 0, .12), (.01, 0, .3), (.02, .01, .5)], [.42, .31, .27, .28], 10); a = np.linspace(0, 6.283, 11)[:-1]; m.add("bark", [(.02 + .28 * math.cos(q), .01 + .28 * math.sin(q), .5) for q in a], [(0, 0, 1)] * 10, [(math.cos(q) * .2, math.sin(q) * .2) for q in a], [(1, 0, 0, 1)] * 10, [tuple(range(10))])
-    for k in range(5): q = k * 1.3; m.tube([(.2 * math.cos(q), .2 * math.sin(q), .16), (.5 * math.cos(q), .5 * math.sin(q), .06), (.85 * math.cos(q + .2), .85 * math.sin(q + .2), -.05)], [.12, .08, .03], 5)
+    m = Mesh(); m.tube([(0, 0, -.1), (0, 0, .12), (.01, 0, .3), (.02, .01, .5)], [.42, .31, .27, .28], BARK, 10); a = np.linspace(0, 2 * math.pi, 11)[:-1]
+    for r, z, c in ((.28, .5, "#e8c691"), (.19, .503, "#d0a468"), (.15, .506, "#e8c691"), (.07, .509, "#d0a468")): m.add([(.02 + r * math.cos(q), .01 + r * math.sin(q), z) for q in a], [(0, 0, 1)] * 10, rgb(c), 0, [tuple(range(10))])
+    for k in range(5): q = k * 1.3; m.tube([(.2 * math.cos(q), .2 * math.sin(q), .16), (.5 * math.cos(q), .5 * math.sin(q), .06), (.85 * math.cos(q + .2), .85 * math.sin(q + .2), -.05)], [.12, .08, .03], BARK, 5)
+    m.build(name)
+def mushroom(name):
+    g = random.Random(6); m = Mesh()
+    for k in range(4):
+        a = k * 1.7; p = np.array([math.cos(a), math.sin(a), 0]) * (.05 + .06 * k); h = g.uniform(.14, .32); r = h * g.uniform(.42, .55); m.tube([p, p + (.01, 0, h)], [r * .24, r * .18], rgb("#d8d2f0"), 6); n = 10; V, N, C, F = [], [], [], []
+        for j, (q, z) in enumerate(((1, -.12), (.86, .3), (.5, .58), (0, .7))):
+            for i in range(n): b = 6.2832 * i / n; V.append(p + (.01 + math.cos(b) * r * q, math.sin(b) * r * q, h + z * r)); N.append((math.cos(b) * q, math.sin(b) * q, .3 + z)); C.append(rgb("#7ff0e4" if j else "#4fb7d8") * (1.5 if j else 1.2))
+        F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(3) for i in range(n)]; m.add(V, N, np.array(C), 0, F)
     m.build(name)
 
 if __name__ == "__main__":
-    bpy.ops.wm.read_factory_settings(use_empty=True); atlas()
-    spruce("spruce_a", 7.6, 1.9, 1); spruce("spruce_b", 5.6, 1.6, 2, .06); spruce("spruce_c", 9.4, 2.1, 3, .18); dead("dead_a", 6.0, 8); dead("dead_b", 5.0, 5)
-    tuft("grass", "grass", .75, .42, 3, 1); tuft("fern", "fern", 1.0, .6, 4, 2, .12); tuft("bush", "bush", 1.5, 1.15, 4, 3, .1)
-    rock("rock_a", .7, 1); rock("rock_b", .42, 2, .8); rock("rock_c", 1.25, 5, .95); stump("stump")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    leafy("oak_a", 2.7, [(0, 0, 3.7, 1.25), (1.05, .2, 3.05, .95), (-.95, .35, 3.1, .95), (.1, -1.0, 3.0, .95), (-.1, .95, 3.2, .9)], "#a6dd5c", "#3b8f4c", BARK, 1)
+    leafy("oak_b", 2.4, [(0, 0, 3.1, 1.2), (.85, -.4, 2.6, .85), (-.8, -.35, 2.65, .85), (0, .85, 2.7, .85)], "#c4e262", "#5a9f46", BARK, 2)
+    leafy("birch", 3.2, [(0, 0, 4.5, .85), (.2, .1, 3.6, 1.05), (-.35, -.2, 2.9, .9), (.45, -.25, 2.8, .75)], "#d3ec74", "#6fb04e", WHITE, 3, .12)
+    leafy("sakura", 2.3, [(0, 0, 3.3, 1.15), (1.1, .1, 2.8, .9), (-1.05, .25, 2.85, .9), (.05, -.95, 2.7, .85), (-.1, .95, 2.9, .85)], "#ffd3e2", "#e886b0", rgb("#7a4a4c"), 4)
+    spruce("spruce", "#6cc070", "#1f6e58", BARK, 5); spruce("spruce_dark", "#5b7f9a", "#2b3c62", BARK2, 6); dead("dead_a", 5.6, 8); dead("dead_b", 4.8, 5)
+    grass("grass", "#5aa83e", "#b4e066", 1); grass("grass_dark", "#4e6c74", "#7d9aa0", 2); flower("flower_a", "#ffffff", "#ffc93c", 3); flower("flower_b", "#ff7f9c", "#ffe27a", 4); fern("fern"); bush("bush")
+    rock("rock_a", .7, 1, .7); rock("rock_b", .42, 2, .8); rock("rock_c", 1.25, 5, .95); stump("stump"); mushroom("mushroom")
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "nature.glb"), export_format="GLB", export_yup=True, export_image_format="NONE", export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_animations=False)
     print("gotowe", os.path.getsize(os.path.join(OUT, "nature.glb")))

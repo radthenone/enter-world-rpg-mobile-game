@@ -1,10 +1,11 @@
-"""Kawałek miasteczka: rynek, karczma z wnętrzem, kościół, domy, cmentarz i wypalone światło.
+"""Kawałek miasteczka: rynek, karczma z wnętrzem, kościół, domy, cmentarz, las i wypalone światło dnia.
 
 Użycie: python town.py KATALOG_MODELI [próbki]
 Układ: metry, x na wschód, y na północ, z w górę. Kamera gry patrzy z południowego wschodu,
 więc widać ściany południowe i wschodnie.
-Zapisuje town.glb (światło w kolorze wierzchołków: pierwiastek z jasności / RANGE, alfa to odcień),
-ground_light.png (światło na ziemi), town.json (lampy i kolizje).
+Zapisuje town.glb (kolor wierzchołka: r słońce bez cienia, g otwarte niebo, b lampy, alfa to odcień),
+ground_light.png (to samo dla ziemi, alfa to mrok strefy), town.json (lampy, rośliny i kolizje).
+Posąg na rynku to gotowa siatka statue.npz.
 """
 import json, math, os, random, sys, time
 import numpy as np
@@ -14,7 +15,6 @@ from geo import Geo, R3
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 256
-RANGE = 5.0
 GROUND = 132.0           # bok kwadratu ziemi, środek w (0, 0)
 LIGHT_SIDE = 1536        # bok tekstury światła na ziemi
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -206,25 +206,6 @@ def candle(x, y, z, h=0.14, e=5):
 def rock(x, y, r):
     G.ball((x, y, r * 0.25), r, "rock", 9, (rng.uniform(.8, 1.3), rng.uniform(.8, 1.2), 0.65), 0.16)
 
-def tree(x, y, h, seed):
-    r = random.Random(seed)
-    def grow(p, d, l, rad, lvl):
-        pts, rs = [p], [rad]
-        for i in range(4):
-            d = d + np.array([r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-.35, .6)]) * 0.26; d /= np.linalg.norm(d)
-            p = p + d * l / 4; pts.append(p); rs.append(rad * (1 - 0.13 * (i + 1)))
-        if lvl == 4: rs[-1] = 0.004
-        G.tube(pts, rs, "bark", max(4, 9 - lvl), cap=False, tint=0.4)
-        if lvl < 4:
-            for k in range(3 if lvl < 2 else 2):
-                a = r.uniform(0, 6.28); s = np.array([math.cos(a), math.sin(a), r.uniform(-0.1, 0.5)]); q = r.choice((2, 3, 4)) if k else 4
-                nd = d * 0.75 + s * 0.8; grow(pts[q], nd / np.linalg.norm(nd), l * r.uniform(.6, .8), rs[q] * .72, lvl + 1)
-    base = np.array([x, y, -0.1]); grow(base, np.array([0.08, 0.05, 1.0]), h * 0.42, h * 0.045, 0)
-    for k in range(6):
-        a = k * 1.05 + r.uniform(-.3, .3); R = h * 0.045
-        G.tube([base + (0, 0, 0.55), base + (math.cos(a) * R * 1.6, math.sin(a) * R * 1.6, 0.22), base + (math.cos(a) * R * 5, math.sin(a) * R * 5, 0.02)], [R * .8, R * .5, 0.02], "bark", 6, cap=False, tint=0.4)
-    col((x, y, 1), (0.6, 0.6, 2))
-
 def fence(a, b, gate=None):
     a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b - a); d = (b - a) / L; n = int(round(L / 3))
     ang = math.atan2(d[1], d[0]); mid = (a + b) / 2
@@ -407,7 +388,7 @@ def church():
     G.wall((cx, (y0 + y1) / 2, H / 2), (x1 - x0, y1 - y0, H), "ashlar", bevel=0, sub=.8)
     for W, a, b in ((S, x0, x1), (E, y0, y1)):
         W.box((a + b) / 2, .3, b - a + .3, .6, .3, "rock", .1, tint=.6); W.box((a + b) / 2, H - .1, b - a + .3, .28, .34, "rock", .1, tint=.65); W.box((a + b) / 2, H * .5, b - a, .14, .2, "rock", .05, tint=.65)
-    roof(x0, y0 + .4, x1, y1, H, 6.2, "y", .3, gable=None)
+    roof(x0, y0 + .4, x1, y1, H, 6.2, "y", .3, "slate.blue", gable=None)
     # fronton
     for k in range(10):
         f = k / 10; w = (x1 - x0) * (1 - f) + .2; G.wall((cx, y0 + .3, H + 6.6 * (f + .05)), (w, .6, .66), "ashlar", bevel=0)
@@ -447,7 +428,7 @@ def church():
     for a in (-1, 1):
         for b in (-1, 1): G.box((tx + a * w / 2, ty + b * w / 2, h + .8), (.6, .6, 1.5), "ashlar"); G.lathe((tx + a * w / 2, ty + b * w / 2, h + 1.55), [(.5, 0), (.0, 2.1)], "rock", 4)
     for k in range(16):
-        f0, f1 = k / 16, (k + 1) / 16; r = lambda f: 2.75 * (1 - f) ** 1.12; G.lathe((tx, ty, h + .15), [(r(f0) + .06, 9 * f0), (r(f1) + .0, 9 * f1)], "slate", 8, tint=rng.uniform(.35, .65))
+        f0, f1 = k / 16, (k + 1) / 16; r = lambda f: 2.75 * (1 - f) ** 1.12; G.lathe((tx, ty, h + .15), [(r(f0) + .06, 9 * f0), (r(f1) + .0, 9 * f1)], "slate.blue", 8, tint=rng.uniform(.35, .65))
     G.tube([(tx, ty, h + 8.9), (tx, ty, h + 10.6)], .05, "iron", 6); G.beam((tx - .45, ty, h + 10.1), (tx + .45, ty, h + 10.1), .08, "iron")
     col((tx, ty, 2), (w, w, 4))
 
@@ -530,6 +511,15 @@ def bench(x, y, rz):
     col((0, 0, .4), (1.8, .45, .8)); G.M, G.T = keep
 
 EAST, WEST, SOUTH = 33.0, -31.0, -48.0
+# mroczne strefy: prostokąty (x0, x1, y0, y1) i koła (x, y, promień)
+DARK_BOXES = [(10.5, 33.5, -21.5, -5.0), (11.5, 40.0, -52.0, -21.0)]
+DARK_SPOTS = [(-1.0, -43.5, 7.5), (-24.0, -45.0, 7.0)]
+def gloom(x, y):
+    """0 w jasnym dniu, 1 w środku mrocznej strefy; brzeg przechodzi łagodnie na kilku metrach."""
+    x, y = np.asarray(x, float), np.asarray(y, float); d = np.full(np.broadcast(x, y).shape, 99.0); wave = .9 * np.sin(x * .55 + 1) + .8 * np.sin(y * .47 + x * .21)
+    for a, b, c, e in DARK_BOXES: d = np.minimum(d, np.maximum(np.maximum(a - x, x - b), np.maximum(c - y, y - e)))
+    for a, b, r in DARK_SPOTS: d = np.minimum(d, np.hypot(x - a, y - b) - r)
+    t = np.clip((2.4 - d - wave) / 5.0, 0, 1); return t * t * (3 - 2 * t)
 CLEAR = []       # polany bez drzew: (x, y, promień)
 PLANTS = []      # rozsiewa je gra: [model, x, y, obrót, wielkość]
 
@@ -546,7 +536,7 @@ def crypt(x, y):
     for z, w in ((.42, .28), (3.55, .34)): G.box((x, y + .5, z), (5.2 + w, 4.4 + w, .26), "rock", bevel=.05)
     for sx in (-2.35, -1.15, 1.15, 2.35):
         G.lathe((x + sx, y - 2.35, .26), [(.34, 0), (.34, .16), (.25, .24), (.22, 2.85), (.33, 3.02), (.33, 3.2)], "ashlar", 12)
-    G.box((x, y - 2.2, 3.62), (5.5, 1.1, .34), "rock", bevel=.04); roof(x - 2.75, y - 2.75, x + 2.75, y + 2.7, 3.8, 1.5, "y", .25, "slate", "ashlar", .34)
+    G.box((x, y - 2.2, 3.62), (5.5, 1.1, .34), "rock", bevel=.04); roof(x - 2.75, y - 2.75, x + 2.75, y + 2.7, 3.8, 1.5, "y", .25, "slate.blue", "ashlar", .34)
     G.box((x, y - 1.72, 1.45), (1.7, .1, 2.6), "soot"); G.box((x, y - 1.8, 1.4), (.9, .06, 2.4), "glow.green"); gate(x - .8, y - 1.86, .78, 1, math.radians(-38), 2.5); gate(x + .8, y - 1.86, .78, -1, math.radians(24), 2.5)
     for k in range(3): G.box((x, y - 3.1 - k * .34, .2 - k * .07), (3.2 + k * .3, .4, .14), "rock", bevel=.03)
     light("lamp", (x, y - 2.5, 1.3), 90, (.25, 1, .45), .3, 7); col((x, y + .2, 1), (5.6, 5.0, 2))
@@ -610,15 +600,17 @@ def wood():
     for _ in range(9000):
         x, y = r.uniform(-48, 50), r.uniform(-64, 40); inside = WEST < x < EAST and SOUTH < y < -15; gap = 3.0 if inside else 2.1
         if free(x, y, gap):
-            spots.append((x, y)); kind = r.choice(("spruce_a", "spruce_b", "spruce_c", "spruce_a", "dead_a", "dead_b") if inside else ("spruce_a", "spruce_c", "spruce_c", "spruce_b")); PLANTS.append([kind, x, y, r.uniform(0, 6.28), r.uniform(.8, 1.2)])
+            g = float(gloom(x, y)); spots.append((x, y)); kind = r.choice(("dead_a", "dead_b", "spruce_dark", "dead_a", "spruce_dark") if g > .55 else ("oak_a", "oak_b", "oak_a", "birch", "spruce", "birch", "oak_b", "sakura")); PLANTS.append([kind, x, y, r.uniform(0, 6.28), r.uniform(.85, 1.2)])
             if inside: col((x, y, 1), (.55, .55, 2))
-    for kind, count in (("grass", 2600), ("fern", 420), ("bush", 200), ("rock_b", 150), ("rock_a", 70), ("rock_c", 26), ("stump", 16)):
+    for kind, count in (("grass", 2300), ("flower_a", 330), ("flower_b", 260), ("fern", 260), ("bush", 230), ("rock_b", 110), ("rock_a", 60), ("rock_c", 24), ("stump", 16), ("mushroom", 420)):
         for _ in range(count):
             x, y = r.uniform(-40, 42), r.uniform(-58, -15.8) if r.random() < .82 else r.uniform(-22, 20)
             town = -14 < x < 9 and -15 < y < 26 or (-25 < x < 22 and y > -2) or (-24 < x < -7.4 and y > -22) or (-1.6 < y - (-8.7) < 1.8 and 9 < x < 27) or (25 < x < 32.4 and -13.5 < y < -5)
             if town or (y < -14 and abs(x - road(y)) < (1.3 if kind == "grass" else 2.0)) or (kind != "grass" and any((x - a) ** 2 + (y - b) ** 2 < (c * .8) ** 2 for a, b, c in CLEAR)): continue
             if kind in ("rock_c", "stump") and not all((x - a) ** 2 + (y - b) ** 2 > 2.2 for a, b in spots) or (kind == "rock_c" and 8 < x < 34 and y > -23): continue
-            PLANTS.append([kind, x, y, r.uniform(0, 6.28), r.uniform(.7, 1.35)])
+            g = float(gloom(x, y))
+            if (kind == "mushroom") != (g > .5) and kind in ("mushroom", "flower_a", "flower_b", "bush") or (kind == "fern" and g > .5 and r.random() < .6): continue
+            PLANTS.append([kind + "_dark" if kind == "grass" and g > .5 else kind, x, y, r.uniform(0, 6.28), r.uniform(.7, 1.35)])
             if kind == "rock_c" and SOUTH < y < -16: col((x, y, 1), (1.7, 1.7, 2)); spots.append((x, y))
 
 def scene():
@@ -636,7 +628,10 @@ def scene():
     for x, y in ((-9.8, 3.1), (-9.4, 3.35), (10.5, 1.9), (6.5, -10.9), (-12.4, -5.9)): sack(x, y)
     # cmentarz na południowym wschodzie
     cemetery()
-    tree(19.9, -6.2, 6.5, 3); tree(12.3, -20.2, 6.0, 8); tree(29.6, -19.4, 6.4, 14); tree(12.9, 6.2, 6.4, 5); tree(-15.0, -11.4, 5.6, 9); tree(24.0, 5.0, 7, 12); tree(-14.6, 14.5, 6, 21)
+    for kind, x, y, k in (("dead_a", 19.9, -6.2, 1.1), ("dead_b", 12.3, -20.2, 1.1), ("dead_a", 29.6, -19.4, 1.1), ("oak_a", 12.9, 6.2, 1.1), ("sakura", -15.0, -11.4, 1.0), ("oak_b", 24.0, 5.0, 1.2), ("sakura", -14.6, 14.5, 1.1), ("sakura", 7.4, -5.2, .8)):
+        PLANTS.append([kind, x, y, x, k]); col((x, y, 1), (.6, .6, 2))
+    for x, y, n in ((-13.6, 2.6, 5), (-15.0, -9.6, 4), (6.7, 4.0, 4), (-7.0, -14.2, 7), (6.0, -14.2, 7), (12.6, 2.9, 4), (-14.6, 5.0, 4)):
+        for k in range(n): PLANTS.append([("flower_a", "grass", "flower_b", "bush")[k % 4], x + rng.uniform(-.9, .9), y + rng.uniform(-.35, .35), rng.uniform(0, 6), rng.uniform(.6, .9)])
     # granica od południa: niski mur
     for a, b in (((-8, -15.2), (-1.8, -15.2)), ((2.0, -15.2), (9.0, -15.2))):
         G.wall(((a[0] + b[0]) / 2, a[1], .55), (b[0] - a[0], .55, 1.1), "stone", bevel=.03); x = a[0]
@@ -654,53 +649,63 @@ def scene():
                  ((EAST + .2, -26, 1), (.4, 48, 2)), ((WEST - .2, -31, 1), (.4, 36, 2)), ((1.5, SOUTH - .2, 1), (68, .4, 2)), ((-23.5, -14.8, 1), (17, .4, 2))): col(c, s)
 
 # ---------- wypalanie światła ----------
-ALB = dict(stone=.13, ashlar=.17, plaster=.24, plank=.08, floor=.1, beam=.05, rock=.17, slate=.06, iron=.06, bark=.05, cloth=.2, dirt=.05, wax=.6, hay=.3, soot=.01)
+SUN = np.array([-.42, -.62, .66]); SUN /= np.linalg.norm(SUN)      # kierunek do słońca, ten sam w toon.gdshaderinc
+
+def crowns():
+    """Uproszczone korony drzew, żeby rzucały cień na ziemię. Do gry nie trafiają."""
+    V, F = [], []
+    for kind, x, y, _, k in PLANTS:
+        if kind.startswith("dead"): shape = [(0, 3.4, 1.0)]
+        elif kind.startswith("spruce"): shape = [(0, 1.8, 1.5), (0, 3.2, 1.15), (0, 4.5, .75)]
+        elif kind in ("oak_a", "oak_b", "birch", "sakura"): shape = [(0, 3.5, 1.7)]
+        elif kind in ("bush", "rock_c"): shape = [(0, .5, .6)]
+        else: continue
+        for _, z, r in shape:
+            o = len(V); V += [(x + r * k * a, y + r * k * b, z * k + r * k * c * .8) for a, b, c in OCTA[0]]; F += [tuple(o + i for i in f) for f in OCTA[1]]
+    me = bpy.data.meshes.new("crowns"); me.from_pydata(V, [], F); ob = bpy.data.objects.new("crowns", me); bpy.context.scene.collection.objects.link(ob); return ob
+def _sphere():
+    import bmesh
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1); r = ([tuple(v.co) for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces]); bm.free(); return r
+OCTA = _sphere()
 
 def bake(objs):
-    sc = bpy.context.scene; sc.render.engine = "CYCLES"; c = sc.cycles; c.samples = SAMPLES; c.max_bounces = 4; c.diffuse_bounces = 4; c.use_denoising = False; c.caustics_reflective = False
-    sc.render.threads_mode = "AUTO"; c.sample_clamp_indirect = 4
-    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (.26, .33, .55, 1); bg.inputs[1].default_value = .8
-    for m in bpy.data.materials:
-        m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; k = m.name.split(".")[0]; a = ALB.get(k, .15)
-        b.inputs["Base Color"].default_value = (a * 1.08, a, a * .92, 1); b.inputs["Roughness"].default_value = 1; b.inputs["Specular IOR Level"].default_value = 0
-    lamps = []
-    for l in LIGHTS:
-        d = bpy.data.lights.new("l", "POINT"); d.energy = l["energy"]; d.color = l["color"]; d.shadow_soft_size = l["radius"]; o = bpy.data.objects.new("l", d); o.location = l["at"]; sc.collection.objects.link(o); lamps.append(o)
+    """Trzy wypalenia białego świata: samo słońce, samo niebo i same lampy."""
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; c = sc.cycles; c.samples = SAMPLES; c.max_bounces = 3; c.diffuse_bounces = 2; c.use_denoising = False; sc.render.threads_mode = "AUTO"
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 0
+    trees = crowns(); trees.data.materials.append(bpy.data.materials.new("crown"))
     me = bpy.data.meshes.new("ground"); h = GROUND / 2; me.from_pydata([(-h, -h, 0), (h, -h, 0), (h, h, 0), (-h, h, 0)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(name="UVMap")
     for i, p in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[i].uv = p
-    g = bpy.data.objects.new("ground", me); sc.collection.objects.link(g); gm = bpy.data.materials.new("g"); gm.use_nodes = True; me.materials.append(gm); nt = gm.node_tree
-    nt.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.08, .075, .07, 1); img = bpy.data.images.new("lm", LIGHT_SIDE, LIGHT_SIDE, float_buffer=True); t = nt.nodes.new("ShaderNodeTexImage"); t.image = img; nt.nodes.active = t
-    def run(target, sel, flt):
-        for o in sc.objects: o.select_set(o in sel)
-        bpy.context.view_layer.objects.active = sel[0]; t0 = time.time()
-        bpy.ops.object.bake(type="DIFFUSE", pass_filter=flt, target=target, margin=4, use_clear=True); print("bake", target, flt, round(time.time() - t0), "s", flush=True)
-    def grab(o): a = np.empty(len(o.data.vertices) * 4, np.float32); o.data.color_attributes["light"].data.foreach_get("color", a); return a.reshape(-1, 4)[:, :3].copy()
-    def image(): a = np.empty(LIGHT_SIDE * LIGHT_SIDE * 4, np.float32); img.pixels.foreach_get(a); return a.reshape(LIGHT_SIDE, LIGHT_SIDE, 4)[..., :3].copy()
-    obs = [o for o, _ in objs.values()]; L = {}
-    run("VERTEX_COLORS", obs, {"DIRECT", "INDIRECT"})
-    for n, (o, _) in objs.items(): L[n] = grab(o)
-    run("IMAGE_TEXTURES", [g], {"DIRECT", "INDIRECT"}); ground = image()
-    # odbite światło księżyca (bezpośrednie liczy gra, bo rzuca ruchome cienie)
-    for o in lamps: bpy.data.objects.remove(o)
-    bg.inputs[1].default_value = 0; d = bpy.data.lights.new("m", "SUN"); d.energy = 1.6; d.color = (.55, .7, 1); o = bpy.data.objects.new("m", d); o.rotation_euler = MOON; sc.collection.objects.link(o); c.samples = max(32, SAMPLES // 2)
-    run("VERTEX_COLORS", obs, {"INDIRECT"})
-    for n, (q, _) in objs.items(): L[n] += grab(q)
-    run("IMAGE_TEXTURES", [g], {"INDIRECT"}); ground += image()
-    bpy.data.objects.remove(o); bpy.data.objects.remove(g)
-    return L, ground
+    g = bpy.data.objects.new("ground", me); sc.collection.objects.link(g); gm = bpy.data.materials.new("g"); me.materials.append(gm)
+    for m in bpy.data.materials:
+        m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (.5, .5, .5, 1); b.inputs["Roughness"].default_value = 1; b.inputs["Specular IOR Level"].default_value = 0
+    img = bpy.data.images.new("lm", LIGHT_SIDE, LIGHT_SIDE, float_buffer=True); t = gm.node_tree.nodes.new("ShaderNodeTexImage"); t.image = img; gm.node_tree.nodes.active = t; obs = [o for o, _ in objs.values()]
+    def run(flt):
+        out = {}; t0 = time.time()
+        for target, sel in (("VERTEX_COLORS", obs), ("IMAGE_TEXTURES", [g])):
+            for o in sc.objects: o.select_set(o in sel)
+            bpy.context.view_layer.objects.active = sel[0]; bpy.ops.object.bake(type="DIFFUSE", pass_filter=flt, target=target, margin=4, use_clear=True)
+        for n, (o, _) in objs.items(): a = np.empty(len(o.data.vertices) * 4, np.float32); o.data.color_attributes["light"].data.foreach_get("color", a); out[n] = a.reshape(-1, 4)[:, :3].mean(1)
+        a = np.empty(LIGHT_SIDE * LIGHT_SIDE * 4, np.float32); img.pixels.foreach_get(a); out[None] = a.reshape(LIGHT_SIDE, LIGHT_SIDE, 4)[..., :3].mean(-1).copy(); print("bake", flt, round(time.time() - t0), "s", flush=True); return out
+    from mathutils import Vector
+    d = bpy.data.lights.new("s", "SUN"); d.energy = math.pi; d.angle = .012; sun = bpy.data.objects.new("s", d); sun.rotation_euler = Vector(SUN).to_track_quat("Z", "Y").to_euler(); sc.collection.objects.link(sun); full = run({"DIRECT"}); bpy.data.objects.remove(sun)
+    bg.inputs[1].default_value = 1; sky = run({"DIRECT"}); bg.inputs[1].default_value = 0
+    for l in LIGHTS: d = bpy.data.lights.new("l", "POINT"); d.energy = l["energy"]; d.shadow_soft_size = l["radius"]; o = bpy.data.objects.new("l", d); o.location = l["at"]; sc.collection.objects.link(o)
+    lamp = run({"DIRECT", "INDIRECT"}); L = {}; print("maksima", full[None].max(), sky[None].max(), np.percentile(lamp[None], 99.9))
+    for n in list(objs) + [None]:
+        if n is None: nl = SUN[2]
+        else: o = objs[n][0]; nn = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("normal", nn); nl = nn.reshape(-1, 3) @ SUN
+        vis = np.where(np.asarray(nl) > .06, full[n] / np.maximum(nl, .06), .8 if n else 0); L[n] = np.stack([np.clip(vis, 0, 1), np.clip(sky[n], 0, 1), np.sqrt(np.clip(lamp[n] / 6, 0, 1))], -1)
+    bpy.data.objects.remove(g); bpy.data.objects.remove(trees); return L, L.pop(None)
 
-MOON = (math.radians(48), math.radians(0), math.radians(-60))
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); t0 = time.time(); scene(); objs = G.build()
     print({n: (len(o.data.vertices), sum(len(p.vertices) - 2 for p in o.data.polygons)) for n, (o, _) in objs.items()}, round(time.time() - t0), "s", len(LIGHTS), "świateł", flush=True)
     L, ground = bake(objs)
-    for n, (o, tint) in objs.items():
-        a = np.ones((len(tint), 4), np.float32); a[:, :3] = np.sqrt(np.clip(L[n] / RANGE, 0, 1)); a[:, 3] = tint
-        o.data.color_attributes["light"].data.foreach_set("color", a.ravel())
+    for n, (o, tint) in objs.items(): o.data.color_attributes["light"].data.foreach_set("color", np.concatenate([L[n], tint[:, None]], 1).astype(np.float32).ravel())
     from PIL import Image
     from scipy.ndimage import gaussian_filter
-    ground = np.stack([gaussian_filter(ground[..., k], .8) for k in range(3)], -1)
-    Image.fromarray((np.sqrt(np.clip(ground[::-1] / RANGE, 0, 1)) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, "ground_light.png"))
-    json.dump(dict(plants=[[k] + [round(q, 2) for q in p] for k, *p in PLANTS], clear=CLEAR, lights=LIGHTS, cols=COLS, range=RANGE, ground=GROUND, moon=MOON, inn=[IX0, IX1, IY0, IY1, IH]), open(os.path.join(OUT, "town.json"), "w"))
+    ground = np.stack([gaussian_filter(ground[..., k], q) for k, q in enumerate((.7, 1.5, 1.2))], -1)[::-1]; q = (np.arange(LIGHT_SIDE) + .5) / LIGHT_SIDE * GROUND - GROUND / 2; dark = gloom(q[None], -q[:, None])
+    Image.fromarray((np.dstack([ground, dark]) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, "ground_light.png"))
+    json.dump(dict(plants=[[k] + [round(q, 2) for q in p] for k, *p in PLANTS], clear=CLEAR, lights=LIGHTS, cols=COLS, ground=GROUND, inn=[IX0, IX1, IY0, IY1, IH]), open(os.path.join(OUT, "town.json"), "w"))
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "town.glb"), export_format="GLB", export_yup=True, export_materials="EXPORT", export_image_format="NONE", export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_animations=False, export_tangents=False)
     print("gotowe", round(time.time() - t0), "s", os.path.getsize(os.path.join(OUT, "town.glb")))

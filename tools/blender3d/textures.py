@@ -1,8 +1,7 @@
-"""Bezszwowe tekstury materiałów próbki 3D, liczone z mapy wysokości.
+"""Bezszwowe, malowane tekstury świata 3D: płaskie barwy, kilka tonów, jasne krawędzie i ciemniejsze fugi.
 
 Użycie: python textures.py KATALOG_WYJŚCIOWY
-Każdy materiał to dwa pliki: NAZWA_a.png (kolor) i NAZWA_n.png
-(R, G: normalna, B: szorstkość, A: zacienienie szczelin).
+Bez map normalnych i połysku: cieniowanie robi shader, a tekstura daje tylko rysunek.
 """
 import os, sys
 import numpy as np
@@ -11,195 +10,69 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
+N = 1024        # rozdzielczość robocza; zapis jest dwa razy mniejszy
 
-def noise(n, beta=2.0, seed=0, lo=1, hi=None, stretch=(1, 1)):
+def noise(beta=2.0, seed=0, lo=1, hi=None, stretch=(1, 1), n=N):
     """Szum okresowy o widmie 1/f^beta, wartości około -1..1. stretch > 1 wydłuża wzór w osi (x, y)."""
-    r = np.random.default_rng(seed)
-    f = np.fft.fft2(r.standard_normal((n, n)))
-    fy = np.fft.fftfreq(n)[:, None] * n * stretch[1]; fx = np.fft.fftfreq(n)[None] * n * stretch[0]
-    k = np.hypot(fx, fy); k[0, 0] = 1
-    a = k ** (-beta / 2) * (k >= lo)
+    r = np.random.default_rng(seed); f = np.fft.fft2(r.standard_normal((n, n))); fy = np.fft.fftfreq(n)[:, None] * n * stretch[1]; fx = np.fft.fftfreq(n)[None] * n * stretch[0]
+    k = np.hypot(fx, fy); k[0, 0] = 1; a = k ** (-beta / 2) * (k >= lo)
     if hi: a = a * np.exp(-(k / hi) ** 2)
-    a[0, 0] = 0
-    x = np.fft.ifft2(f * a).real
-    return x / (x.std() * 2.2)
+    a[0, 0] = 0; x = np.fft.ifft2(f * a).real; return x / (x.std() * 2.2)
+def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def mix(a, b, t): return a + (b - a) * (t[..., None] if np.ndim(t) else t)
+def rgb(h): return np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+def flat(h): return np.zeros((N, N, 3)) + rgb(h)
+def warp(h, dx, dy, order=1): y, x = np.mgrid[0:N, 0:N].astype(float); return map_coordinates(h, [y + dy, x + dx], order=order, mode="grid-wrap")
+def spot(x, level, soft=.05): return sm(level - soft, level + soft, x)      # plama z ostrym, ale nie schodkowym brzegiem
+def save(name, c, size=512): Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name + ".png"))
 
-def sm(a, b, x):
-    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def bricks(edge, tone, colors, cid, gap, seed, width=5.0, round_=16.0, light=1.14, dark=.88):
+    """Kamienie albo cegły: edge to odległość od fugi, światło pada z lewej od góry."""
+    r = np.random.default_rng(seed); h = gaussian_filter(sm(0, round_, edge), 2.5, mode="wrap"); l = -(np.roll(h, -2, 1) - np.roll(h, 2, 1)) * -1 - (np.roll(h, 2, 0) - np.roll(h, -2, 0)) * -1
+    c = np.array([rgb(q) for q in colors])[r.integers(0, len(colors), cid.max() + 1)][cid] * tone[..., None]; c = mix(c, c * light + .02, spot(l, .10, .03)); c = mix(c, c * dark, spot(-l, .10, .03))
+    f = noise(2.2, seed + 1, 3, 40); c = mix(c, c * .94, spot(f, .45)); c = mix(c, c * 1.05, spot(-f, .55)); return mix(flat(gap), c, sm(width - 1.5, width + 1.5, edge))
 
-def mix(a, b, t):
-    return a + (b - a) * t[..., None] if np.ndim(t) else a + (b - a) * t
+def cobble():
+    r = np.random.default_rng(3); rows = 9; pts = np.array([((c + (.5 if k % 2 else 0) + r.uniform(-.3, .3)) / 8 % 1, (k + .5 + r.uniform(-.22, .22)) / rows) for k in range(rows) for c in range(8) if r.random() > .06])
+    P = np.concatenate([pts + (i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]); y, x = (np.mgrid[0:N, 0:N] + .5) / N; d, i = cKDTree(P).query(np.stack([x.ravel(), y.ravel()], 1), k=2, workers=-1); d = d.reshape(N, N, 2) * N; cid = (i[:, 0] % len(pts)).reshape(N, N)
+    wx, wy = 5 * noise(2.4, 1, 3, 20), 5 * noise(2.4, 2, 3, 20); e = warp(gaussian_filter(d[..., 1] - d[..., 0], 3, mode="wrap"), wx, wy); cid = warp(cid, wx, wy, 0).astype(int)
+    save("cobble", bricks(e, r.uniform(.94, 1.05, len(pts))[cid], ["#e2d3b6", "#d6c6ad", "#ecdfc6", "#cdbfb2", "#dccbb0"], cid, "#a3937f", 4, 8, 34))
 
-def rgb(h):
-    return np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
-
-def blur(h, s): return gaussian_filter(h, s, mode="wrap")
-
-def warp(h, dx, dy):
-    n = len(h); y, x = np.mgrid[0:n, 0:n].astype(float)
-    return map_coordinates(h, [y + dy, x + dx], order=1, mode="grid-wrap")
-
-def save(name, color, height, rough, strength, ao_k=1.0, size=None):
-    """height w pikselach (przy rozdzielczości roboczej)."""
-    gx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / 2 * strength
-    gy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) / 2 * strength
-    l = np.sqrt(gx * gx + gy * gy + 1)
-    ao = np.ones_like(height)
-    for s in (3, 9, 24): ao -= ao_k * np.clip(blur(height, s) - height, 0, None) / (s * 1.6)
-    ao = np.clip(ao, 0.12, 1)
-    nm = np.stack([-gx / l * 0.5 + 0.5, gy / l * 0.5 + 0.5, np.clip(rough, 0.04, 1), ao], -1)
-    for suffix, a in (("a", color), ("n", nm)):
-        im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
-        if size: im = im.resize((size, size), Image.LANCZOS)
-        im.save(os.path.join(OUT, "%s_%s.png" % (name, suffix)))
-
-def voronoi(n, pts):
-    """pts w 0..1; zwraca F1, F2 (piksele) i numer komórki."""
-    P = np.concatenate([pts + (i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)])
-    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
-    d, i = cKDTree(P).query(np.stack([x.ravel(), y.ravel()], 1), k=2, workers=-1)
-    return d[:, 0].reshape(n, n) * n, d[:, 1].reshape(n, n) * n, (i[:, 0] % len(pts)).reshape(n, n)
-
-def cobble(n=1024):
-    r = np.random.default_rng(3); rows = 12
-    pts = np.array([((c + (0.5 if k % 2 else 0) + r.uniform(-.33, .33)) / 10 % 1, (k + 0.5 + r.uniform(-.24, .24)) / rows) for k in range(rows) for c in range(10) if r.random() > .07])
-    f1, f2, cid = voronoi(n, pts)
-    w = noise(n, 2.2, 1, 6)
-    e = warp(f2 - f1, 5 * w, 5 * noise(n, 2.2, 2, 6))
-    cid = np.round(map_coordinates(cid, [(np.mgrid[0:n, 0:n][0] + 5 * noise(n, 2.2, 2, 6)), np.mgrid[0:n, 0:n][1] + 5 * w], order=0, mode="grid-wrap")).astype(int)
-    m = len(pts); top = sm(1.5, 20, e)
-    y, x = np.mgrid[0:n, 0:n] / n
-    dx = (x - pts[cid, 0] + 0.5) % 1 - 0.5; dy = (y - pts[cid, 1] + 0.5) % 1 - 0.5
-    tilt = (dx * r.uniform(-1, 1, m)[cid] + dy * r.uniform(-1, 1, m)[cid]) * 110
-    fine = noise(n, 1.7, 5, 8)
-    h = top * (15 + r.uniform(-4, 4, m)[cid] + tilt) + fine * 2.2 * top + noise(n, 2.4, 6, 20) * 1.6 * (1 - top) - sm(0.75, 1.1, noise(n, 2.2, 8, 12)) * 4 * top
-    base = np.array([rgb("#5b5654"), rgb("#4b484a"), rgb("#635a50"), rgb("#524c46"), rgb("#6a645e")])[r.integers(0, 5, m)][cid]
-    c = base * (0.86 + 0.22 * fine + 0.1 * r.uniform(-1, 1, m)[cid])[..., None]
-    c = mix(c, rgb("#8d8880"), 0.35 * sm(0.55, 0.95, top) * sm(0.1, 0.8, noise(n, 1.6, 9, 10)))
-    gap = rgb("#1f1a15") * (1 + 0.5 * noise(n, 1.4, 10, 20))[..., None]
-    moss = sm(0.1, 0.7, noise(n, 2.4, 11, 2))
-    gap = mix(gap, rgb("#2b3119"), moss * 0.8)
-    c = mix(gap, c, sm(0.1, 0.6, top))
-    save("cobble", c, h, 0.62 + 0.12 * fine + 0.25 * (1 - top), 0.55, 1.1)
-
-def rects(n, rows, cols, seed, gap, jit=0.28):
-    """Układ cegieł: odległość od krawędzi i numer."""
-    r = np.random.default_rng(seed)
-    hs = r.uniform(0.75, 1.25, rows); ys = np.concatenate([[0], np.cumsum(hs / hs.sum())]) * n
-    dist = np.zeros((n, n)); cid = np.zeros((n, n), int); u = np.zeros((n, n)); k = 0
+def rects(name, rows, cols, colors, gap, seed, width=5, tone=.06):
+    r = np.random.default_rng(seed); hs = r.uniform(.85, 1.15, rows); ys = np.concatenate([[0], np.cumsum(hs / hs.sum())]) * N; dist = np.zeros((N, N)); cid = np.zeros((N, N), int)
     for j in range(rows):
-        a, b = int(round(ys[j])), int(round(ys[j + 1]))
-        ws = 1 + r.uniform(-jit, jit, cols); xs = np.concatenate([[0], np.cumsum(ws / ws.sum())]) * n
-        off = r.uniform(0, n / cols) + (j % 2) * n / cols / 2
-        x = (np.arange(n) - off) % n
-        c = np.clip(np.searchsorted(xs, x, "right") - 1, 0, cols - 1)
-        dx = np.minimum(x - xs[c], xs[c + 1] - x)
-        yy = np.arange(a, b); dy = np.minimum(yy - ys[j], ys[j + 1] - yy)
-        q = 14.0
-        ex, ey = np.clip(q - dx, 0, q)[None], np.clip(q - dy, 0, q)[:, None]
-        dist[a:b] = q - np.hypot(ex, ey) - gap
-        cid[a:b] = k + c; k += cols
-    return dist, cid, k
+        a, b = int(round(ys[j])), int(round(ys[j + 1])); ws = 1 + r.uniform(-.25, .25, cols); xs = np.concatenate([[0], np.cumsum(ws / ws.sum())]) * N; x = (np.arange(N) - (j % 2) * N / cols / 2 - r.uniform(0, 30)) % N; c = np.clip(np.searchsorted(xs, x, "right") - 1, 0, cols - 1)
+        dx = np.minimum(x - xs[c], xs[c + 1] - x)[None]; yy = np.arange(a, b); dy = np.minimum(yy - ys[j], ys[j + 1] - yy)[:, None]; q = 22.0; dist[a:b] = q - np.hypot(np.clip(q - dx, 0, q), np.clip(q - dy, 0, q)); cid[a:b] = j * cols + c
+    wx, wy = 4 * noise(2.4, seed + 5, 3, 16), 4 * noise(2.4, seed + 6, 3, 16); e = warp(dist, wx, wy); cid = warp(cid, wx, wy, 0).astype(int); save(name, bricks(e, r.uniform(1 - tone, 1 + tone, rows * cols)[cid], colors, cid, gap, seed, width, 20))
 
-def blocks(name, rows, cols, colors, seed, n=1024, depth=11, mortar="#2c2723", size=None):
-    r = np.random.default_rng(seed)
-    d, cid, m = rects(n, rows, cols, seed, 1.5)
-    wx, wy = 5 * noise(n, 2.4, seed + 1, 5), 5 * noise(n, 2.4, seed + 2, 5)
-    d = warp(d, wx, wy)
-    yy, xx = np.mgrid[0:n, 0:n]
-    cid = map_coordinates(cid, [yy + wy, xx + wx], order=0, mode="grid-wrap")
-    fine = noise(n, 1.8, seed + 3, 6); chip = sm(0.7, 1.2, noise(n, 2.0, seed + 4, 14))
-    top = sm(-1, 9, d - chip * 7)
-    h = top * (depth + r.uniform(-3, 3, m)[cid]) + (fine * 2.2 + noise(n, 2.6, seed + 5, 4) * 3) * top + noise(n, 1.8, seed + 6, 20) * (1 - top)
-    pal = np.array([rgb(c) for c in colors])
-    c = pal[r.integers(0, len(pal), m)][cid] * (0.88 + 0.2 * fine + 0.1 * r.uniform(-1, 1, m)[cid])[..., None]
-    c = mix(c, c * 1.45, 0.5 * sm(0.3, 0.8, top) * (1 - sm(0.8, 1, top)))
-    c = mix(rgb(mortar) * (1 + 0.3 * noise(n, 1.4, seed + 7, 20))[..., None], c, sm(0.05, 0.6, top))
-    grime = sm(0.1, 1.1, noise(n, 2.6, seed + 8, 1)); c = c * (1 - 0.4 * grime)[..., None]
-    save(name, c, h, 0.8 + 0.1 * fine, 0.6, 1.0, size)
+def wood(name, boards, colors, gap, seed):
+    r = np.random.default_rng(seed); g = noise(1.8, seed, 2, 60, (18, 1)); y = np.arange(N); w = N / max(boards, 1); k = (y // w).astype(int); c = np.array([rgb(colors[i % len(colors)]) for i in range(max(boards, 1))])[k][:, None] * np.ones((1, N, 1))
+    c = c * r.uniform(.95, 1.05, max(boards, 1))[k][:, None, None]; c = mix(c, c * .86, spot(g, .55, .04)); c = mix(c, c * 1.09, spot(-g, .7, .04))
+    if boards: u = np.minimum(y % w, w - y % w)[:, None] + 2 * noise(2, seed + 2, 2, 12); c = mix(c, c * 1.14, (1 - sm(8, 12, u)) * ((y % w)[:, None] < w / 2)); c = mix(flat(gap), c, sm(3, 6, u))
+    save(name, c)
 
-def plaster(n=1024):
-    f = noise(n, 2.0, 21, 4); big = noise(n, 2.8, 22, 1)
-    pts = np.random.default_rng(5).uniform(0, 1, (26, 2))
-    f1, f2, _ = voronoi(n, pts); e = warp(f2 - f1, 22 * noise(n, 2.2, 23, 4), 22 * noise(n, 2.2, 24, 4))
-    crack = (1 - sm(0.5, 3.2, e)) * sm(0.0, 0.5, noise(n, 2.4, 25, 2))
-    hole = sm(0.72, 0.8, big + 0.25 * f)
-    d, cid, m = rects(n, 18, 7, 9, 1.0)
-    br = sm(0, 5, d); r = np.random.default_rng(8)
-    h = (1 - hole) * (9 + 2.2 * f + noise(n, 2.6, 26, 3) * 4) + hole * br * 4 - crack * 5
-    c = rgb("#8f806a") * (0.92 + 0.16 * f)[..., None]
-    c = mix(c, rgb("#5b4a3a"), 0.65 * sm(0.0, 1.2, big)); c = mix(c, rgb("#a99a82"), 0.4 * sm(0.2, 1.0, -big))
-    c = mix(c, rgb("#544432"), 0.45 * sm(0.2, 1, noise(n, 2.0, 27, 2, stretch=(1, 0.18))))
-    bc = rgb("#5b372b") * (0.8 + 0.4 * r.uniform(0, 1, m)[cid])[..., None]; bc = mix(rgb("#4b443c") + 0 * bc, bc, br)
-    c = mix(c, bc, hole) * (1 - 0.65 * crack)[..., None]
-    save("plaster", c, h, 0.88 + 0.06 * f, 0.55)
+def blotch(name, base, light, dark, seed, lo=2, hi=22, strokes=0.0, stretch=(1, 1), level=.35):
+    a, b = noise(2.6, seed, lo, hi, stretch), noise(2.4, seed + 1, lo * 2, hi * 2, stretch); c = mix(flat(base), rgb(light), spot(a, level)); c = mix(c, rgb(dark), spot(-a, level + .1)); c = mix(c, c * 1.05, spot(b, .5)); c = mix(c, c * .95, spot(-b, .5))
+    if strokes:
+        r = np.random.default_rng(seed); s = np.zeros((N, N)); t = np.zeros((N, N))
+        for x, y in r.integers(0, N, (int(strokes), 2)):       # drobne źdźbła malowane pędzlem
+            h = r.integers(14, 30); lean = r.uniform(-.5, .5)
+            for q in range(h): w = max(1, int(4.5 * (1 - q / h))); xs = (x + int(lean * q) + np.arange(-w, w)) % N; (s if (x + y) % 3 else t)[(y - q) % N, xs] = 1
+        c = mix(c, rgb(light) * 1.05, .75 * gaussian_filter(s, .8, mode="wrap")); c = mix(c, rgb(dark) * .96, .7 * gaussian_filter(t, .8, mode="wrap"))
+    save(name, c)
 
-def grain(n, seed, along=0.06):
-    """Słoje drewna wzdłuż osi x."""
-    a = noise(n, 1.7, seed, 3, stretch=(1 / along, 1)); b = noise(n, 2.2, seed + 1, 1, stretch=(1 / 0.25, 1))
-    ring = np.sin(b * 9 + a * 1.2)
-    return a, ring
+def path():
+    r = np.random.default_rng(4); a, b = noise(2.6, 41, 2, 18), noise(2.2, 42, 5, 40); c = mix(flat("#e3c592"), rgb("#eed5a8"), spot(a, .35)); c = mix(c, rgb("#d2af7c"), spot(-a, .45)); c = mix(c, c * .95, spot(b, .5)); y, x = np.mgrid[0:N, 0:N]
+    for px, py, q in zip(r.integers(0, N, 70), r.integers(0, N, 70), r.uniform(7, 20, 70)):
+        dx, dy = (x - px + N / 2) % N - N / 2, (y - py + N / 2) % N - N / 2; d = np.hypot(dx, dy * 1.35) / q; m = 1 - sm(.9, 1.05, d); c = mix(c, rgb("#b8935f"), (1 - sm(.95, 1.15, np.hypot(dx - 3, (dy - 4) * 1.35) / q)) * .7); c = mix(c, mix(rgb("#cfc3b4"), rgb("#efe6d8"), spot(-(dx + dy) / q, .25)), m)
+    save("path", c)
 
-def wood(name, boards, color, dark, seed, n=1024, size=None, rough=0.72):
-    r = np.random.default_rng(seed); a, ring = grain(n, seed + 3)
-    if boards:
-        ys = np.arange(n); w = n / boards; k = (ys // w).astype(int); u = np.minimum(ys % w, w - ys % w)
-        shift = r.integers(0, n, boards); a = np.stack([np.roll(a[y], shift[k[y]]) for y in ys]); ring = np.stack([np.roll(ring[y], shift[k[y]]) for y in ys])
-        edge = np.broadcast_to(u[:, None], (n, n)) + noise(n, 2.0, seed + 5, 3) * 1.6
-        # czoła desek: jedna przerwa na deskę
-        xs = r.integers(0, n, boards)[k][:, None]; ex = np.abs((np.arange(n)[None] - xs + n / 2) % n - n / 2)
-        top = sm(1, 8, np.minimum(edge, ex + 1.0)); tone = r.uniform(0.75, 1.2, boards)[k][:, None]; lift = r.uniform(-3, 3, boards)[k][:, None]
-    else: top = np.ones((n, n)); tone = 1.0; lift = 0.0
-    split = sm(0.95, 1.5, noise(n, 1.9, seed + 7, 4, stretch=(1 / 0.035, 1)))
-    h = top * (9 + lift + a * 2.2 + ring * 0.8) - split * 6 * top
-    c = mix(rgb(color) + np.zeros((n, n, 3)), rgb(dark), np.clip(0.42 + 0.3 * a + 0.2 * ring, 0, 1)) * (tone * (0.95 + 0.1 * noise(n, 2.5, seed + 9, 2)))[..., None]
-    c = c * (0.2 + 0.8 * top)[..., None] * (1 - 0.6 * split)[..., None]
-    c = mix(c, rgb("#8c7b66"), 0.16 * sm(0.4, 1.2, a))
-    save(name, c, h, rough + 0.1 * a, 0.6, 1.0, size)
-
-def simple(name, colors, seed, rough, amp=4, beta=2.0, n=512, stretch=(1, 1), strength=0.7, dr=0.1):
-    f = noise(n, beta, seed, 2, stretch=stretch); g = noise(n, 2.4, seed + 1, 1, stretch=stretch); s = noise(n, 1.2, seed + 2, 24)
-    c = mix(rgb(colors[0]) + np.zeros((n, n, 3)), rgb(colors[1]), sm(-0.8, 0.8, f + 0.4 * g))
-    if len(colors) > 2: c = mix(c, rgb(colors[2]), 0.7 * sm(0.45, 1.0, g + 0.3 * s))
-    save(name, c * (0.95 + 0.1 * s)[..., None], f * amp + s * 0.6, rough + dr * f, strength)
-
-def dirt(n=1024):
-    f = noise(n, 2.0, 41, 3); g = noise(n, 2.8, 42, 1); r = np.random.default_rng(4)
-    pts = r.uniform(0, 1, (900, 2)); f1, f2, cid = voronoi(n, pts); rad = r.uniform(-6, 11, 900)[cid]
-    st = sm(0, 1, np.clip((rad - f1) / 5, 0, 1)) * (rad > 2)
-    h = f * 6 + g * 8 + st * 6 + noise(n, 1.4, 44, 20) * 1.0
-    c = mix(rgb("#33291f") + np.zeros((n, n, 3)), rgb("#4b3d2c"), sm(-1, 1, f)); c = mix(c, rgb("#241c16"), 0.7 * sm(0, 1, -g))
-    grass = sm(0.05, 0.7, noise(n, 2.2, 45, 3)); blades = noise(n, 1.2, 46, 30)
-    c = mix(c, rgb("#3a3d20") * (1 + 0.5 * blades)[..., None], 0.75 * grass); h += grass * blades * 2.5
-    c = mix(c, rgb("#6a635b") * r.uniform(0.7, 1.2, 900)[cid][..., None], st)
-    save("dirt", c, h, 0.9 - 0.15 * sm(0, 1, -g), 0.5)
-
-def cloth(n=512):
-    y, x = np.mgrid[0:n, 0:n]
-    weave = np.sin(x * 2 * np.pi * 64 / n) * np.sin(y * 2 * np.pi * 64 / n); f = noise(n, 2.2, 51, 2)
-    c = np.ones((n, n, 3)) * (0.62 + 0.12 * f + 0.06 * weave)[..., None]
-    save("cloth", c, weave * 0.8 + f * 5, 0.93 + 0 * f, 0.6)
-
-def glass(n=512):
-    """Witraż z ołowianą kratą w romby; kolor to świecenie."""
-    y, x = np.mgrid[0:n, 0:n] / n; k = 8
-    a = ((x + y) * k / 2) % 1; b = ((x - y) * k / 2) % 1
-    e = np.minimum(np.minimum(a, 1 - a), np.minimum(b, 1 - b)) * n / k * 1.4
-    cid = (np.floor((x + y) * k / 2) * 7 + np.floor((x - y) * k / 2) * 13).astype(int) % 64
-    tone = np.random.default_rng(2).uniform(0.45, 1.1, 64)[cid]; lead = 1 - sm(3, 6, e)
-    c = mix(rgb("#d9772a") + np.zeros((n, n, 3)), rgb("#ffc06a"), sm(-0.6, 0.8, noise(n, 2.4, 61, 1))) * tone[..., None]
-    save("glass", c * (1 - 0.95 * lead)[..., None], lead * 5 + noise(n, 2.2, 62, 4), 0.25 + 0.4 * lead, 0.7)
+def glass():
+    y, x = np.mgrid[0:N, 0:N] / N; k = 6; a, b = ((x + y) * k / 2) % 1, ((x - y) * k / 2) % 1; e = np.minimum(np.minimum(a, 1 - a), np.minimum(b, 1 - b)); c = mix(flat("#8fd2ee"), rgb("#d6f3ff"), spot(noise(2.6, 61, 1, 6) + (x - y) * .3, .2, .1)); save("glass", mix(c, rgb("#5a5f7c"), 1 - sm(.045, .06, e)), 256)
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
-    cobble(); plaster(); dirt()
-    blocks("stone", 9, 5, ["#6a676a", "#5a585d", "#746c64", "#625e5c", "#7d7671"], 12)
-    blocks("ashlar", 4, 2, ["#77747a", "#6b696f", "#827c78"], 31, depth=7, size=1024)
-    wood("plank", 7, "#5b4230", "#2c1d13", 70)
-    wood("floor", 6, "#6b4c33", "#38251a", 90, rough=0.6)
-    wood("beam", 0, "#4b3626", "#23170f", 80, size=512)
-    simple("rock", ["#4e4c50", "#75706e", "#38372f"], 100, 0.85, 6)
-    simple("slate", ["#2e323c", "#454851", "#3b3f2c"], 110, 0.6, 3.5, stretch=(1, 0.5))
-    simple("iron", ["#2b2b2f", "#4a4847", "#4d3322"], 120, 0.5, 2.2, 1.6, dr=0.2)
-    simple("bark", ["#2a221d", "#4b4038", "#23201b"], 130, 0.9, 9, 1.9, stretch=(1, 0.14))
-    cloth(); glass()
+    os.makedirs(OUT, exist_ok=True); cobble(); path(); glass()
+    rects("stone", 8, 4, ["#cfc6c4", "#c0b7bb", "#ddd3c8", "#b7b0ba"], "#8b8292", 12); rects("ashlar", 4, 2, ["#e9e2d8", "#ded6d0", "#f1eadd"], "#b3a9ad", 31, 4, .03)
+    wood("plank", 6, ["#c98f55", "#bd824a", "#d59c62"], "#7a4d33", 70); wood("floor", 6, ["#d8a469", "#cc965a", "#e0b077"], "#8c5c3b", 90); wood("beam", 0, ["#94603f"], "#5e3b2a", 80)
+    blotch("plaster", "#f6ead0", "#fff6e2", "#ead9b8", 21); blotch("grass", "#83c653", "#a0d964", "#6db24d", 45, strokes=900); blotch("rock", "#cdc7cf", "#e0dade", "#b4adbd", 15); blotch("slate", "#ffffff", "#ffffff", "#e2e2e2", 25, stretch=(1, 3))
+    blotch("iron", "#5f6884", "#7d88a6", "#4c5470", 35); blotch("bark", "#9a6845", "#ae7a52", "#7e5338", 55, stretch=(5, 1)); blotch("cloth", "#ffffff", "#ffffff", "#ebebeb", 65, stretch=(1, 2))
