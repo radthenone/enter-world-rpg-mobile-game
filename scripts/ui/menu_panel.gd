@@ -81,6 +81,7 @@ func _notification(what: int) -> void:
 
 func _refresh() -> void:
 	_note.text = note
+	_note.visible = not note.is_empty()
 	_purse.text = "Złoto: %d" % Adventure.current().gold
 	for child in _list.get_children():
 		_list.remove_child(child)

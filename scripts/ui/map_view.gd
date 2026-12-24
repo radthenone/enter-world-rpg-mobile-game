@@ -10,8 +10,6 @@ const RADIUS := 100.0
 const SMALL_SCALE := 3.4
 
 var player: Node2D
-## Etykieta pod paskami życia, w której pokazujemy bieżące miejsce.
-var title: Label
 
 ## Powiększenie dużej mapy względem całego świata na ekranie.
 const ZOOM := 2.0
@@ -167,6 +165,11 @@ func _draw_big() -> void:
 		var spot := to_screen * (place[1] as Rect2).get_center()
 		_big.draw_circle(spot, 4.0, PARCHMENT)
 		_text(spot + Vector2(0, -9), place[0], 17, Color("b8ab90"))
+	# cmentarze i pola, na których są potwory
+	for place: Array in WorldMap.WILDS:
+		var spot := to_screen * (place[1] as Rect2).get_center()
+		_big.draw_circle(spot, 5.0, Color("c23a2a"))
+		_text(spot + Vector2(0, -9), place[0], 16, Color("c9806a"))
 	var here := to_screen * WorldMap.cell_of(player.global_position)
 	_big.draw_circle(here, 10.0, Color.BLACK)
 	_big.draw_circle(here, 7.0, Color("ff5a3c"))
@@ -197,8 +200,6 @@ func _add_banner() -> void:
 
 
 func _on_place_changed(place: String) -> void:
-	if title:
-		title.text = "Poziom 1  •  " + place
 	if _banner == null:
 		return
 	_banner.text = place

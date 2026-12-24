@@ -11,6 +11,7 @@ var _preview := Character.new()
 var _stage := Control.new()
 var _names := {}
 var _swatches := {}
+var _about := Label.new()
 
 
 func _ready() -> void:
@@ -74,7 +75,11 @@ func _make_panel() -> Control:
 	rows.add_child(_picker("Fryzura", "hair", CharacterAppearance.HAIR_NAMES))
 	rows.add_child(_palette("Kolor włosów", "hair_color", CharacterAppearance.HAIR_COLORS))
 	rows.add_child(_palette("Skóra", "skin", CharacterAppearance.SKIN_COLORS))
-	rows.add_child(_picker("Strój", "outfit", CharacterAppearance.OUTFIT_NAMES))
+	rows.add_child(_picker("Rola", "outfit", CharacterAppearance.OUTFIT_NAMES))
+	_about.add_theme_font_size_override("font_size", 21)
+	_about.add_theme_color_override("font_color", Color("a89a80"))
+	_about.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_about)
 	rows.add_child(_palette("Kolor stroju", "primary", CharacterAppearance.PRIMARY_COLORS))
 	rows.add_child(_palette("Dodatki", "secondary", CharacterAppearance.SECONDARY_COLORS))
 
@@ -154,11 +159,13 @@ func _on_save() -> void:
 		add_child(dialog)
 		dialog.popup_centered()
 		return
+	Hero.forget_role()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 
 func _refresh() -> void:
 	_preview.apply(_appearance)
+	_about.text = Classes.ALL[CharacterAppearance.OUTFITS[_appearance.values["outfit"]]]["about"]
 	for key: String in _names:
 		(_names[key][0] as Label).text = _names[key][1][_appearance.values[key]]
 	for key: String in _swatches:

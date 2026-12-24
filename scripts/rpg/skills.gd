@@ -116,6 +116,11 @@ const ALL := {
 }
 
 
+## Ikona skilla gracza.
+static func icon(id: String) -> Texture2D:
+	return load("res://assets/ui/skills/%s.png" % id)
+
+
 ## Uruchamia skill. Koszt i odnowienie sprawdza wcześniej Fighter.use().
 static func cast(id: String, from: Fighter, aim: Vector2, target: Fighter) -> void:
 	var skill: Dictionary = ALL[id]

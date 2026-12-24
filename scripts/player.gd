@@ -42,6 +42,11 @@ func can_dash() -> bool:
 	return _cooldown_left <= 0.0
 
 
+## Część odnowienia Zrywu, która jeszcze została.
+func dash_cooldown_part() -> float:
+	return clampf(_cooldown_left / DASH_COOLDOWN, 0.0, 1.0)
+
+
 func dash() -> void:
 	if can_dash():
 		_dash_left = DASH_TIME
@@ -85,7 +90,8 @@ func _physics_process(delta: float) -> void:
 		if input.length() > 0.4:
 			stand()
 		return
-	velocity = input * _speed_towards(input) * Adventure.current().speed_factor() * Survival.current().speed_factor()
+	velocity = input * _speed_towards(input) * Adventure.current().speed_factor() * Survival.current().speed_factor() \
+			* (1.0 + 0.03 * fighter.hero.rank("zwinnosc"))
 	if _dash_left > 0.0:
 		velocity *= DASH_BOOST
 	_dash_left -= delta
