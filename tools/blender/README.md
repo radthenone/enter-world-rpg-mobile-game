@@ -8,6 +8,7 @@ uv venv -p 3.13 /tmp/bl && uv pip install -p /tmp/bl/bin/python bpy numpy pillow
 /tmp/bl/bin/python tools/blender/world.py --install /tmp/wr # kopiuje je do assets/world
 /tmp/bl/bin/python tools/blender/ground.py assets/tiles/podloze.png
 /tmp/bl/bin/python tools/blender/characters.py assets/characters   # warstwy postaci (długo)
+/tmp/bl/bin/python tools/blender/equipment.py assets/equipment    # przedmioty, zawsze po zmianie postaci
 ```
 
 Renderowanie działa na samym procesorze. Kilka procesów naraz (po jednej nazwie) skraca czas.
@@ -19,3 +20,10 @@ Renderowanie działa na samym procesorze. Kilka procesów naraz (po jednej nazwi
 - `portrait/<warstwa>.png`: klatki 480×600 do kreatora, 4×2, po jednej na kierunek.
 - To nie są gotowe kolory: R to jasność, G i B to udział koloru 1 i 2.
   Barwi je `scripts/character/character.gdshader`.
+
+## Ekwipunek
+
+`equipment.py` bierze ciało, szkielet i ruch z `characters.py`. Warstwy przedmiotów mają ten sam układ klatek,
+ale arkusze są przycięte do wspólnego prostokąta. Plik `<model>.json` mówi, gdzie wycinek leży w pełnej klatce
+(x, y, szerokość, wysokość). Nowy przedmiot w innych kolorach nie wymaga renderowania, wystarczy wpis w
+`scripts/items/items.gd`.
