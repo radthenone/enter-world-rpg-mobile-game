@@ -227,6 +227,7 @@ func _build_plants() -> void:
 
 func _plant_material(id: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
+	m.resource_name = id  # siatka zostaje w pamięci podręcznej i przy powrocie do sceny ma już ten materiał
 	m.shader = FOLIAGE
 	m.set_shader_parameter(&"albedo_tex", load(TEX + {"leaf": "foliage.png", "bark": "bark_a.png", "rock": "rock_a.png"}[id]))
 	m.set_shader_parameter(&"cutout", id == "leaf")

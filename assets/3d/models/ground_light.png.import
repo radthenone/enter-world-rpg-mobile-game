@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmuir8uekjtih"
-path="res://.godot/imported/ground_light.png-33ea977356a5a178d41d1a2eaec29388.ctex"
+path="res://.godot/imported/ground_light.png-4c18b355fc9175289ca782d209c87aff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/models/ground_light.png"
-dest_files=["res://.godot/imported/ground_light.png-33ea977356a5a178d41d1a2eaec29388.ctex"]
+source_file="res://assets/3d/models/ground_light.png"
+dest_files=["res://.godot/imported/ground_light.png-4c18b355fc9175289ca782d209c87aff.ctex"]
 
 [params]
 

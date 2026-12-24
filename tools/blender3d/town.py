@@ -570,7 +570,7 @@ def tent(x, y, rz):
     keep = (G.M, G.T); G.place((x, y, 0), rz)
     def side(s, inner=0.0): return lambda u, v: (s * (1.35 * (1 - v) + .03 + .07 * math.sin(math.pi * v) * (-1)) - s * inner, -1.7 + 3.4 * u, 1.95 * v + .1 * math.sin(math.pi * u) * -(v ** 2) - inner * .5)
     for s in (-1, 1):
-        G.grid(side(s), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .4, flip=s > 0); G.grid(side(s, .03), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .2, flip=s < 0)
+        G.grid(side(s), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .4, flip=s < 0); G.grid(side(s, .03), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .2, flip=s > 0)
         for q in (-1.75, 1.75): G.beam((s * 1.45, q, 0), (-s * .18, q, 2.25), .07, "beam")
     G.beam((0, -1.9, 1.98), (0, 1.9, 1.98), .07, "beam"); G.poly([(-1.3, 1.68, .02), (1.3, 1.68, .02), (0, 1.68, 1.9)][::-1], "cloth.sack", tint=.3); G.ball((0, .3, .06), .5, "hay", 12, (1.1, 2.0, .25), .1)
     col((0, 0, 1), (2.5, 3.4, 2)); G.M, G.T = keep

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kggjqng6ynjp"
-path="res://.godot/imported/iron_n.png-bc5946c8dbe058c438d90dcbaa083520.ctex"
+path="res://.godot/imported/iron_n.png-7995d807163848166ec5b35063dde51c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/iron_n.png"
-dest_files=["res://.godot/imported/iron_n.png-bc5946c8dbe058c438d90dcbaa083520.ctex"]
+source_file="res://assets/3d/textures/iron_n.png"
+dest_files=["res://.godot/imported/iron_n.png-7995d807163848166ec5b35063dde51c.ctex"]
 
 [params]
 

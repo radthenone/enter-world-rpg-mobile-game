@@ -2,9 +2,12 @@ class_name Travel
 extends RefCounted
 ## Przechodzenie między światem a wnętrzami. Pamięta, gdzie postawić postać.
 
-const TOWN := "res://scenes/main.tscn"
+const TOWN_2D := "res://scenes/main.tscn"
+const TOWN_3D := "res://scenes/view3d/town.tscn"
 const INTERIOR := "res://scenes/interior.tscn"
 
+## Główna scena świata. Wersja 3D to osobny eksport z cechą „three_d” (na komputerze: godot --path . -- --3d).
+static var TOWN := TOWN_3D if is_3d() else TOWN_2D
 static var room := ""
 static var place := "Popielny Rynek"
 static var return_position := Vector2.INF
@@ -12,6 +15,10 @@ static var return_position := Vector2.INF
 static var town := ""
 ## Czy postać schodzi z pokoiku na górze z powrotem do karczmy.
 static var from_upstairs := false
+
+
+static func is_3d() -> bool:
+	return OS.has_feature("three_d") or "--3d" in OS.get_cmdline_user_args()
 
 
 static func enter(tree: SceneTree, room_name: String, display_name: String, back: Vector2) -> void:

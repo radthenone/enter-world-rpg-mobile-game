@@ -1,7 +1,6 @@
 extends Control
 ## Kreator wyglądu. Zmiany widać od razu, a zapisują się przyciskiem.
 
-const GAME_SCENE := "res://scenes/main.tscn"
 const TEXT := Color("e8dcc0")
 const BROWN := Color("171015")
 const GOLD := Color("c9a45c")
@@ -160,7 +159,7 @@ func _on_save() -> void:
 		dialog.popup_centered()
 		return
 	Hero.forget_role()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	get_tree().change_scene_to_file(Travel.TOWN)
 
 
 func _refresh() -> void:

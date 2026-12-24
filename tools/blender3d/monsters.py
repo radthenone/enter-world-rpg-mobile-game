@@ -48,6 +48,12 @@ def stone(center, r, mat, sub=3, jitter=0.0, scale=(1, 1, 1), rng=random):
 _ball, _tube = S.ball, S.tube
 S.paint, S.emission, S.lerp, S.ball = paint, emission, spline, stone
 
+def grade(path):
+    """Przygasza kolory do nocnego światła: mniej nasycenia i żadnej prawie białej powierzchni."""
+    from PIL import Image
+    a = np.asarray(Image.open(path)).copy(); c = (a[..., :3] / 255.0) ** 2.2; l = c @ (.3, .6, .1); c = (c + (l[..., None] - c) * .28) * .8; top = c.max(-1, keepdims=True); c *= np.where(top > .3, (.3 + (top - .3) * .45) / np.maximum(top, 1e-6), 1)
+    a[..., :3] = (np.clip(c, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8); Image.fromarray(a).save(path)
+
 # ---------- zbieranie siatki ----------
 def baked(o, ratio=None):
     """Wierzchołki, ściany i materiał obiektu po modyfikatorach."""
@@ -172,7 +178,7 @@ def export(name, out):
         fur = {model.fur.name, model.light.name} if name == "wilk" else set(); mats = []
         for m in ob.data.materials:
             look = LOOKS.get(m.name, ("#000000", "#000000", 0, .9, ("#000000", 0), 5, 0)); mats.append(bake.surface(m, *look, pattern="fur" if m.name in fur else None))
-        bake.maps(ob, mats, SIZE, os.path.join(out, name), .35, 66)
+        bake.maps(ob, mats, SIZE, os.path.join(out, name), .35, 66); grade(os.path.join(out, name + "_a.png"))
     lit = [m.name == "glow" for m in ob.data.materials]; index = np.empty(len(ob.data.polygons), int); ob.data.polygons.foreach_get("material_index", index)
     ob.data.materials.clear()
     for n in ("skin", "glow"): ob.data.materials.append(bpy.data.materials.new("x")); ob.data.materials[-1].name = n

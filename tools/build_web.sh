@@ -1,14 +1,16 @@
 #!/bin/sh
 # Buduje wersję przeglądarkową do build/web (np. do wstawienia na stronę artefaktu).
+# Z argumentem 3d buduje wersję 3D do build/web3d (preset „Web 3D”).
 # Wymaga szablonów eksportu Web dla Godota 4.8. Zmienna GODOT wskazuje program Godota.
 set -eu
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
-out=build/web
+preset=Web out=build/web title="Enter World"
+if [ "${1:-}" = 3d ]; then preset="Web 3D" out=build/web3d title="Enter World 3D"; fi
 rm -rf "$out" && mkdir -p "$out"
 "$GODOT" --headless --path . --import
-"$GODOT" --headless --path . --export-release Web "$out/index.html"
-sed "s/PCK_SIZE/$(wc -c <"$out/index.pck")/; s/WASM_SIZE/$(wc -c <"$out/index.wasm")/" web/index.html >"$out/index.html"
+"$GODOT" --headless --path . --export-release "$preset" "$out/index.html"
+sed "s/<title>.*</<title>$title</; s/<strong>Enter World</<strong>$title</; s/PCK_SIZE/$(wc -c <"$out/index.pck")/; s/WASM_SIZE/$(wc -c <"$out/index.wasm")/" web/index.html >"$out/index.html"
 # Strona artefaktu nie podaje plików .pck i ma limit 32 MB na plik, więc paczka gry idzie
 # jako base64 w kilku skryptach. Rozmiar części dzieli się przez 3, żeby dały się dekodować osobno.
 split -b 15000000 -d -a 2 "$out/index.pck" "$out/part."

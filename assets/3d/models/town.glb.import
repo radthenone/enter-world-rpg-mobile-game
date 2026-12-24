@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dyq6gmx0wchqg"
-path="res://.godot/imported/town.glb-8d34c75429004fbeef393c806f9b763f.scn"
+path="res://.godot/imported/town.glb-3ac646215ae70ac9d970230ab7a01d68.scn"
 
 [deps]
 
-source_file="res://assets/models/town.glb"
-dest_files=["res://.godot/imported/town.glb-8d34c75429004fbeef393c806f9b763f.scn"]
+source_file="res://assets/3d/models/town.glb"
+dest_files=["res://.godot/imported/town.glb-3ac646215ae70ac9d970230ab7a01d68.scn"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brcbwuna6qe7v"
-path="res://.godot/imported/glass_a.png-4e8384eeb948542231298e77d2cd44cd.ctex"
+path="res://.godot/imported/glass_a.png-58622b767edec098247878fe70c41466.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/glass_a.png"
-dest_files=["res://.godot/imported/glass_a.png-4e8384eeb948542231298e77d2cd44cd.ctex"]
+source_file="res://assets/3d/textures/glass_a.png"
+dest_files=["res://.godot/imported/glass_a.png-58622b767edec098247878fe70c41466.ctex"]
 
 [params]
 

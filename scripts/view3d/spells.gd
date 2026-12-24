@@ -49,8 +49,8 @@ void fragment() {
 		float edge = smoothstep(1.0, 0.86, abs(p.x) );
 		glow = edge * (0.2 + 0.5 * step(fract(p.y * 5.0 - t * 4.0 + abs(p.x) * 0.35), 0.4)) * step(0.0, p.y) * (0.4 + 0.6 * t);
 	}
-	vec3 hot = mix(color, vec3(1.0), clamp(glow - 0.75, 0.0, 0.7));
-	ALBEDO = hot * glow * 1.6;
+	vec3 hot = mix(color, vec3(1.0), clamp(glow - 1.1, 0.0, 0.45));
+	ALBEDO = hot * glow * 0.85;
 }"""
 ## Miękkie, zawsze zwrócone do kamery światełko.
 const PUFF := """shader_type spatial;
@@ -67,7 +67,7 @@ void fragment() {
 	float a = atan(q.y, q.x);
 	float g = pow(max(0.0, 1.0 - d), 2.4);
 	g += rays * pow(max(0.0, 1.0 - d), 1.2) * pow(abs(sin(a * 3.5 + 1.0) * cos(a * 2.0)), 6.0) * 1.6;
-	ALBEDO = mix(color, vec3(1.0), clamp(g * power - 0.6, 0.0, 0.8)) * g * power;
+	ALBEDO = mix(color, vec3(1.0), clamp(g * power - 0.75, 0.0, 0.6)) * g * power * 0.8;
 }"""
 
 ## Kierunek do kamery: przesunięcie w tę stronę nie zmienia miejsca na ekranie.
@@ -86,13 +86,23 @@ func _ready() -> void:
 	_disc.code = DISC
 	_puff.code = PUFF
 	_plane.size = Vector2.ONE * 2.0
-	_spark.size = Vector2.ONE * 0.07
+	_spark.size = Vector2.ONE * 0.085
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.vertex_color_use_as_albedo = true
 	m.disable_fog = true
+	var dot := GradientTexture2D.new()
+	dot.width = 32
+	dot.height = 32
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.0)
+	dot.gradient = Gradient.new()
+	dot.gradient.set_color(0, Color.WHITE)
+	dot.gradient.set_color(1, Color.BLACK)
+	m.albedo_texture = dot
 	_spark.material = m
 
 
@@ -121,9 +131,9 @@ func cast(item: Dictionary) -> void:
 	match item["kind"]:
 		"hit":
 			var spot := Iso.lifted(at, 1.0) + toward * 0.9
-			_glow(spot, color, 1.5, time, 1.6, 1.0)
+			_glow(spot, color, 1.3, time, 1.2, 0.8)
 			_sparks(spot, color, 9, 2.6, 0.32)
-			_flash(spot, color, 1.6, 0.16)
+			_flash(spot, color, 0.9, 0.16)
 		"slash":
 			var reach: float = item["reach"] / Iso.PIXELS
 			var plate := _disc_at(Iso.lifted(at, 1.0), reach, 2, color, maxf(time, 0.24))
@@ -133,7 +143,7 @@ func cast(item: Dictionary) -> void:
 			plate.rotation.y = Iso.heading(Vector2.from_angle(item["angle"]))
 		"ring":
 			_disc_at(Iso.ground(at, 0.07), item["radius"] / Iso.PIXELS, 0, color, time * 1.35)
-			_flash(Iso.ground(at, 1.0), color, 3.0, 0.4)
+			_flash(Iso.ground(at, 1.0), color, 1.6, 0.4)
 		"sparks":
 			_sparks(Iso.ground(at, 0.2), color, 26, item["radius"] / Iso.PIXELS * 2.2, 0.6)
 			_glow(Iso.ground(at, 0.5) + toward, color, item["radius"] / Iso.PIXELS * 1.4, 0.3, 0.9, 0.0)
@@ -214,7 +224,7 @@ func _sparks(at: Vector3, color: Color, count: int, speed: float, time: float) -
 	node.initial_velocity_min = speed * 0.4
 	node.initial_velocity_max = speed
 	node.gravity = Vector3(0, -5.0, 0)
-	node.color = color * 1.8
+	node.color = color.lerp(Color.WHITE, 0.2) * 1.3
 	var shrink := Curve.new()
 	shrink.add_point(Vector2(0, 1))
 	shrink.add_point(Vector2(1, 0))
@@ -246,16 +256,17 @@ func _bolt(from: Vector3, to: Vector3, time: float, color: Color) -> void:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = _spark.material.duplicate()
+	(node.material_override as StandardMaterial3D).albedo_texture = null
 	(node.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 	(node.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var side := (to - from).cross(toward).normalized()
 	var steps := maxi(4, int(from.distance_to(to) / 0.4))
-	_flash(to, color, 3.0, time)
+	_flash(to, color, 1.6, time)
 	_glow(to, color, 1.6, time, 1.6, 0.6)
 	_add(node, time, func(t: float) -> void:
 		mesh.clear_surfaces()
-		for layer: Array in [[0.16, color, 0.35], [0.05, color.lerp(Color.WHITE, 0.7), 1.6]]:
+		for layer: Array in [[0.11, color, 0.22], [0.03, color.lerp(Color.WHITE, 0.6), 1.2]]:
 			var random := RandomNumberGenerator.new()
 			random.seed = int(from.x * 100.0) + int(t * 5.0)
 			mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)

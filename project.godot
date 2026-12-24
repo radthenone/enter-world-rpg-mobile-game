@@ -36,3 +36,25 @@ environment/defaults/default_clear_color=Color(0.13, 0.12, 0.11, 1)
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=2
+limits/opengl/max_lights_per_object=8
+limits/opengl/max_renderable_lights=32
+
+[shader_globals]
+
+hero_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+cam_pos={
+"type": "vec3",
+"value": Vector3(0, 10, 10)
+}
+flicker={
+"type": "float",
+"value": 1.0
+}
+inn_open={
+"type": "float",
+"value": 0.0
+}

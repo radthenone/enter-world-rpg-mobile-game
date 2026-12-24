@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://54s8nd4p1de4"
-path="res://.godot/imported/beam_a.png-e4ae37ae04b6c19405955eb033fb54d1.ctex"
+path="res://.godot/imported/beam_a.png-421b5f16c0e6142c3fe6542e3c4b14db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/beam_a.png"
-dest_files=["res://.godot/imported/beam_a.png-e4ae37ae04b6c19405955eb033fb54d1.ctex"]
+source_file="res://assets/3d/textures/beam_a.png"
+dest_files=["res://.godot/imported/beam_a.png-421b5f16c0e6142c3fe6542e3c4b14db.ctex"]
 
 [params]
 

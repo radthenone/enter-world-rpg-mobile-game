@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dv6siymax0kjy"
-path="res://.godot/imported/ashlar_a.png-8b46b342ff302caf4f16115b2f3d1cec.ctex"
+path="res://.godot/imported/ashlar_a.png-09f646201f529c84a159297dd2d00ad2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/ashlar_a.png"
-dest_files=["res://.godot/imported/ashlar_a.png-8b46b342ff302caf4f16115b2f3d1cec.ctex"]
+source_file="res://assets/3d/textures/ashlar_a.png"
+dest_files=["res://.godot/imported/ashlar_a.png-09f646201f529c84a159297dd2d00ad2.ctex"]
 
 [params]
 

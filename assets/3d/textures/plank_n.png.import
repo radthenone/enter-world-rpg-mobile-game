@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qxplf4qt8go7"
-path="res://.godot/imported/plank_n.png-fea3811a0ff3e30d33a35421a1e93c61.ctex"
+path="res://.godot/imported/plank_n.png-1dfd79d18dc5c1b8ac5b8e1b610e8a19.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/plank_n.png"
-dest_files=["res://.godot/imported/plank_n.png-fea3811a0ff3e30d33a35421a1e93c61.ctex"]
+source_file="res://assets/3d/textures/plank_n.png"
+dest_files=["res://.godot/imported/plank_n.png-1dfd79d18dc5c1b8ac5b8e1b610e8a19.ctex"]
 
 [params]
 

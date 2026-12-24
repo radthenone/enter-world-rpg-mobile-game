@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ba7v7d2vcl1gl"
-path="res://.godot/imported/hero.glb-2ed7d39ad98e6f5e3acea744920685b3.scn"
+path="res://.godot/imported/hero.glb-1f39fbf63462b508e3015bd6e4329f23.scn"
 
 [deps]
 
-source_file="res://assets/models/hero.glb"
-dest_files=["res://.godot/imported/hero.glb-2ed7d39ad98e6f5e3acea744920685b3.scn"]
+source_file="res://assets/3d/models/hero.glb"
+dest_files=["res://.godot/imported/hero.glb-1f39fbf63462b508e3015bd6e4329f23.scn"]
 
 [params]
 

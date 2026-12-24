@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cerrodigtmrh"
-path="res://.godot/imported/bark_n.png-c735c0b5dff1d4b9a9c896a44231c6e5.ctex"
+path="res://.godot/imported/bark_n.png-0dc54e1725b1aa9b52473c16c48b3643.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/bark_n.png"
-dest_files=["res://.godot/imported/bark_n.png-c735c0b5dff1d4b9a9c896a44231c6e5.ctex"]
+source_file="res://assets/3d/textures/bark_n.png"
+dest_files=["res://.godot/imported/bark_n.png-0dc54e1725b1aa9b52473c16c48b3643.ctex"]
 
 [params]
 
