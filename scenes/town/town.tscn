@@ -29,11 +29,11 @@
 [ext_resource type="PackedScene" path="res://scenes/town/props/plot_x.tscn" id="27_xdrhd"]
 [ext_resource type="PackedScene" path="res://scenes/town/props/plot_y.tscn" id="28_8kdnn"]
 [ext_resource type="PackedScene" path="res://scenes/town/props/brama.tscn" id="29_7vmdh"]
-[ext_resource type="Texture2D" path="res://assets/tiles/props/sosna.svg" id="30_1x15i"]
-[ext_resource type="Texture2D" path="res://assets/tiles/props/krzak.svg" id="31_snju1"]
-[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_3.svg" id="32_knisp"]
-[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_1.svg" id="33_tcgq1"]
-[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_2.svg" id="34_67jml"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/sosna.png" id="30_1x15i"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/krzak.png" id="31_snju1"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_3.png" id="32_knisp"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_1.png" id="33_tcgq1"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_2.png" id="34_67jml"]
 
 [node name="Town" type="Node2D" unique_id=1366911858]
 y_sort_enabled = true
@@ -578,3563 +578,3563 @@ position = Vector2(-115, -691)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree2" type="Sprite2D" parent="Forest" unique_id=1931098234]
 position = Vector2(-423, -540)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree3" type="Sprite2D" parent="Forest" unique_id=120490332]
 position = Vector2(-432, -496)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree4" type="Sprite2D" parent="Forest" unique_id=210492872]
 position = Vector2(-532, -474)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree5" type="Sprite2D" parent="Forest" unique_id=1019898342]
 position = Vector2(-595, -452)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree6" type="Sprite2D" parent="Forest" unique_id=769939958]
 position = Vector2(-725, -356)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree7" type="Sprite2D" parent="Forest" unique_id=1820256527]
 position = Vector2(-831, -309)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree8" type="Sprite2D" parent="Forest" unique_id=459090209]
 position = Vector2(-877, -278)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree9" type="Sprite2D" parent="Forest" unique_id=323548225]
 position = Vector2(-922, -251)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree10" type="Sprite2D" parent="Forest" unique_id=124261312]
 position = Vector2(-1197, -128)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree11" type="Sprite2D" parent="Forest" unique_id=1434347563]
 position = Vector2(-1351, -60)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree12" type="Sprite2D" parent="Forest" unique_id=1339425752]
 position = Vector2(-1466, 1)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree13" type="Sprite2D" parent="Forest" unique_id=789046498]
 position = Vector2(-1683, 100)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree14" type="Sprite2D" parent="Forest" unique_id=371753356]
 position = Vector2(-1757, 121)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree15" type="Sprite2D" parent="Forest" unique_id=1852472412]
 position = Vector2(-1761, 168)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree16" type="Sprite2D" parent="Forest" unique_id=918352149]
 position = Vector2(-1855, 190)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree17" type="Sprite2D" parent="Forest" unique_id=1868949903]
 position = Vector2(-1992, 255)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree18" type="Sprite2D" parent="Forest" unique_id=1134707519]
 position = Vector2(-2653, 571)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree19" type="Sprite2D" parent="Forest" unique_id=1240258292]
 position = Vector2(-2765, 632)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree20" type="Sprite2D" parent="Forest" unique_id=1639554032]
 position = Vector2(-2840, 702)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree21" type="Sprite2D" parent="Forest" unique_id=621305652]
 position = Vector2(-83, -644)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree22" type="Sprite2D" parent="Forest" unique_id=1145307474]
 position = Vector2(-384, -477)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree23" type="Sprite2D" parent="Forest" unique_id=1906613459]
 position = Vector2(-570, -375)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree24" type="Sprite2D" parent="Forest" unique_id=1038030755]
 position = Vector2(-750, -282)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree25" type="Sprite2D" parent="Forest" unique_id=1632538800]
 position = Vector2(-805, -256)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree26" type="Sprite2D" parent="Forest" unique_id=1390427791]
 position = Vector2(-881, -209)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree27" type="Sprite2D" parent="Forest" unique_id=1060839005]
 position = Vector2(-1124, -130)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree28" type="Sprite2D" parent="Forest" unique_id=103659664]
 position = Vector2(-1140, -93)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree29" type="Sprite2D" parent="Forest" unique_id=874560624]
 position = Vector2(-1444, 34)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree30" type="Sprite2D" parent="Forest" unique_id=1280744169]
 position = Vector2(-1466, 83)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree31" type="Sprite2D" parent="Forest" unique_id=2112464854]
 position = Vector2(-1541, 111)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree32" type="Sprite2D" parent="Forest" unique_id=74700113]
 position = Vector2(-1716, 208)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree33" type="Sprite2D" parent="Forest" unique_id=890280947]
 position = Vector2(-1820, 221)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree34" type="Sprite2D" parent="Forest" unique_id=91991510]
 position = Vector2(-1886, 281)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree35" type="Sprite2D" parent="Forest" unique_id=1731158108]
 position = Vector2(-2037, 371)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree36" type="Sprite2D" parent="Forest" unique_id=113268968]
 position = Vector2(-2312, 489)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree37" type="Sprite2D" parent="Forest" unique_id=58375841]
 position = Vector2(-2384, 524)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree38" type="Sprite2D" parent="Forest" unique_id=1161359495]
 position = Vector2(-2391, 547)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree39" type="Sprite2D" parent="Forest" unique_id=1387071649]
 position = Vector2(-2495, 587)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree40" type="Sprite2D" parent="Forest" unique_id=2141966571]
 position = Vector2(-2573, 618)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree41" type="Sprite2D" parent="Forest" unique_id=473063013]
 position = Vector2(-2602, 638)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree42" type="Sprite2D" parent="Forest" unique_id=1574080872]
 position = Vector2(-2707, 682)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree43" type="Sprite2D" parent="Forest" unique_id=1856373207]
 position = Vector2(-136, -534)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree44" type="Sprite2D" parent="Forest" unique_id=795862552]
 position = Vector2(-234, -478)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree45" type="Sprite2D" parent="Forest" unique_id=2001189510]
 position = Vector2(-405, -411)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree46" type="Sprite2D" parent="Forest" unique_id=1884671315]
 position = Vector2(-478, -392)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree47" type="Sprite2D" parent="Forest" unique_id=1252400415]
 position = Vector2(-543, -354)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree48" type="Sprite2D" parent="Forest" unique_id=1700486294]
 position = Vector2(-656, -295)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree49" type="Sprite2D" parent="Forest" unique_id=1011216092]
 position = Vector2(-834, -212)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree50" type="Sprite2D" parent="Forest" unique_id=1993749897]
 position = Vector2(-963, -132)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree51" type="Sprite2D" parent="Forest" unique_id=2140672860]
 position = Vector2(-1278, 19)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree52" type="Sprite2D" parent="Forest" unique_id=436909122]
 position = Vector2(-1456, 111)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree53" type="Sprite2D" parent="Forest" unique_id=1781088484]
 position = Vector2(-1661, 216)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree54" type="Sprite2D" parent="Forest" unique_id=577103990]
 position = Vector2(-1885, 324)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree55" type="Sprite2D" parent="Forest" unique_id=526895867]
 position = Vector2(-2172, 503)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree56" type="Sprite2D" parent="Forest" unique_id=454965807]
 position = Vector2(-2416, 615)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree57" type="Sprite2D" parent="Forest" unique_id=1432380694]
 position = Vector2(-2491, 627)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree58" type="Sprite2D" parent="Forest" unique_id=2138824886]
 position = Vector2(-2550, 658)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree59" type="Sprite2D" parent="Forest" unique_id=448115834]
 position = Vector2(-2781, 773)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree60" type="Sprite2D" parent="Forest" unique_id=388345625]
 position = Vector2(194, -651)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree61" type="Sprite2D" parent="Forest" unique_id=507293408]
 position = Vector2(170, -607)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree62" type="Sprite2D" parent="Forest" unique_id=1051019602]
 position = Vector2(28, -552)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree63" type="Sprite2D" parent="Forest" unique_id=1854236925]
 position = Vector2(-186, -471)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree64" type="Sprite2D" parent="Forest" unique_id=178826940]
 position = Vector2(-226, -421)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree65" type="Sprite2D" parent="Forest" unique_id=1295566395]
 position = Vector2(-393, -369)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree66" type="Sprite2D" parent="Forest" unique_id=498028073]
 position = Vector2(-429, -315)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree67" type="Sprite2D" parent="Forest" unique_id=602730092]
 position = Vector2(-467, -288)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree68" type="Sprite2D" parent="Forest" unique_id=24983666]
 position = Vector2(-1523, 241)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree69" type="Sprite2D" parent="Forest" unique_id=405074574]
 position = Vector2(-1632, 293)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree70" type="Sprite2D" parent="Forest" unique_id=562231840]
 position = Vector2(-1975, 436)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree71" type="Sprite2D" parent="Forest" unique_id=1669680359]
 position = Vector2(-2132, 514)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree72" type="Sprite2D" parent="Forest" unique_id=138511974]
 position = Vector2(-2182, 541)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree73" type="Sprite2D" parent="Forest" unique_id=2096968325]
 position = Vector2(-2281, 579)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree74" type="Sprite2D" parent="Forest" unique_id=1151202990]
 position = Vector2(-2321, 622)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree75" type="Sprite2D" parent="Forest" unique_id=940294671]
 position = Vector2(-2494, 708)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree76" type="Sprite2D" parent="Forest" unique_id=1930082388]
 position = Vector2(-2585, 737)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree77" type="Sprite2D" parent="Forest" unique_id=58857847]
 position = Vector2(240, -593)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree78" type="Sprite2D" parent="Forest" unique_id=1385944446]
 position = Vector2(182, -560)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree79" type="Sprite2D" parent="Forest" unique_id=734961175]
 position = Vector2(110, -552)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree80" type="Sprite2D" parent="Forest" unique_id=1378918795]
 position = Vector2(-124, -393)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree81" type="Sprite2D" parent="Forest" unique_id=1083862728]
 position = Vector2(-377, -298)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree82" type="Sprite2D" parent="Forest" unique_id=1168730634]
 position = Vector2(-548, -219)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree83" type="Sprite2D" parent="Forest" unique_id=928602679]
 position = Vector2(-564, -209)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree84" type="Sprite2D" parent="Forest" unique_id=422680066]
 position = Vector2(-730, -90)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree85" type="Sprite2D" parent="Forest" unique_id=1533550071]
 position = Vector2(-845, -56)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree86" type="Sprite2D" parent="Forest" unique_id=445741996]
 position = Vector2(-1016, 42)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree87" type="Sprite2D" parent="Forest" unique_id=124566712]
 position = Vector2(-1066, 75)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree88" type="Sprite2D" parent="Forest" unique_id=1819139373]
 position = Vector2(-1487, 250)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree89" type="Sprite2D" parent="Forest" unique_id=455250594]
 position = Vector2(-1726, 360)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree90" type="Sprite2D" parent="Forest" unique_id=1984537866]
 position = Vector2(-1973, 516)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree91" type="Sprite2D" parent="Forest" unique_id=1411224729]
 position = Vector2(-2235, 646)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree92" type="Sprite2D" parent="Forest" unique_id=2098444470]
 position = Vector2(-2510, 757)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree93" type="Sprite2D" parent="Forest" unique_id=793679728]
 position = Vector2(-2660, 830)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree94" type="Sprite2D" parent="Forest" unique_id=610583945]
 position = Vector2(119, -473)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree95" type="Sprite2D" parent="Forest" unique_id=59151365]
 position = Vector2(-84, -371)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree96" type="Sprite2D" parent="Forest" unique_id=47765364]
 position = Vector2(-284, -292)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree97" type="Sprite2D" parent="Forest" unique_id=1417838759]
 position = Vector2(-389, -233)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree98" type="Sprite2D" parent="Forest" unique_id=1894101051]
 position = Vector2(-524, -143)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree99" type="Sprite2D" parent="Forest" unique_id=782224291]
 position = Vector2(-685, -51)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree100" type="Sprite2D" parent="Forest" unique_id=759055175]
 position = Vector2(-745, -41)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree101" type="Sprite2D" parent="Forest" unique_id=1428124289]
 position = Vector2(-914, 19)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree102" type="Sprite2D" parent="Forest" unique_id=1754975632]
 position = Vector2(-956, 54)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree103" type="Sprite2D" parent="Forest" unique_id=378125426]
 position = Vector2(-1163, 143)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree104" type="Sprite2D" parent="Forest" unique_id=361887711]
 position = Vector2(-1225, 209)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree105" type="Sprite2D" parent="Forest" unique_id=2037859266]
 position = Vector2(-1319, 244)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree106" type="Sprite2D" parent="Forest" unique_id=480068682]
 position = Vector2(-1404, 301)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree107" type="Sprite2D" parent="Forest" unique_id=1792714761]
 position = Vector2(-1563, 381)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree108" type="Sprite2D" parent="Forest" unique_id=359401033]
 position = Vector2(-1876, 513)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree109" type="Sprite2D" parent="Forest" unique_id=313744052]
 position = Vector2(-2237, 709)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree110" type="Sprite2D" parent="Forest" unique_id=1324597945]
 position = Vector2(-2372, 751)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree111" type="Sprite2D" parent="Forest" unique_id=979429901]
 position = Vector2(-2453, 802)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree112" type="Sprite2D" parent="Forest" unique_id=841402870]
 position = Vector2(173, -461)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree113" type="Sprite2D" parent="Forest" unique_id=730242853]
 position = Vector2(139, -407)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree114" type="Sprite2D" parent="Forest" unique_id=1021852738]
 position = Vector2(45, -397)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree115" type="Sprite2D" parent="Forest" unique_id=642793543]
 position = Vector2(1, -363)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree116" type="Sprite2D" parent="Forest" unique_id=1855260477]
 position = Vector2(-67, -335)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree117" type="Sprite2D" parent="Forest" unique_id=1359483297]
 position = Vector2(-214, -220)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree118" type="Sprite2D" parent="Forest" unique_id=1439910007]
 position = Vector2(-329, -188)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree119" type="Sprite2D" parent="Forest" unique_id=1208760768]
 position = Vector2(-515, -78)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree120" type="Sprite2D" parent="Forest" unique_id=475651137]
 position = Vector2(-731, 10)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree121" type="Sprite2D" parent="Forest" unique_id=541317307]
 position = Vector2(-830, 87)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree122" type="Sprite2D" parent="Forest" unique_id=1957200559]
 position = Vector2(-1031, 159)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree123" type="Sprite2D" parent="Forest" unique_id=1408407324]
 position = Vector2(-1058, 193)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree124" type="Sprite2D" parent="Forest" unique_id=2029562332]
 position = Vector2(-1711, 499)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree125" type="Sprite2D" parent="Forest" unique_id=1839642409]
 position = Vector2(-1908, 613)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree126" type="Sprite2D" parent="Forest" unique_id=516661498]
 position = Vector2(-1988, 637)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree127" type="Sprite2D" parent="Forest" unique_id=1771526877]
 position = Vector2(-2075, 673)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree128" type="Sprite2D" parent="Forest" unique_id=1788156971]
 position = Vector2(-2099, 711)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree129" type="Sprite2D" parent="Forest" unique_id=467098858]
 position = Vector2(-2216, 777)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree130" type="Sprite2D" parent="Forest" unique_id=46792893]
 position = Vector2(417, -509)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree131" type="Sprite2D" parent="Forest" unique_id=1275951204]
 position = Vector2(348, -475)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree132" type="Sprite2D" parent="Forest" unique_id=315375176]
 position = Vector2(173, -392)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree133" type="Sprite2D" parent="Forest" unique_id=178167911]
 position = Vector2(69, -333)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree134" type="Sprite2D" parent="Forest" unique_id=1658057003]
 position = Vector2(-4, -266)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree135" type="Sprite2D" parent="Forest" unique_id=1567703302]
 position = Vector2(-32, -259)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree136" type="Sprite2D" parent="Forest" unique_id=1668038057]
 position = Vector2(-132, -229)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree137" type="Sprite2D" parent="Forest" unique_id=751347629]
 position = Vector2(-509, -46)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree138" type="Sprite2D" parent="Forest" unique_id=1556062324]
 position = Vector2(-614, -3)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree139" type="Sprite2D" parent="Forest" unique_id=121337071]
 position = Vector2(-644, 34)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree140" type="Sprite2D" parent="Forest" unique_id=1926562484]
 position = Vector2(-791, 125)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree141" type="Sprite2D" parent="Forest" unique_id=456659244]
 position = Vector2(-1027, 233)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree142" type="Sprite2D" parent="Forest" unique_id=520840799]
 position = Vector2(-1303, 339)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree143" type="Sprite2D" parent="Forest" unique_id=1637763027]
 position = Vector2(-1559, 513)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree144" type="Sprite2D" parent="Forest" unique_id=486454904]
 position = Vector2(-2002, 713)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree145" type="Sprite2D" parent="Forest" unique_id=229197266]
 position = Vector2(-2044, 740)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree146" type="Sprite2D" parent="Forest" unique_id=704981112]
 position = Vector2(-2147, 772)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree147" type="Sprite2D" parent="Forest" unique_id=632234932]
 position = Vector2(-2212, 843)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree148" type="Sprite2D" parent="Forest" unique_id=1704866952]
 position = Vector2(-2315, 874)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree149" type="Sprite2D" parent="Forest" unique_id=2024070750]
 position = Vector2(-2453, 913)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree150" type="Sprite2D" parent="Forest" unique_id=1833175389]
 position = Vector2(523, -460)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree151" type="Sprite2D" parent="Forest" unique_id=1038074855]
 position = Vector2(373, -403)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree152" type="Sprite2D" parent="Forest" unique_id=1129731584]
 position = Vector2(322, -399)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree153" type="Sprite2D" parent="Forest" unique_id=2083326342]
 position = Vector2(142, -279)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree154" type="Sprite2D" parent="Forest" unique_id=1267648859]
 position = Vector2(-112, -152)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree155" type="Sprite2D" parent="Forest" unique_id=1637919808]
 position = Vector2(-253, -119)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree156" type="Sprite2D" parent="Forest" unique_id=1338864145]
 position = Vector2(-342, -72)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree157" type="Sprite2D" parent="Forest" unique_id=260903733]
 position = Vector2(-374, -34)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree158" type="Sprite2D" parent="Forest" unique_id=1349409770]
 position = Vector2(-774, 152)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree159" type="Sprite2D" parent="Forest" unique_id=542244188]
 position = Vector2(-889, 227)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree160" type="Sprite2D" parent="Forest" unique_id=1012750779]
 position = Vector2(-1024, 272)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree161" type="Sprite2D" parent="Forest" unique_id=1776799495]
 position = Vector2(-1557, 559)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree162" type="Sprite2D" parent="Forest" unique_id=1436314634]
 position = Vector2(-1749, 673)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree163" type="Sprite2D" parent="Forest" unique_id=1558188224]
 position = Vector2(-2080, 825)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree164" type="Sprite2D" parent="Forest" unique_id=1618227001]
 position = Vector2(565, -452)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree165" type="Sprite2D" parent="Forest" unique_id=618628386]
 position = Vector2(446, -391)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree166" type="Sprite2D" parent="Forest" unique_id=1375022553]
 position = Vector2(0, -169)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree167" type="Sprite2D" parent="Forest" unique_id=287311965]
 position = Vector2(-43, -133)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree168" type="Sprite2D" parent="Forest" unique_id=62228593]
 position = Vector2(-154, -106)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree169" type="Sprite2D" parent="Forest" unique_id=1284126316]
 position = Vector2(-162, -73)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree170" type="Sprite2D" parent="Forest" unique_id=891993629]
 position = Vector2(-391, 11)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree171" type="Sprite2D" parent="Forest" unique_id=449826478]
 position = Vector2(-467, 77)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree172" type="Sprite2D" parent="Forest" unique_id=1421948241]
 position = Vector2(-841, 275)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree173" type="Sprite2D" parent="Forest" unique_id=1176215603]
 position = Vector2(-1149, 416)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree174" type="Sprite2D" parent="Forest" unique_id=657839534]
 position = Vector2(-1202, 434)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree175" type="Sprite2D" parent="Forest" unique_id=905320581]
 position = Vector2(-1370, 517)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree176" type="Sprite2D" parent="Forest" unique_id=83729630]
 position = Vector2(-1396, 562)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree177" type="Sprite2D" parent="Forest" unique_id=1517741562]
 position = Vector2(-1814, 766)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree178" type="Sprite2D" parent="Forest" unique_id=617186937]
 position = Vector2(641, -416)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree179" type="Sprite2D" parent="Forest" unique_id=1931657358]
 position = Vector2(-154, -21)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree180" type="Sprite2D" parent="Forest" unique_id=184480851]
 position = Vector2(-376, 116)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree181" type="Sprite2D" parent="Forest" unique_id=757625765]
 position = Vector2(-772, 272)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree182" type="Sprite2D" parent="Forest" unique_id=1061590079]
 position = Vector2(-1219, 534)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree183" type="Sprite2D" parent="Forest" unique_id=1499349733]
 position = Vector2(-1350, 556)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree184" type="Sprite2D" parent="Forest" unique_id=1825947361]
 position = Vector2(-1594, 685)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree185" type="Sprite2D" parent="Forest" unique_id=258997783]
 position = Vector2(-1844, 822)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree186" type="Sprite2D" parent="Forest" unique_id=1122698647]
 position = Vector2(-1933, 857)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree187" type="Sprite2D" parent="Forest" unique_id=1509927272]
 position = Vector2(-1968, 888)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree188" type="Sprite2D" parent="Forest" unique_id=1435349658]
 position = Vector2(-2146, 995)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree189" type="Sprite2D" parent="Forest" unique_id=875755721]
 position = Vector2(-2225, 1036)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree190" type="Sprite2D" parent="Forest" unique_id=223637492]
 position = Vector2(608, -319)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree191" type="Sprite2D" parent="Forest" unique_id=508254299]
 position = Vector2(488, -257)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree192" type="Sprite2D" parent="Forest" unique_id=1701697294]
 position = Vector2(334, -198)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree193" type="Sprite2D" parent="Forest" unique_id=835876826]
 position = Vector2(304, -160)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree194" type="Sprite2D" parent="Forest" unique_id=52253386]
 position = Vector2(155, -124)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree195" type="Sprite2D" parent="Forest" unique_id=968920664]
 position = Vector2(136, -77)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree196" type="Sprite2D" parent="Forest" unique_id=1003949303]
 position = Vector2(-459, 180)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree197" type="Sprite2D" parent="Forest" unique_id=1993300597]
 position = Vector2(-1722, 826)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree198" type="Sprite2D" parent="Forest" unique_id=639126539]
 position = Vector2(-1880, 884)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree199" type="Sprite2D" parent="Forest" unique_id=90768545]
 position = Vector2(-1911, 932)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree200" type="Sprite2D" parent="Forest" unique_id=654244232]
 position = Vector2(-2074, 985)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree201" type="Sprite2D" parent="Forest" unique_id=1699022339]
 position = Vector2(-2153, 1060)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree202" type="Sprite2D" parent="Forest" unique_id=910255682]
 position = Vector2(708, -310)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree203" type="Sprite2D" parent="Forest" unique_id=868772367]
 position = Vector2(620, -298)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree204" type="Sprite2D" parent="Forest" unique_id=58696464]
 position = Vector2(551, -248)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree205" type="Sprite2D" parent="Forest" unique_id=1507663505]
 position = Vector2(474, -195)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree206" type="Sprite2D" parent="Forest" unique_id=369473808]
 position = Vector2(406, -154)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree207" type="Sprite2D" parent="Forest" unique_id=1547637869]
 position = Vector2(326, -118)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree208" type="Sprite2D" parent="Forest" unique_id=1897487991]
 position = Vector2(69, -15)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree209" type="Sprite2D" parent="Forest" unique_id=1066883478]
 position = Vector2(-1714, 887)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree210" type="Sprite2D" parent="Forest" unique_id=643866177]
 position = Vector2(-1942, 1023)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree211" type="Sprite2D" parent="Forest" unique_id=620018717]
 position = Vector2(-2091, 1084)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree212" type="Sprite2D" parent="Forest" unique_id=564964908]
 position = Vector2(581, -178)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree213" type="Sprite2D" parent="Forest" unique_id=1042205521]
 position = Vector2(457, -148)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree214" type="Sprite2D" parent="Forest" unique_id=2014798253]
 position = Vector2(370, -89)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree215" type="Sprite2D" parent="Forest" unique_id=1476833586]
 position = Vector2(331, -47)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree216" type="Sprite2D" parent="Forest" unique_id=1085253247]
 position = Vector2(253, -20)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree217" type="Sprite2D" parent="Forest" unique_id=933562523]
 position = Vector2(174, 13)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree218" type="Sprite2D" parent="Forest" unique_id=2098105818]
 position = Vector2(-1705, 954)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree219" type="Sprite2D" parent="Forest" unique_id=1097039563]
 position = Vector2(-1822, 1022)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree220" type="Sprite2D" parent="Forest" unique_id=1208064972]
 position = Vector2(-2064, 1105)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree221" type="Sprite2D" parent="Forest" unique_id=621939592]
 position = Vector2(913, -284)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree222" type="Sprite2D" parent="Forest" unique_id=144680983]
 position = Vector2(838, -250)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree223" type="Sprite2D" parent="Forest" unique_id=695362911]
 position = Vector2(769, -202)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree224" type="Sprite2D" parent="Forest" unique_id=1058292703]
 position = Vector2(558, -141)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree225" type="Sprite2D" parent="Forest" unique_id=1197453165]
 position = Vector2(307, 5)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree226" type="Sprite2D" parent="Forest" unique_id=1456926637]
 position = Vector2(261, 32)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree227" type="Sprite2D" parent="Forest" unique_id=1462319095]
 position = Vector2(-1810, 1061)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree228" type="Sprite2D" parent="Forest" unique_id=1463187826]
 position = Vector2(-1928, 1139)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree229" type="Sprite2D" parent="Forest" unique_id=652492898]
 position = Vector2(930, -220)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree230" type="Sprite2D" parent="Forest" unique_id=965395360]
 position = Vector2(822, -210)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree231" type="Sprite2D" parent="Forest" unique_id=159650712]
 position = Vector2(700, -150)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree232" type="Sprite2D" parent="Forest" unique_id=1193518390]
 position = Vector2(508, -28)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree233" type="Sprite2D" parent="Forest" unique_id=1983568833]
 position = Vector2(-1573, 1021)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree234" type="Sprite2D" parent="Forest" unique_id=416284017]
 position = Vector2(-1674, 1045)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree235" type="Sprite2D" parent="Forest" unique_id=1029568672]
 position = Vector2(-1887, 1145)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree236" type="Sprite2D" parent="Forest" unique_id=1346306917]
 position = Vector2(793, -126)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree237" type="Sprite2D" parent="Forest" unique_id=1726053521]
 position = Vector2(640, -12)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree238" type="Sprite2D" parent="Forest" unique_id=2093941202]
 position = Vector2(596, -7)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree239" type="Sprite2D" parent="Forest" unique_id=2085949678]
 position = Vector2(506, 20)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree240" type="Sprite2D" parent="Forest" unique_id=465408429]
 position = Vector2(474, 53)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree241" type="Sprite2D" parent="Forest" unique_id=55282583]
 position = Vector2(806, -66)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree242" type="Sprite2D" parent="Forest" unique_id=1928059979]
 position = Vector2(708, 4)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree243" type="Sprite2D" parent="Forest" unique_id=69103742]
 position = Vector2(592, 77)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree244" type="Sprite2D" parent="Forest" unique_id=394831671]
 position = Vector2(429, 159)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree245" type="Sprite2D" parent="Forest" unique_id=2095393978]
 position = Vector2(-1492, 1085)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree246" type="Sprite2D" parent="Forest" unique_id=73355070]
 position = Vector2(-1710, 1202)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree247" type="Sprite2D" parent="Forest" unique_id=89722391]
 position = Vector2(-1758, 1253)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree248" type="Sprite2D" parent="Forest" unique_id=803974525]
 position = Vector2(1094, -120)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree249" type="Sprite2D" parent="Forest" unique_id=506749485]
 position = Vector2(738, 37)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree250" type="Sprite2D" parent="Forest" unique_id=389916459]
 position = Vector2(-1416, 1123)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree251" type="Sprite2D" parent="Forest" unique_id=857484948]
 position = Vector2(-1658, 1239)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree252" type="Sprite2D" parent="Forest" unique_id=12937705]
 position = Vector2(-1686, 1283)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree253" type="Sprite2D" parent="Forest" unique_id=735459130]
 position = Vector2(619, 147)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree254" type="Sprite2D" parent="Forest" unique_id=511852085]
 position = Vector2(577, 207)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree255" type="Sprite2D" parent="Forest" unique_id=1852756362]
 position = Vector2(-1650, 1295)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree256" type="Sprite2D" parent="Forest" unique_id=123905794]
 position = Vector2(1284, -73)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree257" type="Sprite2D" parent="Forest" unique_id=301232037]
 position = Vector2(914, 87)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree258" type="Sprite2D" parent="Forest" unique_id=1389647778]
 position = Vector2(703, 193)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree259" type="Sprite2D" parent="Forest" unique_id=557109917]
 position = Vector2(-1319, 1210)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree260" type="Sprite2D" parent="Forest" unique_id=1270564174]
 position = Vector2(-1435, 1251)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree261" type="Sprite2D" parent="Forest" unique_id=1602354807]
 position = Vector2(-1480, 1284)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree262" type="Sprite2D" parent="Forest" unique_id=1014197233]
 position = Vector2(1337, -54)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree263" type="Sprite2D" parent="Forest" unique_id=77948649]
 position = Vector2(1020, 78)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree264" type="Sprite2D" parent="Forest" unique_id=850829878]
 position = Vector2(938, 139)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree265" type="Sprite2D" parent="Forest" unique_id=810035532]
 position = Vector2(928, 159)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree266" type="Sprite2D" parent="Forest" unique_id=2114785459]
 position = Vector2(705, 272)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree267" type="Sprite2D" parent="Forest" unique_id=1786402479]
 position = Vector2(-1176, 1211)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree268" type="Sprite2D" parent="Forest" unique_id=1100549493]
 position = Vector2(-1284, 1263)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree269" type="Sprite2D" parent="Forest" unique_id=1858690165]
 position = Vector2(-1446, 1346)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree270" type="Sprite2D" parent="Forest" unique_id=1393255220]
 position = Vector2(1279, 24)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree271" type="Sprite2D" parent="Forest" unique_id=1402838718]
 position = Vector2(1079, 147)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree272" type="Sprite2D" parent="Forest" unique_id=1161328869]
 position = Vector2(986, 160)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree273" type="Sprite2D" parent="Forest" unique_id=473688150]
 position = Vector2(-1192, 1243)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree274" type="Sprite2D" parent="Forest" unique_id=875658652]
 position = Vector2(-1317, 1353)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree275" type="Sprite2D" parent="Forest" unique_id=1972388425]
 position = Vector2(-1382, 1382)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree276" type="Sprite2D" parent="Forest" unique_id=25590745]
 position = Vector2(1198, 115)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree277" type="Sprite2D" parent="Forest" unique_id=1694144670]
 position = Vector2(1153, 163)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree278" type="Sprite2D" parent="Forest" unique_id=223220285]
 position = Vector2(1106, 200)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree279" type="Sprite2D" parent="Forest" unique_id=179432263]
 position = Vector2(961, 269)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree280" type="Sprite2D" parent="Forest" unique_id=47030741]
 position = Vector2(868, 290)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree281" type="Sprite2D" parent="Forest" unique_id=788629378]
 position = Vector2(-943, 1184)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree282" type="Sprite2D" parent="Forest" unique_id=73707553]
 position = Vector2(-1264, 1385)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree283" type="Sprite2D" parent="Forest" unique_id=1314034990]
 position = Vector2(-1343, 1403)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree284" type="Sprite2D" parent="Forest" unique_id=1512136096]
 position = Vector2(-1385, 1426)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree285" type="Sprite2D" parent="Forest" unique_id=1514993923]
 position = Vector2(1402, 79)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree286" type="Sprite2D" parent="Forest" unique_id=1983910424]
 position = Vector2(1296, 153)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree287" type="Sprite2D" parent="Forest" unique_id=1880977660]
 position = Vector2(987, 289)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree288" type="Sprite2D" parent="Forest" unique_id=570823992]
 position = Vector2(-1164, 1377)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree289" type="Sprite2D" parent="Forest" unique_id=895238226]
 position = Vector2(-1217, 1418)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree290" type="Sprite2D" parent="Forest" unique_id=1125682758]
 position = Vector2(-1389, 1472)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree291" type="Sprite2D" parent="Forest" unique_id=934752741]
 position = Vector2(1536, 97)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree292" type="Sprite2D" parent="Forest" unique_id=1801888600]
 position = Vector2(1460, 112)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree293" type="Sprite2D" parent="Forest" unique_id=1176797614]
 position = Vector2(1266, 241)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree294" type="Sprite2D" parent="Forest" unique_id=777509821]
 position = Vector2(-815, 1267)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree295" type="Sprite2D" parent="Forest" unique_id=568076779]
 position = Vector2(-933, 1316)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree296" type="Sprite2D" parent="Forest" unique_id=1748458345]
 position = Vector2(-978, 1338)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree297" type="Sprite2D" parent="Forest" unique_id=608399237]
 position = Vector2(-1186, 1476)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree298" type="Sprite2D" parent="Forest" unique_id=520843969]
 position = Vector2(1549, 159)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree299" type="Sprite2D" parent="Forest" unique_id=1448961687]
 position = Vector2(1414, 209)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree300" type="Sprite2D" parent="Forest" unique_id=1852003758]
 position = Vector2(-1063, 1437)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree301" type="Sprite2D" parent="Forest" unique_id=90565164]
 position = Vector2(-1247, 1534)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree302" type="Sprite2D" parent="Forest" unique_id=963344638]
 position = Vector2(1665, 150)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree303" type="Sprite2D" parent="Forest" unique_id=949741227]
 position = Vector2(1547, 234)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree304" type="Sprite2D" parent="Forest" unique_id=244282904]
 position = Vector2(1455, 249)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree305" type="Sprite2D" parent="Forest" unique_id=1667964503]
 position = Vector2(1433, 298)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree306" type="Sprite2D" parent="Forest" unique_id=1672360090]
 position = Vector2(-744, 1348)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree307" type="Sprite2D" parent="Forest" unique_id=382686829]
 position = Vector2(-840, 1401)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree308" type="Sprite2D" parent="Forest" unique_id=1887358019]
 position = Vector2(1740, 192)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree309" type="Sprite2D" parent="Forest" unique_id=789348189]
 position = Vector2(1593, 269)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree310" type="Sprite2D" parent="Forest" unique_id=951141175]
 position = Vector2(1459, 325)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree311" type="Sprite2D" parent="Forest" unique_id=819706116]
 position = Vector2(1147, 499)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree312" type="Sprite2D" parent="Forest" unique_id=1588777283]
 position = Vector2(-756, 1456)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree313" type="Sprite2D" parent="Forest" unique_id=1717165238]
 position = Vector2(-906, 1516)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree314" type="Sprite2D" parent="Forest" unique_id=307620629]
 position = Vector2(-1000, 1537)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree315" type="Sprite2D" parent="Forest" unique_id=495317355]
 position = Vector2(-1010, 1553)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree316" type="Sprite2D" parent="Forest" unique_id=1452315589]
 position = Vector2(1742, 270)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree317" type="Sprite2D" parent="Forest" unique_id=901670798]
 position = Vector2(1546, 346)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree318" type="Sprite2D" parent="Forest" unique_id=388848388]
 position = Vector2(1403, 416)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree319" type="Sprite2D" parent="Forest" unique_id=315903746]
 position = Vector2(1313, 444)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree320" type="Sprite2D" parent="Forest" unique_id=1878176950]
 position = Vector2(-610, 1408)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree321" type="Sprite2D" parent="Forest" unique_id=961861795]
 position = Vector2(-700, 1471)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree322" type="Sprite2D" parent="Forest" unique_id=1236483799]
 position = Vector2(-749, 1495)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree323" type="Sprite2D" parent="Forest" unique_id=604204500]
 position = Vector2(1676, 337)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree324" type="Sprite2D" parent="Forest" unique_id=1957773701]
 position = Vector2(1415, 463)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree325" type="Sprite2D" parent="Forest" unique_id=1147976932]
 position = Vector2(-544, 1466)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree326" type="Sprite2D" parent="Forest" unique_id=1201913369]
 position = Vector2(-680, 1538)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree327" type="Sprite2D" parent="Forest" unique_id=57132722]
 position = Vector2(-942, 1632)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree328" type="Sprite2D" parent="Forest" unique_id=119716339]
 position = Vector2(1910, 296)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree329" type="Sprite2D" parent="Forest" unique_id=279534104]
 position = Vector2(1843, 304)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree330" type="Sprite2D" parent="Forest" unique_id=958943179]
 position = Vector2(1774, 386)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree331" type="Sprite2D" parent="Forest" unique_id=643108898]
 position = Vector2(1480, 498)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree332" type="Sprite2D" parent="Forest" unique_id=1253059630]
 position = Vector2(1395, 556)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree333" type="Sprite2D" parent="Forest" unique_id=1060761585]
 position = Vector2(-528, 1504)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree334" type="Sprite2D" parent="Forest" unique_id=359546400]
 position = Vector2(2063, 286)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree335" type="Sprite2D" parent="Forest" unique_id=484679723]
 position = Vector2(1873, 353)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree336" type="Sprite2D" parent="Forest" unique_id=1528076497]
 position = Vector2(1854, 384)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree337" type="Sprite2D" parent="Forest" unique_id=55705622]
 position = Vector2(1704, 459)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree338" type="Sprite2D" parent="Forest" unique_id=847465942]
 position = Vector2(1519, 555)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree339" type="Sprite2D" parent="Forest" unique_id=549051434]
 position = Vector2(1391, 607)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree340" type="Sprite2D" parent="Forest" unique_id=2063130055]
 position = Vector2(-322, 1489)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree341" type="Sprite2D" parent="Forest" unique_id=1184308717]
 position = Vector2(-840, 1733)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree342" type="Sprite2D" parent="Forest" unique_id=1377306595]
 position = Vector2(2120, 305)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree343" type="Sprite2D" parent="Forest" unique_id=2035725523]
 position = Vector2(1919, 424)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree344" type="Sprite2D" parent="Forest" unique_id=455108775]
 position = Vector2(1826, 441)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree345" type="Sprite2D" parent="Forest" unique_id=371682674]
 position = Vector2(1772, 475)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree346" type="Sprite2D" parent="Forest" unique_id=2028277913]
 position = Vector2(1756, 512)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree347" type="Sprite2D" parent="Forest" unique_id=229228155]
 position = Vector2(1641, 556)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree348" type="Sprite2D" parent="Forest" unique_id=422876654]
 position = Vector2(1413, 661)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree349" type="Sprite2D" parent="Forest" unique_id=1519649086]
 position = Vector2(-531, 1619)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree350" type="Sprite2D" parent="Forest" unique_id=2065503061]
 position = Vector2(1953, 443)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree351" type="Sprite2D" parent="Forest" unique_id=1805451512]
 position = Vector2(1893, 513)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree352" type="Sprite2D" parent="Forest" unique_id=1475254000]
 position = Vector2(1770, 551)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree353" type="Sprite2D" parent="Forest" unique_id=948073023]
 position = Vector2(1626, 635)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree354" type="Sprite2D" parent="Forest" unique_id=1793442037]
 position = Vector2(-298, 1596)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree355" type="Sprite2D" parent="Forest" unique_id=147990939]
 position = Vector2(-387, 1616)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree356" type="Sprite2D" parent="Forest" unique_id=1422805002]
 position = Vector2(-434, 1650)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree357" type="Sprite2D" parent="Forest" unique_id=587088530]
 position = Vector2(-529, 1704)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree358" type="Sprite2D" parent="Forest" unique_id=153853257]
 position = Vector2(-628, 1757)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree359" type="Sprite2D" parent="Forest" unique_id=1066235577]
 position = Vector2(-747, 1795)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree360" type="Sprite2D" parent="Forest" unique_id=1828963178]
 position = Vector2(1606, 686)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree361" type="Sprite2D" parent="Forest" unique_id=523144195]
 position = Vector2(-417, 1732)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree362" type="Sprite2D" parent="Forest" unique_id=1711065567]
 position = Vector2(-494, 1774)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree363" type="Sprite2D" parent="Forest" unique_id=888370011]
 position = Vector2(2286, 405)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree364" type="Sprite2D" parent="Forest" unique_id=1541973350]
 position = Vector2(2173, 471)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree365" type="Sprite2D" parent="Forest" unique_id=1416114006]
 position = Vector2(2063, 536)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree366" type="Sprite2D" parent="Forest" unique_id=1590491899]
 position = Vector2(1987, 574)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree367" type="Sprite2D" parent="Forest" unique_id=1981238660]
 position = Vector2(1849, 636)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree368" type="Sprite2D" parent="Forest" unique_id=347560904]
 position = Vector2(1812, 677)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree369" type="Sprite2D" parent="Forest" unique_id=176618285]
 position = Vector2(1744, 721)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree370" type="Sprite2D" parent="Forest" unique_id=1245337919]
 position = Vector2(-64, 1614)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree371" type="Sprite2D" parent="Forest" unique_id=2126269507]
 position = Vector2(-412, 1769)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree372" type="Sprite2D" parent="Forest" unique_id=2094162311]
 position = Vector2(-484, 1791)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree373" type="Sprite2D" parent="Forest" unique_id=665083369]
 position = Vector2(2373, 442)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree374" type="Sprite2D" parent="Forest" unique_id=1617252190]
 position = Vector2(2190, 512)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree375" type="Sprite2D" parent="Forest" unique_id=1754419814]
 position = Vector2(2151, 575)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree376" type="Sprite2D" parent="Forest" unique_id=398025828]
 position = Vector2(2038, 596)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree377" type="Sprite2D" parent="Forest" unique_id=2043842127]
 position = Vector2(437, 1428)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree378" type="Sprite2D" parent="Forest" unique_id=2075172107]
 position = Vector2(-210, 1734)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree379" type="Sprite2D" parent="Forest" unique_id=383381832]
 position = Vector2(-325, 1806)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree380" type="Sprite2D" parent="Forest" unique_id=1914769182]
 position = Vector2(-420, 1855)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree381" type="Sprite2D" parent="Forest" unique_id=685923169]
 position = Vector2(2467, 480)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree382" type="Sprite2D" parent="Forest" unique_id=67954450]
 position = Vector2(2344, 504)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree383" type="Sprite2D" parent="Forest" unique_id=1507216780]
 position = Vector2(2327, 543)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree384" type="Sprite2D" parent="Forest" unique_id=1477065980]
 position = Vector2(1890, 764)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree385" type="Sprite2D" parent="Forest" unique_id=1362567784]
 position = Vector2(1777, 798)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree386" type="Sprite2D" parent="Forest" unique_id=1873494346]
 position = Vector2(1735, 838)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree387" type="Sprite2D" parent="Forest" unique_id=1768163592]
 position = Vector2(1330, 1022)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree388" type="Sprite2D" parent="Forest" unique_id=1867845809]
 position = Vector2(1323, 1058)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree389" type="Sprite2D" parent="Forest" unique_id=307950558]
 position = Vector2(555, 1422)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree390" type="Sprite2D" parent="Forest" unique_id=518635668]
 position = Vector2(446, 1454)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree391" type="Sprite2D" parent="Forest" unique_id=1481688600]
 position = Vector2(366, 1506)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree392" type="Sprite2D" parent="Forest" unique_id=2084480085]
 position = Vector2(299, 1528)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree393" type="Sprite2D" parent="Forest" unique_id=1744394666]
 position = Vector2(244, 1575)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree394" type="Sprite2D" parent="Forest" unique_id=1676174979]
 position = Vector2(62, 1667)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree395" type="Sprite2D" parent="Forest" unique_id=279739025]
 position = Vector2(24, 1688)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree396" type="Sprite2D" parent="Forest" unique_id=1748295829]
 position = Vector2(-96, 1719)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree397" type="Sprite2D" parent="Forest" unique_id=1902795001]
 position = Vector2(-258, 1806)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree398" type="Sprite2D" parent="Forest" unique_id=452322895]
 position = Vector2(-480, 1920)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree399" type="Sprite2D" parent="Forest" unique_id=495744527]
 position = Vector2(2191, 671)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree400" type="Sprite2D" parent="Forest" unique_id=2088790008]
 position = Vector2(2069, 707)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree401" type="Sprite2D" parent="Forest" unique_id=1367614823]
 position = Vector2(1929, 802)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree402" type="Sprite2D" parent="Forest" unique_id=1994529774]
 position = Vector2(1737, 879)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree403" type="Sprite2D" parent="Forest" unique_id=553462860]
 position = Vector2(1667, 952)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree404" type="Sprite2D" parent="Forest" unique_id=66526888]
 position = Vector2(1424, 1023)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree405" type="Sprite2D" parent="Forest" unique_id=502516930]
 position = Vector2(1338, 1083)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree406" type="Sprite2D" parent="Forest" unique_id=1180611554]
 position = Vector2(718, 1409)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree407" type="Sprite2D" parent="Forest" unique_id=1064941575]
 position = Vector2(310, 1584)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree408" type="Sprite2D" parent="Forest" unique_id=331056095]
 position = Vector2(72, 1733)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree409" type="Sprite2D" parent="Forest" unique_id=1220608994]
 position = Vector2(-17, 1775)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree410" type="Sprite2D" parent="Forest" unique_id=2001116065]
 position = Vector2(-159, 1859)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree411" type="Sprite2D" parent="Forest" unique_id=1049619341]
 position = Vector2(-332, 1934)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree412" type="Sprite2D" parent="Forest" unique_id=248111146]
 position = Vector2(2548, 561)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree413" type="Sprite2D" parent="Forest" unique_id=1050128454]
 position = Vector2(2377, 653)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree414" type="Sprite2D" parent="Forest" unique_id=685258654]
 position = Vector2(2322, 664)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree415" type="Sprite2D" parent="Forest" unique_id=1561285684]
 position = Vector2(2187, 741)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree416" type="Sprite2D" parent="Forest" unique_id=1296210402]
 position = Vector2(1950, 836)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree417" type="Sprite2D" parent="Forest" unique_id=1529879313]
 position = Vector2(1754, 963)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree418" type="Sprite2D" parent="Forest" unique_id=1562105039]
 position = Vector2(781, 1435)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree419" type="Sprite2D" parent="Forest" unique_id=629633492]
 position = Vector2(653, 1491)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree420" type="Sprite2D" parent="Forest" unique_id=635434520]
 position = Vector2(462, 1587)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree421" type="Sprite2D" parent="Forest" unique_id=1043179105]
 position = Vector2(268, 1712)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree422" type="Sprite2D" parent="Forest" unique_id=221290820]
 position = Vector2(170, 1718)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree423" type="Sprite2D" parent="Forest" unique_id=403526089]
 position = Vector2(59, 1804)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree424" type="Sprite2D" parent="Forest" unique_id=238985681]
 position = Vector2(-13, 1808)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree425" type="Sprite2D" parent="Forest" unique_id=1911223780]
 position = Vector2(-331, 1980)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree426" type="Sprite2D" parent="Forest" unique_id=445815065]
 position = Vector2(2600, 574)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree427" type="Sprite2D" parent="Forest" unique_id=1323979621]
 position = Vector2(2564, 626)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree428" type="Sprite2D" parent="Forest" unique_id=2053611237]
 position = Vector2(2063, 857)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree429" type="Sprite2D" parent="Forest" unique_id=105450196]
 position = Vector2(1824, 987)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree430" type="Sprite2D" parent="Forest" unique_id=166945211]
 position = Vector2(1704, 1016)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree431" type="Sprite2D" parent="Forest" unique_id=1160783995]
 position = Vector2(1681, 1057)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree432" type="Sprite2D" parent="Forest" unique_id=2088219728]
 position = Vector2(1587, 1075)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree433" type="Sprite2D" parent="Forest" unique_id=337256510]
 position = Vector2(1412, 1178)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree434" type="Sprite2D" parent="Forest" unique_id=619302959]
 position = Vector2(924, 1415)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree435" type="Sprite2D" parent="Forest" unique_id=197814060]
 position = Vector2(884, 1440)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree436" type="Sprite2D" parent="Forest" unique_id=1239897665]
 position = Vector2(505, 1649)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree437" type="Sprite2D" parent="Forest" unique_id=811364180]
 position = Vector2(425, 1653)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree438" type="Sprite2D" parent="Forest" unique_id=842687760]
 position = Vector2(242, 1745)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree439" type="Sprite2D" parent="Forest" unique_id=370570450]
 position = Vector2(70, 1875)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree440" type="Sprite2D" parent="Forest" unique_id=734568569]
 position = Vector2(15, 1883)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree441" type="Sprite2D" parent="Forest" unique_id=194016809]
 position = Vector2(-83, 1950)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree442" type="Sprite2D" parent="Forest" unique_id=1587515861]
 position = Vector2(-175, 1969)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree443" type="Sprite2D" parent="Forest" unique_id=1107162266]
 position = Vector2(2623, 657)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree444" type="Sprite2D" parent="Forest" unique_id=1036529916]
 position = Vector2(2574, 670)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree445" type="Sprite2D" parent="Forest" unique_id=156138448]
 position = Vector2(2289, 817)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree446" type="Sprite2D" parent="Forest" unique_id=1562382154]
 position = Vector2(2173, 856)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree447" type="Sprite2D" parent="Forest" unique_id=1640006421]
 position = Vector2(2047, 941)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree448" type="Sprite2D" parent="Forest" unique_id=1545648515]
 position = Vector2(1995, 961)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree449" type="Sprite2D" parent="Forest" unique_id=1376431103]
 position = Vector2(1904, 975)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree450" type="Sprite2D" parent="Forest" unique_id=2052904556]
 position = Vector2(1871, 1022)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree451" type="Sprite2D" parent="Forest" unique_id=961611313]
 position = Vector2(1776, 1067)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree452" type="Sprite2D" parent="Forest" unique_id=1596248868]
 position = Vector2(1499, 1211)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree453" type="Sprite2D" parent="Forest" unique_id=618493841]
 position = Vector2(1438, 1252)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree454" type="Sprite2D" parent="Forest" unique_id=1108735827]
 position = Vector2(1031, 1419)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree455" type="Sprite2D" parent="Forest" unique_id=1278573303]
 position = Vector2(973, 1467)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree456" type="Sprite2D" parent="Forest" unique_id=1932379204]
 position = Vector2(882, 1498)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree457" type="Sprite2D" parent="Forest" unique_id=1443950726]
 position = Vector2(823, 1540)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree458" type="Sprite2D" parent="Forest" unique_id=848180428]
 position = Vector2(732, 1573)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree459" type="Sprite2D" parent="Forest" unique_id=1294741890]
 position = Vector2(743, 1597)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree460" type="Sprite2D" parent="Forest" unique_id=635038111]
 position = Vector2(639, 1615)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree461" type="Sprite2D" parent="Forest" unique_id=750838961]
 position = Vector2(577, 1662)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree462" type="Sprite2D" parent="Forest" unique_id=1109455236]
 position = Vector2(345, 1800)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree463" type="Sprite2D" parent="Forest" unique_id=424042535]
 position = Vector2(-188, 2037)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree464" type="Sprite2D" parent="Forest" unique_id=1558187214]
 position = Vector2(2623, 720)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree465" type="Sprite2D" parent="Forest" unique_id=1345696959]
 position = Vector2(2581, 746)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree466" type="Sprite2D" parent="Forest" unique_id=274134801]
 position = Vector2(2530, 762)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree467" type="Sprite2D" parent="Forest" unique_id=1191295808]
 position = Vector2(2414, 788)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree468" type="Sprite2D" parent="Forest" unique_id=381113151]
 position = Vector2(2372, 839)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree469" type="Sprite2D" parent="Forest" unique_id=1731042282]
 position = Vector2(2179, 947)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree470" type="Sprite2D" parent="Forest" unique_id=1238386922]
 position = Vector2(2005, 1016)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree471" type="Sprite2D" parent="Forest" unique_id=809543844]
 position = Vector2(1886, 1083)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree472" type="Sprite2D" parent="Forest" unique_id=1756578821]
 position = Vector2(1566, 1225)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree473" type="Sprite2D" parent="Forest" unique_id=194127518]
 position = Vector2(1109, 1473)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree474" type="Sprite2D" parent="Forest" unique_id=1161310170]
 position = Vector2(795, 1622)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree475" type="Sprite2D" parent="Forest" unique_id=983028768]
 position = Vector2(616, 1706)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree476" type="Sprite2D" parent="Forest" unique_id=436245657]
 position = Vector2(429, 1780)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree477" type="Sprite2D" parent="Forest" unique_id=169548310]
 position = Vector2(252, 1887)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree478" type="Sprite2D" parent="Forest" unique_id=1923243151]
 position = Vector2(149, 1956)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree479" type="Sprite2D" parent="Forest" unique_id=232843785]
 position = Vector2(32, 2011)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree480" type="Sprite2D" parent="Forest" unique_id=27479748]
 position = Vector2(-159, 2071)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree481" type="Sprite2D" parent="Forest" unique_id=1318736575]
 position = Vector2(2806, 670)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree482" type="Sprite2D" parent="Forest" unique_id=530620752]
 position = Vector2(2643, 760)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree483" type="Sprite2D" parent="Forest" unique_id=1044452164]
 position = Vector2(2561, 798)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree484" type="Sprite2D" parent="Forest" unique_id=1941194257]
 position = Vector2(2256, 971)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree485" type="Sprite2D" parent="Forest" unique_id=2049770292]
 position = Vector2(1977, 1069)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree486" type="Sprite2D" parent="Forest" unique_id=1787653228]
 position = Vector2(1879, 1151)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree487" type="Sprite2D" parent="Forest" unique_id=1906821890]
 position = Vector2(1765, 1173)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree488" type="Sprite2D" parent="Forest" unique_id=1607872181]
 position = Vector2(1734, 1238)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree489" type="Sprite2D" parent="Forest" unique_id=1521188988]
 position = Vector2(1531, 1306)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree490" type="Sprite2D" parent="Forest" unique_id=2084963696]
 position = Vector2(1104, 1504)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree491" type="Sprite2D" parent="Forest" unique_id=477420813]
 position = Vector2(1021, 1547)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree492" type="Sprite2D" parent="Forest" unique_id=2113687543]
 position = Vector2(650, 1749)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree493" type="Sprite2D" parent="Forest" unique_id=1566769683]
 position = Vector2(419, 1866)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree494" type="Sprite2D" parent="Forest" unique_id=1473061053]
 position = Vector2(384, 1876)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree495" type="Sprite2D" parent="Forest" unique_id=1080226836]
 position = Vector2(142, 2002)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree496" type="Sprite2D" parent="Forest" unique_id=101784300]
 position = Vector2(-32, 2121)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree497" type="Sprite2D" parent="Forest" unique_id=706872129]
 position = Vector2(2846, 733)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree498" type="Sprite2D" parent="Forest" unique_id=1315011073]
 position = Vector2(2679, 786)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree499" type="Sprite2D" parent="Forest" unique_id=210470627]
 position = Vector2(2498, 908)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_knisp")
 centered = false
-offset = Vector2(-146, -314)
+offset = Vector2(-253, -412)
 
 [node name="Tree500" type="Sprite2D" parent="Forest" unique_id=540898874]
 position = Vector2(2390, 928)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree501" type="Sprite2D" parent="Forest" unique_id=1331967876]
 position = Vector2(2232, 1005)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_67jml")
 centered = false
-offset = Vector2(-142, -302)
+offset = Vector2(-231, -360)
 
 [node name="Tree502" type="Sprite2D" parent="Forest" unique_id=311151891]
 position = Vector2(2141, 1092)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree503" type="Sprite2D" parent="Forest" unique_id=8167572]
 position = Vector2(2018, 1122)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree504" type="Sprite2D" parent="Forest" unique_id=1383842178]
 position = Vector2(1223, 1537)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Tree505" type="Sprite2D" parent="Forest" unique_id=2055802356]
 position = Vector2(1025, 1610)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree506" type="Sprite2D" parent="Forest" unique_id=1635114295]
 position = Vector2(873, 1695)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree507" type="Sprite2D" parent="Forest" unique_id=2104317597]
 position = Vector2(623, 1834)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("30_1x15i")
 centered = false
-offset = Vector2(-106, -350)
+offset = Vector2(-150, -367)
 
 [node name="Tree508" type="Sprite2D" parent="Forest" unique_id=1104104521]
 position = Vector2(421, 1947)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("31_snju1")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Tree509" type="Sprite2D" parent="Forest" unique_id=1017365379]
 position = Vector2(59, 2116)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("33_tcgq1")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Border" type="StaticBody2D" parent="." unique_id=863524324]
 

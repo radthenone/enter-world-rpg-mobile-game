@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/town/building.gd" id="2_fade"]
-[ext_resource type="Texture2D" path="res://assets/tiles/props/stragan_niebieski.svg" id="1_jh47p"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/stragan_niebieski.png" id="1_jh47p"]
 
 [node name="StraganNiebieski" type="StaticBody2D" unique_id=1518178832]
 script = ExtResource("2_fade")
@@ -10,7 +10,7 @@ script = ExtResource("2_fade")
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_jh47p")
 centered = false
-offset = Vector2(-230, -386)
+offset = Vector2(-226, -371)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=208106377]
 polygon = PackedVector2Array(-25.6, -48, 96, 12.8, 25.6, 48, -96, -12.8)

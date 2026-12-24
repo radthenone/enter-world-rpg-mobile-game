@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_1.svg" id="1_s44g3"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_1.png" id="1_s44g3"]
 
 [node name="Drzewo1" type="StaticBody2D" unique_id=791812181]
 
@@ -8,7 +8,7 @@
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_s44g3")
 centered = false
-offset = Vector2(-162, -342)
+offset = Vector2(-195, -390)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=2137147360]
 polygon = PackedVector2Array(15, 0, 10.6, 5.7, 0, 8, -10.6, 5.7, -15, 0, -10.6, -5.7, 0, -8, 10.6, -5.7)

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/town/building.gd" id="1_msjv2"]
-[ext_resource type="Texture2D" path="res://assets/tiles/buildings/kuznia.svg" id="2_aml1k"]
+[ext_resource type="Texture2D" path="res://assets/tiles/buildings/kuznia.png" id="2_aml1k"]
 
 [node name="Kuznia" type="StaticBody2D" unique_id=317957982]
 script = ExtResource("1_msjv2")
@@ -10,7 +10,7 @@ script = ExtResource("1_msjv2")
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_aml1k")
 centered = false
-offset = Vector2(-448, -560)
+offset = Vector2(-465, -580)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1567866266]
 polygon = PackedVector2Array(0, -96, 192, 0, 0, 96, -192, 0)

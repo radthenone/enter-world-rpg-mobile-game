@@ -1,7 +1,8 @@
+class_name Atmosphere
 extends Node2D
 ## Mroczny nastrój miasteczka: przyciemnienie, ciepłe światła, żar w powietrzu i winieta.
 
-const NIGHT := Color(0.53, 0.52, 0.68)
+const NIGHT := Color(0.72, 0.7, 0.86)
 const FIRE := Color(1.0, 0.55, 0.22)
 const LAMP := Color(1.0, 0.7, 0.38)
 
@@ -15,7 +16,6 @@ void fragment() {
 
 var _flames: Array[PointLight2D] = []
 var _time := 0.0
-var _texture := _make_light_texture()
 
 
 func _ready() -> void:
@@ -24,18 +24,16 @@ func _ready() -> void:
 	add_child(night)
 	for prop in $"../Town/Props".get_children():
 		if prop.name.begins_with("Latarnia"):
-			_flames.append(_light(prop.global_position + Vector2(0, -60), LAMP, 1.15, 1.5))
+			_flames.append(light(self, prop.global_position + Vector2(0, -98), LAMP, 1.1, 1.5))
 	for building in $"../Town/Buildings".get_children():
 		var forge: bool = building.name == "Kuznia"
-		var offset := Vector2(-90, 10) if forge else Vector2(0, 40)
-		var light := _light(building.global_position + offset, FIRE if forge else LAMP,
+		var offset := Vector2(-134, 30) if forge else Vector2(0, 40)
+		var glow := light(self, building.global_position + offset, FIRE if forge else LAMP,
 				1.5 if forge else 0.55, 1.3 if forge else 1.5)
 		if forge:
-			_flames.append(light)
-	var hero := PointLight2D.new()
-	_setup(hero, Color(0.85, 0.8, 1.0), 0.75, 1.6)
+			_flames.append(glow)
+	var hero := light(null, Vector2(0, -40), Color(0.85, 0.8, 1.0), 0.55, 1.6)
 	hero.name = "HeroLight"
-	hero.position = Vector2(0, -40)
 	$"../Player".add_child.call_deferred(hero)
 	_add_embers.call_deferred()
 	_add_vignette()
@@ -49,23 +47,21 @@ func _process(delta: float) -> void:
 		flame.energy = base * (1.0 + 0.09 * sin(_time * 7.0 + i * 2.1) + 0.05 * sin(_time * 17.0 + i))
 
 
-func _light(at: Vector2, color: Color, energy: float, size: float) -> PointLight2D:
-	var light := PointLight2D.new()
-	_setup(light, color, energy, size)
-	light.position = at
-	add_child(light)
-	return light
+## Okrągłe miękkie światło; dodane do parent, jeśli podany.
+static func light(parent: Node, at: Vector2, color: Color, energy: float, size: float) -> PointLight2D:
+	var result := PointLight2D.new()
+	result.texture = _make_light_texture()
+	result.color = color
+	result.energy = energy
+	result.texture_scale = size
+	result.position = at
+	result.set_meta(&"energy", energy)
+	if parent:
+		parent.add_child(result)
+	return result
 
 
-func _setup(light: PointLight2D, color: Color, energy: float, size: float) -> void:
-	light.texture = _texture
-	light.color = color
-	light.energy = energy
-	light.texture_scale = size
-	light.set_meta(&"energy", energy)
-
-
-func _make_light_texture() -> GradientTexture2D:
+static func _make_light_texture() -> GradientTexture2D:
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
 	gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.45), Color(1, 1, 1, 0)])

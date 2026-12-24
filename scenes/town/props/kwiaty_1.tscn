@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/props/kwiaty_1.svg" id="1_oow3w"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/kwiaty_1.png" id="1_oow3w"]
 
 [node name="Kwiaty1" type="Node2D" unique_id=711042314]
 
@@ -8,4 +8,4 @@
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_oow3w")
 centered = false
-offset = Vector2(-66, -58)
+offset = Vector2(-85, -58)

@@ -33,16 +33,16 @@ godot --path .            # gra
 | `scripts/` | skrypty GDScript |
 | `assets/characters/` | grafika postaci |
 | `assets/tiles/` | kafelki izometryczne i budynki |
+| `assets/interiors/` | pokoje i meble |
 | `assets/ui/` | grafika interfejsu |
 
 Pliki `.import` i `.uid` tworzy Godot. Trzeba je commitować razem z plikami, których dotyczą.
 
 ## Grafika i licencje
 
-Cała grafika w `assets/` (kafelki, budynki, rekwizyty) powstała na potrzeby tego projektu
-bez cudzych materiałów, i jest objęta tą samą licencją MIT co kod. Kafelki i budynki to pliki SVG,
-a grafikę postaci w `assets/characters/` generuje skrypt opisany w
-[tools/character_renderer](tools/character_renderer/README.md).
+Budynki, rekwizyty, wnętrza i podłoże powstają z własnych modeli renderowanych skryptami
+w `tools/blender/` (licencja MIT jak kod). Postacie zbudowane są na modelu człowieka
+MakeHuman na licencji CC0 (`tools/blender/makehuman/LICENSE.md`); stroje i włosy są własne.
 
 ## Ustawienia dla telefonu
 

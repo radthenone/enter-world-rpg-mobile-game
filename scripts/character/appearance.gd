@@ -11,18 +11,16 @@ const OUTFITS: Array[String] = ["traveler", "mage", "knight", "ranger"]
 const OUTFIT_NAMES: Array[String] = ["Podróżnik", "Mag", "Rycerz", "Łowca"]
 
 const SKIN_COLORS: Array[Color] = [
-	Color("f6cfae"), Color("e0a77e"), Color("c68a5f"), Color("a96f48"), Color("8a5536"), Color("5f3a26"),
+	Color("e8c3a8"), Color("cf9d7c"), Color("b37e5c"), Color("956747"), Color("754c33"), Color("4e3325"),
 ]
 const HAIR_COLORS: Array[Color] = [
-	Color("2a2024"), Color("6b3f24"), Color("c98a3a"), Color("e8cf80"),
-	Color("a8341f"), Color("d8d4d0"), Color("3f6fb5"), Color("8a4f9e"),
+	Color("1c181a"), Color("46301f"), Color("7a5630"), Color("b09a68"), Color("6e2a1c"), Color("b9b6b4"), Color("34465e"), Color("553a5e"),
 ]
 const PRIMARY_COLORS: Array[Color] = [
-	Color("2f6b6a"), Color("b5523b"), Color("5a3f86"), Color("3b5ea8"),
-	Color("4c7a3f"), Color("8c2b34"), Color("7a5a3a"), Color("45434f"),
+	Color("28474a"), Color("6e2a26"), Color("3b2c55"), Color("2a3a5e"), Color("35462c"), Color("561a22"), Color("4a3a2a"), Color("2c2a32"),
 ]
 const SECONDARY_COLORS: Array[Color] = [
-	Color("d9a441"), Color("e8d9b0"), Color("a9b4c0"), Color("4c7a3f"), Color("a8433a"), Color("45434f"),
+	Color("a8843c"), Color("b8ab8c"), Color("8a909c"), Color("47603a"), Color("7a2e28"), Color("3a3842"),
 ]
 
 ## Liczba opcji dla każdego pola. Zapisujemy numery opcji.

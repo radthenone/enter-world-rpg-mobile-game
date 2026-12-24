@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/town/building.gd" id="1_46sga"]
-[ext_resource type="Texture2D" path="res://assets/tiles/buildings/ratusz.svg" id="2_bgdmc"]
+[ext_resource type="Texture2D" path="res://assets/tiles/buildings/ratusz.png" id="2_bgdmc"]
 
 [node name="Ratusz" type="StaticBody2D" unique_id=1026579873]
 script = ExtResource("1_46sga")
@@ -10,7 +10,7 @@ script = ExtResource("1_46sga")
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_bgdmc")
 centered = false
-offset = Vector2(-576, -976)
+offset = Vector2(-572, -1042)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1142450772]
 polygon = PackedVector2Array(0, -128, 256, 0, 0, 128, -256, 0)

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interior.gd" id="1_pylra"]
+
+[node name="Interior" type="Node2D" unique_id=1124587282]
+script = ExtResource("1_pylra")

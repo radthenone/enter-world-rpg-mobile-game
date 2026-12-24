@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/props/drogowskaz.svg" id="1_yno7i"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/drogowskaz.png" id="1_yno7i"]
 
 [node name="Drogowskaz" type="StaticBody2D" unique_id=308560966]
 
@@ -8,7 +8,7 @@
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_yno7i")
 centered = false
-offset = Vector2(-86, -194)
+offset = Vector2(-34, -193)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=462085439]
 polygon = PackedVector2Array(9, 0, 6.4, 4.2, 0, 6, -6.4, 4.2, -9, 0, -6.4, -4.2, 0, -6, 6.4, -4.2)

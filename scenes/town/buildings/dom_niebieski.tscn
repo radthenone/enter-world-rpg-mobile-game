@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/town/building.gd" id="1_5ygg5"]
-[ext_resource type="Texture2D" path="res://assets/tiles/buildings/dom_niebieski.svg" id="2_nvkiy"]
+[ext_resource type="Texture2D" path="res://assets/tiles/buildings/dom_niebieski.png" id="2_nvkiy"]
 
 [node name="DomNiebieski" type="StaticBody2D" unique_id=1196354069]
 script = ExtResource("1_5ygg5")
@@ -10,7 +10,7 @@ script = ExtResource("1_5ygg5")
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_nvkiy")
 centered = false
-offset = Vector2(-448, -572)
+offset = Vector2(-453, -645)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=284616515]
 polygon = PackedVector2Array(0, -96, 192, 0, 0, 96, -192, 0)
