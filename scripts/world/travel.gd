@@ -8,16 +8,44 @@ const INTERIOR := "res://scenes/interior.tscn"
 static var room := ""
 static var place := "Popielny Rynek"
 static var return_position := Vector2.INF
+## Miasto, w którym jest postać (także wewnątrz budynku).
+static var town := ""
+## Czy postać schodzi z pokoiku na górze z powrotem do karczmy.
+static var from_upstairs := false
 
 
 static func enter(tree: SceneTree, room_name: String, display_name: String, back: Vector2) -> void:
 	room = room_name
 	place = display_name
 	return_position = back
+	from_upstairs = false
 	_change(tree, INTERIOR)
 
 
 static func leave(tree: SceneTree) -> void:
+	_change(tree, TOWN)
+
+
+## Przejście do dowolnej innej sceny, np. lochu.
+static func change(tree: SceneTree, scene: String) -> void:
+	_change(tree, scene)
+
+
+## Z karczmy do wynajętego pokoju i z powrotem.
+static func upstairs(tree: SceneTree) -> void:
+	room = "pokoik"
+	_change(tree, INTERIOR)
+
+
+static func downstairs(tree: SceneTree) -> void:
+	room = "karczma"
+	from_upstairs = true
+	_change(tree, INTERIOR)
+
+
+## Przejazd dorożką w inne miejsce świata.
+static func ride(tree: SceneTree, to: Vector2) -> void:
+	return_position = to
 	_change(tree, TOWN)
 
 

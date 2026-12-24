@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/character/character.tscn" id="2_char"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_dqkch"]
-radius = 18.0
+radius = 12.0
 
 [node name="Player" type="CharacterBody2D" unique_id=679109762]
 collision_layer = 2
@@ -17,7 +17,8 @@ script = ExtResource("1_g2els")
 shape = SubResource("CircleShape2D_dqkch")
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1697422798]
-position = Vector2(0, -40)
+position = Vector2(0, -28)
+zoom = Vector2(1.7, 1.7)
 process_callback = 0
 position_smoothing_enabled = true
-position_smoothing_speed = 6.0
+position_smoothing_speed = 12.0

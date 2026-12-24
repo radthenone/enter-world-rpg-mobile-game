@@ -18,7 +18,7 @@ const SIZE := {
 	"chodnik_dlugi": Vector2.ZERO, "filar": Vector2(0.24, 0.24), "slup": Vector2(0.14, 0.14),
 	"schody": Vector2(1.25, 0.42), "oltarz": Vector2(1.0, 0.45), "lawa": Vector2(0.66, 0.2),
 	"tron": Vector2(0.5, 0.45), "zbroja": Vector2(0.22, 0.2), "koryto": Vector2(0.52, 0.24),
-	"wegiel": Vector2(0.45, 0.4), "kuchnia": Vector2(0.78, 0.25),
+	"wegiel": Vector2(0.45, 0.4), "kuchnia": Vector2(0.78, 0.25), "tablica": Vector2(0.6, 0.12),
 }
 
 const ROOMS := {
@@ -62,6 +62,15 @@ const ROOMS := {
 		["filar", 2.4, 6.0], ["filar", 6.6, 6.0], ["stol_dlugi", 1.6, 4.5], ["stolek", 1.0, 5.1],
 		["stolek", 2.2, 5.1], ["kominek", 7.6, 0.36], ["skrzynie", 0.6, 7.6], ["beczka", 0.4, 1.3],
 		["kufer", 0.45, 2.4], ["zbroja", 8.5, 3.0], ["zbroja", 8.5, 4.5], ["zbroja", 8.5, 6.0]]},
+	"gildia": {"size": Vector2(9, 8), "items": [
+		["chodnik_dlugi", 4.5, 4.2], ["stol_dlugi", 4.5, 2.0], ["regal", 0.9, 0.2], ["regal", 1.9, 0.2],
+		["tablica", 7.3, 0.25], ["bron", 3.1, 0.18], ["swiecznik", 2.9, 1.9], ["swiecznik", 6.1, 1.9],
+		["filar", 1.8, 3.4], ["filar", 7.3, 3.4], ["filar", 1.8, 6.0], ["filar", 7.3, 6.0],
+		["kufer", 0.45, 1.8], ["zbroja", 0.5, 3.0], ["stol", 1.0, 4.6], ["stolek", 1.0, 5.2], ["stolek", 1.7, 4.6],
+		["stol", 8.0, 4.6], ["stolek", 7.3, 4.6], ["stolek", 8.0, 5.2], ["skrzynie", 8.4, 7.2], ["lawka", 1.0, 7.0]]},
+	"pokoik": {"size": Vector2(4, 4), "items": [
+		["dywan", 2.1, 2.1], ["lozko", 0.55, 1.0], ["kufer", 0.45, 2.3], ["regal", 2.0, 0.2], ["stol", 3.2, 0.9],
+		["stolek", 3.2, 1.45], ["swiecznik", 3.7, 2.6]]},
 }
 
 ## Światło mebla: kolor, siła, wielkość, wysokość w pikselach.
@@ -70,6 +79,13 @@ const LIGHTS := {
 	"swiecznik": [CANDLE, 0.8, 1.3, 90.0], "stol": [CANDLE, 0.5, 0.8, 52.0],
 	"stol_dlugi": [CANDLE, 0.7, 1.2, 52.0],
 	"slup": [CANDLE, 0.7, 1.4, 95.0], "oltarz": [CANDLE, 1.1, 2.2, 80.0],
+}
+
+## Gość na stołku: miejsce stołka i środek stołu, przy którym siedzi.
+const SEATS := {
+	"karczma": [[1.3, 4.0, 2.0, 4.6], [2.6, 5.2, 2.0, 4.6], [4.6, 2.6, 5.3, 2.6], [8.5, 2.6, 7.8, 2.6], [7.1, 4.7, 7.8, 4.7],
+		[8.5, 4.7, 7.8, 4.7], [1.3, 6.8, 2.0, 6.8], [8.3, 6.7, 7.6, 6.7], [2.3, 2.75, 2.3, 2.1]],
+	"gildia": [[1.0, 5.2, 1.0, 4.6], [7.3, 4.6, 8.0, 4.6], [8.0, 5.2, 8.0, 4.6]],
 }
 
 var _offsets: Dictionary
@@ -95,11 +111,121 @@ func _ready() -> void:
 	player.position = Travel.iso(size.x / 2.0, size.y - 0.8)
 	add_child(player)
 	var camera: Camera2D = player.get_node(^"Camera")
-	camera.zoom = Vector2(1.25, 1.25)
+	camera.zoom = Vector2(2.0, 2.0)
 	camera.reset_smoothing.call_deferred()
-	Atmosphere.light(player, Vector2(0, -40), Color(0.9, 0.85, 1.0), 0.45, 1.4).name = "HeroLight"
-	Travel.trigger(self, Travel.iso(size.x / 2.0, size.y - 0.08), 16.0, Travel.leave.bind(get_tree()))
+	Atmosphere.light(player, Vector2(0, -28), Color(0.9, 0.85, 1.0), 0.45, 1.4).name = "HeroLight"
+	if room_name == "karczma" and Travel.from_upstairs:
+		player.position = Travel.iso(3.4, 1.35)
+	Travel.from_upstairs = false
+	var way_out := Travel.downstairs if room_name == "pokoik" else Travel.leave
+	Travel.trigger(self, Travel.iso(size.x / 2.0, size.y - 0.08), 16.0, way_out.bind(get_tree()))
+	_people(room_name)
 	add_child(HUD.instantiate())
+
+
+## Gospodarz, goście i miejsca, w których można coś zrobić.
+func _people(room_name: String) -> void:
+	var seats: Array = SEATS.get(room_name, []).duplicate()
+	seats.shuffle()
+	var guests := mini(seats.size(), 4 if room_name == "karczma" else 2)
+	for i in guests:
+		var seat: Array = seats[i]
+		var guest := Resident.make("gosc_%d" % (1 + i % 3))
+		guest.seated = true
+		guest.position = Travel.iso(seat[0], seat[1]) + Vector2(0, 0.5)
+		guest.face(NpcSheet.towards(Travel.iso(seat[2] - seat[0], seat[3] - seat[1])))
+		add_child(guest)
+	if room_name == "karczma":
+		_fill_free_seats(seats.slice(guests))
+	match room_name:
+		"karczma":
+			_host("karczmarz", Vector2(2.6, 1.55))
+			_spot("Karczmarz", Vector2(2.7, 2.6), TavernMenu.open)
+			_spot("Na górę", Vector2(1.5, 1.2), _go_upstairs)
+		"gildia":
+			_host("mistrz", Vector2(4.5, 1.3))
+			_spot("Mistrz gildii", Vector2(4.5, 2.5), GuildMenu.open)
+			_spot("Zlecenia", Vector2(7.3, 0.7), GuildMenu.open)
+		"pokoik":
+			_spot("Śpij", Vector2(1.15, 1.2), _sleep)
+
+
+## Towarzysze, którzy akurat nie są na misji, siedzą w karczmie. Jedno miejsce zostaje dla gracza.
+func _fill_free_seats(seats: Array) -> void:
+	var team := Roster.current()
+	var here: Array[Companion] = []
+	if team.state != Roster.COMING:
+		here = team.chosen()
+	here.append_array(team.resting())
+	for someone in here:
+		if seats.size() < 3:
+			break
+		var seat: Array = seats.pop_back()
+		var direction := _seat_direction(seat)
+		var figure := Character.new()
+		figure.load_on_ready = false
+		var holder := Node2D.new()
+		holder.position = Travel.iso(seat[0], seat[1]) + Player.SEAT_FRONT
+		figure.position = Player.seat_offset(direction)
+		holder.add_child(figure)
+		add_child(holder)
+		figure.apply(someone.appearance())
+		figure.wear(someone.gear())
+		figure.seated = true
+		figure.direction = direction
+		var spot := TalkSpot.make(someone.name, TeamScreen.open.bind(someone.id))
+		spot.position = holder.position
+		add_child(spot)
+	for seat: Array in seats:
+		var spot := TalkSpot.make("Usiądź", Callable())
+		spot.action = _sit.bind(seat, spot)
+		spot.position = Travel.iso(seat[0], seat[1])
+		add_child(spot)
+
+
+func _seat_direction(seat: Array) -> int:
+	return NpcSheet.towards(Travel.iso(seat[2] - seat[0], seat[3] - seat[1]))
+
+
+## Pierwsze dotknięcie siada, następne zamawia coś do stołu.
+func _sit(hud: TalkHud, seat: Array, spot: TalkSpot) -> void:
+	if hud.player.seated:
+		TavernMenu.open(hud)
+		return
+	hud.player.sit(Travel.iso(seat[0], seat[1]), _seat_direction(seat))
+	spot.label = "Zamów"
+	hud.player.stood_up.connect(func() -> void: spot.label = "Usiądź", CONNECT_ONE_SHOT)
+
+
+func _host(look: String, at: Vector2) -> void:
+	var sheet := NpcSheet.make(look)
+	sheet.position = Travel.iso(at.x, at.y)
+	sheet.direction = 1
+	add_child(sheet)
+
+
+func _spot(label: String, at: Vector2, action: Callable) -> void:
+	var spot := TalkSpot.make(label, action)
+	spot.position = Travel.iso(at.x, at.y)
+	add_child(spot)
+
+
+func _go_upstairs(hud: TalkHud) -> void:
+	if Adventure.current().nights(Travel.place) > 0:
+		Travel.upstairs(get_tree())
+	else:
+		hud.say("Karczmarz", "Hola! Pokoje są dla gości. Noc kosztuje %d złota." % Adventure.NIGHT_PRICE)
+
+
+func _sleep(hud: TalkHud) -> void:
+	if Adventure.current().nights(Travel.place) < 1:
+		hud.say("Pokój", "Wynajem się skończył. Następną noc opłacisz u karczmarza na dole.")
+		return
+	hud.blink(func() -> void:
+		Adventure.current().sleep(Travel.place)
+		hud.player.fighter.revive()
+		SavePoint.save("karczma", Travel.return_position)
+		hud.say("Poranek", "Wypoczęty i zdrowy! Przez 15 minut Zryw odnawia się dwa razy szybciej. Gra zapisana."))
 
 
 func _sprite(key: String, path: String) -> Sprite2D:

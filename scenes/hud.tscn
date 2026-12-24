@@ -1,15 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_oo0fn"]
-[ext_resource type="Script" path="res://scripts/wardrobe_button.gd" id="2_5ysmq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jyhfs"]
-bg_color = Color(0.06, 0.04, 0.06, 0.22)
+bg_color = Color(0.06, 0.04, 0.06, 0.35)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.79, 0.64, 0.36, 0.45)
+border_color = Color(0.79, 0.64, 0.36, 0.6)
 corner_radius_top_left = 200
 corner_radius_top_right = 200
 corner_radius_bottom_right = 200
@@ -59,46 +58,23 @@ corner_detail = 20
 script = ExtResource("1_oo0fn")
 
 [node name="Joystick" type="VirtualJoystick" parent="." unique_id=1149880455]
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 2
+anchor_top = 1.0
 anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -314.0
+offset_right = 314.0
+offset_bottom = -14.0
+grow_vertical = 0
 theme_override_styles/normal_joystick = SubResource("StyleBoxFlat_jyhfs")
 theme_override_styles/normal_tip = SubResource("StyleBoxFlat_tbgi4")
 theme_override_styles/pressed_joystick = SubResource("StyleBoxFlat_tefeu")
 theme_override_styles/pressed_tip = SubResource("StyleBoxFlat_o6xl0")
-joystick_mode = 2
-joystick_size = 190.0
-tip_size = 84.0
+joystick_size = 290.0
+tip_size = 136.0
 deadzone_ratio = 0.12
-initial_offset_ratio = Vector2(0.14, 0.76)
+initial_offset_ratio = Vector2(0.5, 0.5)
 action_left = &"move_left"
 action_right = &"move_right"
 action_up = &"move_up"
 action_down = &"move_down"
-
-[node name="Wardrobe" type="Button" parent="." unique_id=943307115]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -204.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = 96.0
-grow_horizontal = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 28
-text = "Wygląd"
-script = ExtResource("2_5ysmq")
-
-[node name="Gear" type="Button" parent="." unique_id=1184420637]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -204.0
-offset_top = 328.0
-offset_right = -24.0
-offset_bottom = 392.0
-grow_horizontal = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 28
-text = "Ekwipunek"

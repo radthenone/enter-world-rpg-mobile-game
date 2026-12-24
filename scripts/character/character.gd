@@ -16,6 +16,8 @@ const LINEN := Color("efe2c8")
 const LEATHER := Color("6e4a34")
 ## Środek klatki leży tyle pikseli świata nad stopami.
 const CENTER_HEIGHT := 46.0
+## Wielkość w świecie względem budynków: arkusz ma ok. 100 px wzrostu, a drzwi domu ok. 90 px.
+const WORLD_SCALE := 0.64
 ## Kolejność rysowania od spodu. Puste miejsce to włosy.
 const GEAR_ORDER: Array[String] = ["boots", "chest", "amulet", "belt", "gloves", "cloak", "", "helm"]
 ## Kierunki, w których ręka z przedmiotem jest po drugiej stronie ciała.
@@ -33,6 +35,13 @@ var direction := 0:
 		_sort_gear()
 		_update_frame()
 
+## Siedząca poza z osobnych arkuszy (tools/blender/poses.py). Broń i tarcza są wtedy odłożone.
+var seated := false:
+	set(value):
+		if value != seated:
+			seated = value
+			_swap_sheets()
+
 var _walking := false
 var _speed := 0.0
 var _phase := 0.0
@@ -41,13 +50,19 @@ var _outfit := Sprite2D.new()
 var _hair := Sprite2D.new()
 var _has_hair := true
 var _helm := ""
+var _worn := {}
 ## Miejsce na postaci -> warstwa założonego przedmiotu.
 var _gear := {}
+var _blow_left := 0.0
+var _blow_time := 1.0
+var _blow_aim := Vector2.DOWN
 
 
 func _ready() -> void:
 	for sprite: Sprite2D in [_body, _outfit, _hair]:
 		_add_layer(sprite)
+	if not portrait:
+		scale = Vector2(WORLD_SCALE, WORLD_SCALE)
 	apply(CharacterAppearance.load_saved() if load_on_ready else CharacterAppearance.new())
 	if load_on_ready:
 		Equipment.current().changed.connect(_wear_current)
@@ -73,23 +88,29 @@ func apply(appearance: CharacterAppearance) -> void:
 
 ## Pokazuje założone przedmioty: miejsce na postaci -> id przedmiotu.
 func wear(worn: Dictionary) -> void:
+	_worn = worn
 	for slot: String in _gear.keys():
 		if not worn.has(slot):
 			(_gear[slot] as Sprite2D).queue_free()
 			_gear.erase(slot)
-	var kind := "portrait" if portrait else "world"
+	var kind := _sheet_kind().trim_suffix("/")
 	for slot: String in worn:
-		var model: String = Items.ALL[worn[slot]]["model"]
+		var model: String = Items.data(worn[slot])["model"]
 		var path := Items.ART + kind + "/" + model + ".png"
 		if not ResourceLoader.exists(path):
-			continue   # np. pierścień, za mały, żeby było go widać
+			# np. pierścień, za mały, żeby było go widać, albo broń odłożona przy siadaniu
+			if _gear.has(slot):
+				(_gear[slot] as Sprite2D).queue_free()
+				_gear.erase(slot)
+			continue
 		if not _gear.has(slot):
 			_gear[slot] = Sprite2D.new()
 			_add_layer(_gear[slot])
 		var sprite: Sprite2D = _gear[slot]
 		sprite.texture = load(path)
-		# Arkusz jest przycięty: box to położenie wycinka w pełnej klatce.
-		var box: Array = JSON.parse_string(FileAccess.get_file_as_string(Items.ART + model + ".json"))[kind]
+		_split(sprite)
+		# Arkusz jest przycięty: box to położenie wycinka w pełnej klatce. Arkusze siedzące są pełne.
+		var box: Array = [0, 0] if seated else JSON.parse_string(FileAccess.get_file_as_string(Items.ART + model + ".json"))[kind]
 		var frame := Vector2(480, 600) if portrait else Vector2(192, 240)
 		sprite.centered = false
 		sprite.offset = Vector2(box[0], box[1]) - frame / 2.0
@@ -105,7 +126,7 @@ func _wear_current() -> void:
 
 
 func _show_hair() -> void:
-	_hair.visible = _has_hair and (_helm.is_empty() or Items.ALL[_helm].has("keeps_hair"))
+	_hair.visible = _has_hair and (_helm.is_empty() or Items.data(_helm).has("keeps_hair"))
 
 
 ## Broń i tarcza są na wierzchu albo pod resztą rzeczy, zależnie od kierunku.
@@ -133,8 +154,22 @@ func set_motion(velocity: Vector2) -> void:
 	if walking != _walking:
 		_walking = walking
 		_phase = 0.0
-	if walking:
-		direction = roundi((velocity.angle() - PI / 2.0) / (TAU / DIRECTIONS))
+	if walking and _blow_left <= 0.0:
+		_face(velocity)
+
+
+## Cios albo rzucenie czaru w stronę aim, trwa time sekund.
+func attack(aim: Vector2, time: float) -> void:
+	if seated:
+		return
+	_blow_time = maxf(time, 0.1)
+	_blow_left = _blow_time
+	_blow_aim = aim.normalized()
+	_face(aim)
+
+
+func _face(way: Vector2) -> void:
+	direction = roundi((way.angle() - PI / 2.0) / (TAU / DIRECTIONS))
 
 
 func _process(delta: float) -> void:
@@ -142,14 +177,33 @@ func _process(delta: float) -> void:
 		_phase = fposmod(_phase + delta * _speed / PIXELS_PER_CYCLE, 1.0)
 	else:
 		_phase = fposmod(_phase + delta * IDLE_FPS / IDLE_FRAMES, 1.0)
+	if _blow_left > 0.0:
+		_blow_left -= delta
+		_swing()
 	_update_frame()
+
+
+## Zamach do tyłu, szybki wypad w stronę wroga i powrót. Obraca się wokół stóp.
+func _swing() -> void:
+	var part := 1.0 - clampf(_blow_left / _blow_time, 0.0, 1.0)
+	var push := 0.0
+	if part < 0.25:
+		push = -0.4 * part / 0.25
+	elif part < 0.5:
+		push = lerpf(-0.4, 1.0, (part - 0.25) / 0.25)
+	else:
+		push = 1.0 - (part - 0.5) / 0.5
+	var lean := push * 0.2 * _blow_aim.x
+	for sprite: Sprite2D in [_body, _outfit, _hair] + _gear.values():
+		sprite.rotation = lean
+		sprite.position = Vector2(0.0, -CENTER_HEIGHT).rotated(lean) + _blow_aim * push * 12.0
 
 
 func _update_frame() -> void:
 	if not is_node_ready():
 		return
 	var coords := Vector2i(direction % 4, direction / 4)
-	if not portrait:
+	if not portrait and not seated:
 		var frame := IDLE_FRAMES + int(_phase * WALK_FRAMES) if _walking else int(_phase * IDLE_FRAMES)
 		coords = Vector2i(frame, direction)
 	for sprite: Sprite2D in [_body, _outfit, _hair] + _gear.values():
@@ -157,8 +211,7 @@ func _update_frame() -> void:
 
 
 func _add_layer(sprite: Sprite2D) -> void:
-	sprite.hframes = 4 if portrait else IDLE_FRAMES + WALK_FRAMES
-	sprite.vframes = 2 if portrait else DIRECTIONS
+	_split(sprite)
 	if not portrait:
 		sprite.scale = Vector2(0.5, 0.5)
 		sprite.position.y = -CENTER_HEIGHT
@@ -168,8 +221,30 @@ func _add_layer(sprite: Sprite2D) -> void:
 	add_child(sprite)
 
 
+func _split(sprite: Sprite2D) -> void:
+	sprite.frame = 0
+	var one_pose := portrait or seated
+	sprite.hframes = 4 if one_pose else IDLE_FRAMES + WALK_FRAMES
+	sprite.vframes = 2 if one_pose else DIRECTIONS
+
+
+func _sheet_kind() -> String:
+	return "portrait/" if portrait else "sit/" if seated else "world/"
+
+
+## Zmiana pozy: te same warstwy i kolory, inne arkusze.
+func _swap_sheets() -> void:
+	if not is_node_ready():
+		return
+	for sprite: Sprite2D in [_body, _outfit, _hair]:
+		if sprite.texture:
+			sprite.texture = load(ART + _sheet_kind() + sprite.texture.resource_path.get_file())
+		_split(sprite)
+	wear(_worn)
+
+
 func _dress(sprite: Sprite2D, layer: String, color_1: Color, color_2: Color, fixed: Color) -> void:
-	sprite.texture = load(ART + ("portrait/" if portrait else "world/") + layer + ".png")
+	sprite.texture = load(ART + _sheet_kind() + layer + ".png")
 	var material := sprite.material as ShaderMaterial
 	material.set_shader_parameter("color_1", color_1)
 	material.set_shader_parameter("color_2", color_2)

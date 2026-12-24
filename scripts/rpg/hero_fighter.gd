@@ -49,14 +49,13 @@ func _refresh() -> void:
 	apply_stats(hero.stats())
 
 
-func _on_leveled(new_level: int) -> void:
+func _on_leveled(_level: int) -> void:
 	_refresh()
 	life = max_life
 	mana = max_mana
 	changed.emit()
 	Fx.aura(body, Color("ffd75a"))
 	Fx.ring(body, body.global_position, 110, Color("ffd75a"))
-	Fx.number(body, centre() + Vector2(0, -34), "Poziom %d!" % new_level, Color("ffd75a"), 30)
 
 
 ## Ruch gracza ustala, dokąd lecą skille, gdy nie ma wroga w pobliżu.
@@ -70,6 +69,8 @@ func use_slot(index: int) -> bool:
 	var id := hero.slots[index]
 	if not hero.is_unlocked(id):
 		return false
+	if body.get(&"seated"):
+		body.call(&"stand")
 	var skill: Dictionary = Skills.ALL[id]
 	var target := Fighter.nearest(MONSTERS, body.global_position, maxf(AIM_RANGE, float(skill.get("range", 0.0))))
 	if target and not Combat.clear_line(body, body.global_position, target.body.global_position):
