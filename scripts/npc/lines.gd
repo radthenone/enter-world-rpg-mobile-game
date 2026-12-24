@@ -11,6 +11,9 @@ const TITLES := {
 const STREET: Array[String] = ["mieszczanin", "mieszczka", "rzemieslnik", "gospodyni", "panna", "kupiec", "mieszczanin", "chlop",
 	"staruszka", "wedrowiec", "mnich", "straznik"]
 
+## Kto bywa na dziedzińcu zamku.
+const COURT: Array[String] = ["straznik", "panna", "mieszczanin", "mnich", "straznik", "mieszczka", "kupiec"]
+
 const COMMON: Array[String] = [
 	"Pokój z tobą, wędrowcze.", "Po zmroku lepiej trzymać się latarni.", "Drogi są dziś pełne wozów i jeźdźców.",
 	"W karczmie dają gorący gulasz. Po nim nogi same niosą.", "Zmęczony? Karczmarz wynajmie ci pokój na noc.",
@@ -21,7 +24,7 @@ const OWN := {
 	"chlop": ["Siano samo się nie zwiezie.", "Wóz mi skrzypi od samego rana."],
 	"rzemieslnik": ["Dobre buty robi się tydzień, a zdziera w dzień.", "Kowal znowu podniósł ceny."],
 	"mnich": ["Niech światło prowadzi twoje kroki.", "Milczenie też jest odpowiedzią."],
-	"straznik": ["Bez awantur w mieście.", "Brama jest pod dobrą strażą.", "Uważaj na karety. Nie zawsze hamują."],
+	"straznik": ["Bez awantur w mieście.", "Brama jest pod dobrą strażą.", "Do zamku tylko za opłatą albo z przepustką.", "Uważaj na karety. Nie zawsze hamują."],
 	"staruszka": ["Za moich czasów te mury były wyższe.", "Kolana mówią, że będzie padać."],
 	"panna": ["Widziałeś rycerza na siwym koniu?", "Na rynku najładniej jest wieczorem."],
 	"gospodyni": ["Chleb jeszcze ciepły, prosto z pieca.", "Nie depcz mi po czystym progu!"],

@@ -129,6 +129,11 @@ func _arrange() -> void:
 
 func _ready() -> void:
 	add_to_group(&"traffic")
+	Resident.wagons.append(self)
+
+
+func _exit_tree() -> void:
+	Resident.wagons.erase(self)
 
 
 ## Przed pojazdem stoi gracz albo jedzie ktoś wolniejszy w tę samą stronę.

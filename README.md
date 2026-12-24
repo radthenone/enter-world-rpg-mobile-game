@@ -23,6 +23,8 @@ Spis przedmiotów jest w `scripts/items/items.gd`. Statystyki nie mają jeszcze 
 - Gdy podejdziesz do kogoś lub czegoś, pojawia się okrągły przycisk działania (na komputerze klawisz E).
 - **Tawerna:** karczmarz sprzedaje jedzenie (szybszy bieg) i pokój na noc. Do pokoju wchodzi się schodami,
   a sen skraca odnawianie Zrywu.
+- **Zamek:** krata w bramie podnosi się po opłacie za jedną wizytę, za stałą przepustkę (płatną albo za rozkaz
+  dla straży z gildii) lub dzięki umiejętności kupca (`scripts/npc/castle_gate.gd`, `scripts/tavern/castle_menu.gd`).
 - **Gildia:** mistrz daje zlecenia za złoto (list, rozkaz dla straży, wieści), a wykonane zlecenia podnoszą rangę.
 - **Dorożka** przed bramą zawozi za złoto do innego miasta.
 

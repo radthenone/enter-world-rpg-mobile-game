@@ -25,7 +25,8 @@ func _ready() -> void:
 	lantern.pressed.connect(_toggle_lantern)
 	var talk := TalkHud.new()
 	talk.player = _player
-	talk.button = _round_button("Rozmawiaj", 118.0, Vector2(-336, -262))
+	talk.button = _round_button("Rozmawiaj", 118.0, Vector2.ZERO)
+	talk.button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_KEEP_SIZE, 20)
 	add_child(talk)
 	var look: Button = $Wardrobe
 	_style(look, 12)

@@ -3,16 +3,21 @@ extends Node2D
 ## Mieszkaniec: spaceruje po ulicach, przystaje i odpowiada, gdy się go zagadnie.
 ## Strażnik na posterunku to mieszkaniec bez siatki ulic: stoi i pilnuje.
 
+const OFFSCREEN := 480.0
+
 var look := ""
 var speed := 42.0
 var grid: AStarGrid2D
 ## Gość na stołku nie odwraca się podczas rozmowy.
 var seated := false
+## Pojazdy w okolicy, wspólne dla wszystkich mieszkańców. Pojazdy same się dopisują i wypisują.
+static var wagons: Array[Node2D] = []
 
 var _sheet: NpcSheet
 var _path := PackedVector2Array()
 var _next := 0
 var _wait := 0.0
+var _late := 0.0
 var _side := Vector2.ZERO
 
 
@@ -37,6 +42,14 @@ func face(direction: int) -> void:
 	_sheet.direction = direction
 
 
+## Stoi z kimś w rozmowie przez podany czas, a potem idzie dalej.
+func chat(center: Vector2, offset: Vector2, seconds: float) -> void:
+	position = center + offset
+	_side = offset
+	_wait = seconds
+	_sheet.direction = NpcSheet.towards(-offset)
+
+
 ## Nieruchoma postać zatrzymuje gracza.
 func add_body() -> void:
 	var body := StaticBody2D.new()
@@ -53,7 +66,7 @@ func talk_label() -> String:
 
 
 func talk(hud: TalkHud) -> void:
-	_wait = 5.0
+	_wait = maxf(_wait, 5.0)
 	if not seated:
 		_look_at_player()
 	var text := Adventure.current().heard(look)
@@ -63,6 +76,14 @@ func talk(hud: TalkHud) -> void:
 func _process(delta: float) -> void:
 	if grid == null:
 		return
+	var player := get_tree().get_first_node_in_group(&"player") as Node2D
+	# poza ekranem wystarczy ruch co czwartą klatkę
+	_late += delta
+	if player and Engine.get_process_frames() % 4 != get_instance_id() / 2 % 4 \
+			and player.global_position.distance_squared_to(global_position) > OFFSCREEN * OFFSCREEN:
+		return
+	delta = _late
+	_late = 0.0
 	if _wait > 0.0:
 		_wait -= delta
 		_sheet.advance(0.0)
@@ -75,14 +96,13 @@ func _process(delta: float) -> void:
 	# w pionie ekranu wolniej, jak u gracza
 	var pace := speed / Vector2(way.normalized().x, way.normalized().y / Player.VERTICAL_RATIO).length() if way != Vector2.ZERO else speed
 	var step := pace * delta
-	var player := get_tree().get_first_node_in_group(&"player") as Node2D
 	if player:
 		var gap := player.global_position - global_position
 		if gap.length_squared() < 900.0 and gap.dot(way) > 0.0:
 			_look_at_player()
 			_wait = 1.0
 			return
-	for wagon: Node2D in get_tree().get_nodes_in_group(&"traffic"):
+	for wagon in wagons:
 		var gap := wagon.global_position - global_position
 		if gap.length_squared() < 7000.0 and gap.dot(way) > 0.0:
 			_sheet.advance(0.0)   # przepuszcza pojazd
