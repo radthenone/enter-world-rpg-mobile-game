@@ -5,15 +5,23 @@ extends Node3D
 const WALK := 1.75
 const RUN := 4.7
 const DASH := 11.0
-## Rzut jak w grze 2D: kamera z południowego wschodu.
+## Kamera dokładnie jak w grze 2D: rzut izometryczny 2:1, czyli równoległy, 30 stopni nad ziemią.
 const YAW := deg_to_rad(45.0)
-const PITCH := deg_to_rad(36.0)
+const PITCH := deg_to_rad(30.0)
+## Wysokość kadru w metrach. W 2D bohater zajmuje 109 z 720 pikseli, tu wychodzi tyle samo.
+const VIEW := 9.74
+## Wnętrza są w 2D powiększone 2,0 zamiast 1,7.
+const VIEW_INSIDE := VIEW * 1.7 / 2.0
+## Środek kadru nad stopami bohatera (28 pikseli świata w 2D).
+const AIM := 0.74
+## Przy rzucie równoległym odległość nie zmienia obrazu, musi tylko objąć budynki.
+const DISTANCE := 40.0
 
 var data: Dictionary
 var body := CharacterBody3D.new()
 var camera := Camera3D.new()
 var hud := Hud.new()
-var zoom := 14.5
+var zoom := 1.0
 
 var _model: Node3D
 var _anim: AnimationPlayer
@@ -28,7 +36,7 @@ var _dash := 0.0
 var _combo := 0
 var _open := 0.0
 var _inside := false
-var _dist := 14.5
+var _size := VIEW
 var _look := Vector3.ZERO
 
 
@@ -47,8 +55,9 @@ func _ready() -> void:
 	body.add_child(shape)
 	add_child(body)
 	_build_model()
-	camera.fov = 28.0
-	camera.near = 1.0
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = VIEW
+	camera.near = 8.0
 	camera.far = 90.0
 	add_child(camera)
 	camera.make_current()
@@ -56,7 +65,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.attack_pressed.connect(attack)
 	hud.dash_pressed.connect(dash)
-	hud.zoomed.connect(func(k: float) -> void: zoom = clampf(zoom * k, 5.5, 21.0))
+	hud.zoomed.connect(func(k: float) -> void: zoom = clampf(zoom * k, 0.5, 1.35))
 	hud.announce("Popielny Rynek")
 
 
@@ -173,10 +182,11 @@ func _process(delta: float) -> void:
 	_open = move_toward(_open, 1.0 if inside else 0.0, delta * 2.2)
 	var smooth := smoothstep(0.0, 1.0, _open)
 	_model.position.y = 0.1 * smoothstep(0.0, 1.0, clampf((-p.z - inn[2] + 0.9) / 0.6, 0.0, 1.0)) if p.x > inn[0] and p.x < inn[1] and -p.z < inn[3] else 0.0
-	_look = _look.lerp(p, 1.0 - exp(-9.0 * delta))
-	_dist = lerpf(_dist, zoom * lerpf(1.0, 0.8, smooth), 1.0 - exp(-5.0 * delta))
-	var aim := _look + Vector3.UP * 1.0
-	camera.position = aim + Vector3(sin(YAW) * cos(PITCH), sin(PITCH), cos(YAW) * cos(PITCH)) * _dist
+	_look = _look.lerp(p, 1.0 - exp(-12.0 * delta))
+	_size = lerpf(_size, zoom * lerpf(VIEW, VIEW_INSIDE, smooth), 1.0 - exp(-5.0 * delta))
+	camera.size = _size
+	var aim := _look + Vector3.UP * AIM
+	camera.position = aim + Vector3(sin(YAW) * cos(PITCH), sin(PITCH), cos(YAW) * cos(PITCH)) * DISTANCE
 	camera.look_at(aim)
 	RenderingServer.global_shader_parameter_set(&"hero_pos", p)
 	RenderingServer.global_shader_parameter_set(&"cam_pos", camera.position)

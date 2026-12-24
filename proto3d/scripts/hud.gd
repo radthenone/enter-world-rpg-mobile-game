@@ -8,7 +8,7 @@ signal zoomed(factor: float)
 
 const GOLD := Color("c9a45c")
 const PARCHMENT := Color("e8dcc0")
-const STICK_RADIUS := 92.0
+const STICK_RADIUS := 145.0
 
 var _pad := Control.new()
 var _title := Label.new()
@@ -63,13 +63,13 @@ func direction() -> Vector2:
 
 
 func _center() -> Vector2:
-	return Vector2(172.0, _pad.size.y - 168.0)
+	return Vector2(185.0, _pad.size.y - 181.0)
 
 
 ## Nazwa, środek i promień przycisków.
 func _buttons() -> Array:
 	var s := _pad.size
-	return [["Atak", Vector2(s.x - 138.0, s.y - 136.0), 82.0, attack_pressed], ["Zryw", Vector2(s.x - 292.0, s.y - 92.0), 54.0, dash_pressed]]
+	return [["Atak", Vector2(s.x - 142.0, s.y - 142.0), 98.0, attack_pressed], ["Zryw", Vector2(s.x - 330.0, s.y - 104.0), 70.0, dash_pressed]]
 
 
 func _input(event: InputEvent) -> void:
@@ -106,7 +106,7 @@ func _touch(index: int, at: Vector2, down: bool) -> void:
 				(b[3] as Signal).emit()
 				_pad.queue_redraw()
 				return
-		if _stick_touch < 0 and at.distance_to(_center()) < STICK_RADIUS * 1.9:
+		if _stick_touch < 0 and at.distance_to(_center()) < STICK_RADIUS * 1.35:
 			_stick_touch = index
 			_stick = ((at - _center()) / STICK_RADIUS).limit_length()
 		else:
@@ -124,14 +124,14 @@ func _draw_pad() -> void:
 	var c := _center()
 	_pad.draw_circle(c, STICK_RADIUS, Color(0.03, 0.03, 0.05, 0.35))
 	_pad.draw_arc(c, STICK_RADIUS, 0, TAU, 64, Color(GOLD, 0.55), 3.0, true)
-	_pad.draw_circle(c + _stick * STICK_RADIUS * 0.72, 38.0, Color(GOLD, 0.65))
-	_pad.draw_arc(c + _stick * STICK_RADIUS * 0.72, 38.0, 0, TAU, 40, Color(PARCHMENT, 0.5), 2.0, true)
+	_pad.draw_circle(c + _stick * STICK_RADIUS * 0.6, 68.0, Color(GOLD, 0.42))
+	_pad.draw_arc(c + _stick * STICK_RADIUS * 0.6, 68.0, 0, TAU, 40, Color(PARCHMENT, 0.5), 2.0, true)
 	var font := ThemeDB.fallback_font
 	for b: Array in _buttons():
 		var on: bool = b[0] in _pressed.values()
 		_pad.draw_circle(b[1], b[2], Color(0.34, 0.07, 0.06, 0.85) if on else Color(0.05, 0.04, 0.06, 0.62))
 		_pad.draw_arc(b[1], b[2], 0, TAU, 64, Color(GOLD, 0.85), 3.5, true)
 		_pad.draw_arc(b[1], b[2] - 7.0, 0, TAU, 64, Color(GOLD, 0.25), 1.5, true)
-		var size := 27 if b[2] > 60.0 else 21
+		var size := 27 if b[2] > 80.0 else 21
 		var w := font.get_string_size(b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		_pad.draw_string(font, b[1] + Vector2(-w / 2.0, size * 0.36), b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size, PARCHMENT)

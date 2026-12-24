@@ -1,7 +1,7 @@
 # Próbka 3D
 
 Osobny projekt Godota 4.8 do sprawdzenia kierunku: modele i animacje z Blendera, gra w prawdziwym 3D,
-kamera pod kątem jak w wersji 2D. Nie zależy od głównej gry i jej nie zmienia.
+kamera dokładnie jak w wersji 2D (rzut równoległy 2:1, 30 stopni, bohater tej samej wielkości na ekranie). Nie zależy od głównej gry i jej nie zmienia.
 
 - `blender/hero.py`: bohater (ciało MakeHuman na licencji CC0, własna zbroja), szkielet, animacje, tekstury
 - `blender/town.py`: rynek, karczma z wnętrzem, kościół, domy, cmentarz, kolizje i wypalone światło

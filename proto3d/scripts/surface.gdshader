@@ -49,7 +49,7 @@ void fragment() {
 		float along = dot(rel, axis);
 		float side = length(rel - axis * along);
 		if (along > 1.3 && wpos.y > hero_pos.y + 1.15) {
-			float hide = 1.0 - smoothstep(0.9, 1.9, side);
+			float hide = 1.0 - smoothstep(0.7, 1.35, side);
 			if (d < hide * 0.92) {
 				discard;
 			}
