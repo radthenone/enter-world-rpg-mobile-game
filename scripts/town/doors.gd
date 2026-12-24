@@ -1,7 +1,9 @@
 extends Node2D
 ## Drzwi budynków: wejście w nie przenosi do wnętrza.
 
-## Nazwa węzła budynku: [drzwi w siatce względem środka, kierunek od ściany, wnętrze, nazwa].
+const Interior := preload("res://scripts/world/interior.gd")
+
+## Popielny Rynek. Nazwa węzła budynku: [drzwi w siatce względem środka, kierunek od ściany, wnętrze, nazwa].
 const DOORS := {
 	"DomCzerwony": [Vector2(0, 1.5), Vector2(0, 1), "dom", "Dom przy bramie"],
 	"DomNiebieski": [Vector2(1.5, 0), Vector2(1, 0), "dom", "Dom nad stawem"],
@@ -13,16 +15,29 @@ const DOORS := {
 }
 
 
-func _ready() -> void:
-	var player: Player = $"../Player"
+func _enter_tree() -> void:
+	# Zanim świat wczyta okolicę, postać musi już stać na swoim miejscu.
 	if Travel.return_position != Vector2.INF:
+		var player: Player = $"../Player"
 		player.position = Travel.return_position
 		player.reset_physics_interpolation()
-		(player.get_node(^"Camera") as Camera2D).reset_smoothing.call_deferred()
+
+
+func _ready() -> void:
+	($"../Player/Camera" as Camera2D).reset_smoothing.call_deferred()
 	for building: Node2D in $"../Town/Buildings".get_children():
 		var door: Array = DOORS[String(building.name)]
-		var at: Vector2 = door[0] + door[1] * 0.14
-		var back: Vector2 = door[0] + door[1] * 0.65
-		Travel.trigger(self, building.position + Travel.iso(at.x, at.y), 12.0,
-				Travel.enter.bind(get_tree(), door[2], door[3],
-						building.position + Travel.iso(back.x, back.y)))
+		_add(building.position, door[0], door[1], door[2], door[3])
+	# pozostałe miasta są opisane w WorldMap
+	for item: Array in WorldMap.BUILDINGS:
+		var door: Array = WorldMap.DOORS[item[0]]
+		_add(Travel.iso(item[1], item[2]), door[0], door[1], item[3], item[4])
+
+
+func _add(centre: Vector2, wall: Vector2, out: Vector2, room: String, title: String) -> void:
+	var at := wall + out * 0.14
+	var back := wall + out * 0.65
+	# duże budynki bez własnego wnętrza otwierają na razie salę ratusza
+	var target := room if Interior.ROOMS.has(room) else "ratusz"
+	Travel.trigger(self, centre + Travel.iso(at.x, at.y), 12.0,
+			Travel.enter.bind(get_tree(), target, title, centre + Travel.iso(back.x, back.y)))
