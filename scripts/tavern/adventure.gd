@@ -107,11 +107,7 @@ func earn(amount: int) -> void:
 
 ## Umiejętność kupca należy do rozwoju postaci (scripts/rpg/hero.gd).
 static func is_merchant() -> bool:
-	const HERO := "res://scripts/rpg/hero.gd"
-	if not ResourceLoader.exists(HERO):
-		return false
-	var hero: Object = load(HERO).call(&"current")
-	return hero != null and hero.has_method(&"has_ability") and hero.call(&"has_ability", "kupiec")
+	return Hero.current().has_ability("kupiec")
 
 
 func may_enter(town: String) -> bool:

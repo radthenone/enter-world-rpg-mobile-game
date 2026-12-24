@@ -14,6 +14,9 @@ const DASH_BOOST := 2.4
 const DASH_TIME := 0.22
 const DASH_COOLDOWN := 1.2
 
+## Życie, mana, skille i obrażenia.
+var fighter: HeroFighter
+
 var _dash_left := 0.0
 var _cooldown_left := 0.0
 
@@ -22,6 +25,9 @@ var _cooldown_left := 0.0
 
 func _ready() -> void:
 	add_to_group(&"player")
+	fighter = HeroFighter.new()
+	fighter.visual = _visual
+	add_child(fighter)
 
 
 func can_dash() -> bool:
@@ -41,6 +47,8 @@ func _physics_process(delta: float) -> void:
 		velocity *= DASH_BOOST
 	_dash_left -= delta
 	_cooldown_left -= delta
+	fighter.look(input)
+	velocity = fighter.motion(velocity)
 	move_and_slide()
 	_visual.call(&"set_motion", velocity)
 

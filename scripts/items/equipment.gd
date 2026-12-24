@@ -1,15 +1,14 @@
 class_name Equipment
 extends RefCounted
-## Rzeczy gracza: założone na postać i schowane w plecaku. Każda postać z kreatora ma własne.
-## Każda zmiana zapisuje się na urządzeniu.
+## Rzeczy gracza: założone na postać i schowane w plecaku. Każda zmiana zapisuje się na urządzeniu.
 
 signal changed
 
 const SAVE_PATH := "user://equipment.cfg"
-const SECTION := "equipment_"
+const SECTION := "equipment"
 const BAG_SIZE := 24
 
-static var _by_outfit := {}
+static var _current: Equipment
 
 ## Miejsce na postaci -> id przedmiotu. Puste miejsca nie mają wpisu.
 var worn := {}
@@ -17,44 +16,37 @@ var worn := {}
 var bag: Array[String] = []
 
 var _path := ""
-var _outfit := "traveler"
 
 
-## Ekwipunek postaci wybranej w kreatorze.
+## Ekwipunek gracza, wspólny dla całej gry.
 static func current() -> Equipment:
-	var appearance := CharacterAppearance.load_saved()
-	return of(CharacterAppearance.OUTFITS[appearance.values["outfit"]])
-
-
-static func of(outfit: String) -> Equipment:
-	if not _by_outfit.has(outfit):
-		_by_outfit[outfit] = load_saved(outfit)
-	return _by_outfit[outfit]
+	if _current == null:
+		_current = load_saved()
+	return _current
 
 
 ## Wczytuje zapis, a bez niego daje zestaw początkowy. Nieznane i powtórzone wpisy pomija.
-static func load_saved(outfit := "traveler", path := SAVE_PATH) -> Equipment:
+static func load_saved(path := SAVE_PATH) -> Equipment:
 	var result := Equipment.new()
 	result._path = path
-	result._outfit = outfit
 	result.bag.resize(BAG_SIZE)
 	var file := ConfigFile.new()
-	if file.load(path) != OK or not file.has_section(SECTION + outfit):
+	if file.load(path) != OK:
 		result._fill_with_start()
 		return result
 	var seen := {}
-	var saved_worn: Variant = file.get_value(SECTION + outfit, "worn", {})
+	var saved_worn: Variant = file.get_value(SECTION, "worn", {})
 	if saved_worn is Dictionary:
 		for slot: Variant in saved_worn:
 			var id: Variant = saved_worn[slot]
-			if id is String and Items.ALL.has(id) and Items.slot_of(id) == slot and Items.usable(id, outfit):
+			if id is String and Items.ALL.has(id) and Items.slot_of(id) == slot:
 				result.worn[slot] = id
 				seen[id] = true
-	var saved_bag: Variant = file.get_value(SECTION + outfit, "bag", [])
+	var saved_bag: Variant = file.get_value(SECTION, "bag", [])
 	if saved_bag is Array:
 		for i in mini(saved_bag.size(), BAG_SIZE):
 			var id: Variant = saved_bag[i]
-			if id is String and Items.ALL.has(id) and not seen.has(id) and Items.usable(id, outfit):
+			if id is String and Items.ALL.has(id) and not seen.has(id):
 				result.bag[i] = id
 				seen[id] = true
 	return result
@@ -101,19 +93,18 @@ func total(stat: String) -> int:
 
 
 func _fill_with_start() -> void:
-	worn = Items.STARTING[_outfit].duplicate()
+	worn = Items.STARTING.duplicate()
 	var index := 0
 	for id: String in Items.ALL:
-		if not worn.values().has(id) and Items.usable(id, _outfit):
+		if not worn.values().has(id):
 			bag[index] = id
 			index += 1
 
 
 func _commit() -> void:
 	var file := ConfigFile.new()
-	file.load(_path)   # zapisy pozostałych postaci zostają
-	file.set_value(SECTION + _outfit, "worn", worn)
-	file.set_value(SECTION + _outfit, "bag", bag)
+	file.set_value(SECTION, "worn", worn)
+	file.set_value(SECTION, "bag", bag)
 	var error := file.save(_path)
 	if error != OK:
 		push_error("Nie udało się zapisać ekwipunku (błąd %d)." % error)
