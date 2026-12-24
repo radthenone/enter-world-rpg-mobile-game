@@ -5,7 +5,7 @@ extends CharacterBody2D
 ## Wygląd to węzeł „Visual” z metodą set_motion(velocity).
 
 ## Prędkość w poziomie, w pikselach na sekundę.
-const SPEED := 190.0
+const SPEED := 210.0
 ## Ruch w pionie ekranu jest wolniejszy, bo w rzucie izometrycznym
 ## ten sam odcinek na ekranie to większa odległość w świecie.
 const VERTICAL_RATIO := 0.7

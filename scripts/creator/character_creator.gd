@@ -159,6 +159,7 @@ func _on_save() -> void:
 
 func _refresh() -> void:
 	_preview.apply(_appearance)
+	_preview.wear(Equipment.of(CharacterAppearance.OUTFITS[_appearance.values["outfit"]]).worn)
 	for key: String in _names:
 		(_names[key][0] as Label).text = _names[key][1][_appearance.values[key]]
 	for key: String in _swatches:

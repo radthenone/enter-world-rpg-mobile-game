@@ -95,9 +95,9 @@ func _ready() -> void:
 	player.position = Travel.iso(size.x / 2.0, size.y - 0.8)
 	add_child(player)
 	var camera: Camera2D = player.get_node(^"Camera")
-	camera.zoom = Vector2(1.25, 1.25)
+	camera.zoom = Vector2(2.0, 2.0)
 	camera.reset_smoothing.call_deferred()
-	Atmosphere.light(player, Vector2(0, -40), Color(0.9, 0.85, 1.0), 0.45, 1.4).name = "HeroLight"
+	Atmosphere.light(player, Vector2(0, -28), Color(0.9, 0.85, 1.0), 0.45, 1.4).name = "HeroLight"
 	Travel.trigger(self, Travel.iso(size.x / 2.0, size.y - 0.08), 16.0, Travel.leave.bind(get_tree()))
 	add_child(HUD.instantiate())
 

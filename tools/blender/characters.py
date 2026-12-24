@@ -15,7 +15,7 @@ from common import reset, lights, mesh, box, tube, ball
 HEIGHT = 1.7
 LAYERS = ["body", "outfit_traveler", "outfit_mage", "outfit_knight", "outfit_ranger",
           "hair_short", "hair_long", "hair_ponytail", "hair_bun", "hair_curly", "hair_mohawk"]
-DIRECTIONS, IDLE, WALK = 8, 4, 8
+DIRECTIONS, IDLE, WALK = 8, 4, 12
 
 # ---------- model ----------
 def load():
@@ -100,13 +100,18 @@ class Body:
             ang["upperarm_l"] = [("y", s.drop - 1.5 * b)]; ang["upperarm_r"] = [("y", -s.drop + 1.5 * b)]
             lift[2] = 0.004 * b
         else:
+            # bieg: pochylony tułów, wysokie kolana, ręce zgięte w łokciach, faza lotu
             a = math.sin(walk * 2 * math.pi); c = math.cos(walk * 2 * math.pi)
-            ang["thigh_l"] = [("x", -27 * a - 3)]; ang["thigh_r"] = [("x", 27 * a - 3)]
-            ang["calf_l"] = [("x", 8 + 52 * max(0, c))]; ang["calf_r"] = [("x", 8 + 52 * max(0, -c))]
-            ang["upperarm_l"] = [("y", s.drop), ("x", 17 * a + 2)]; ang["upperarm_r"] = [("y", -s.drop), ("x", -17 * a + 2)]
-            ang["lowerarm_l"] = elbow(1, -14 - 14 * max(0, -a)); ang["lowerarm_r"] = elbow(-1, -14 - 14 * max(0, a))
-            ang["spine_01"] = [("x", 4), ("z", 5 * a)]; ang["spine_03"] = [("z", -9 * a)]
-            lift[2] = 0.028 * abs(c) - 0.03
+            ang["thigh_l"] = [("x", -38 * a - 9)]; ang["thigh_r"] = [("x", 38 * a - 9)]
+            ang["calf_l"] = [("x", 18 + 88 * max(0, c) + 14 * max(0, -a))]; ang["calf_r"] = [("x", 18 + 88 * max(0, -c) + 14 * max(0, a))]
+            ang["foot_l"] = [("x", 14 * a)]; ang["foot_r"] = [("x", -14 * a)]
+            ang["upperarm_l"] = [("y", s.drop), ("x", 30 * a + 12)]; ang["upperarm_r"] = [("y", -s.drop), ("x", -30 * a + 12)]
+            ang["lowerarm_l"] = elbow(1, -68 - 30 * max(0, -a)); ang["lowerarm_r"] = elbow(-1, -68 - 30 * max(0, a))
+            ang["spine_01"] = [("x", 9), ("z", 7 * a)]; ang["spine_03"] = [("x", 4), ("z", -13 * a)]
+            ang["head"] = [("x", -9)]
+            lift[2] = 0.075 * abs(a) - 0.05
+        for n, k in (("head", 1.09), ("hand_l", 1.08), ("hand_r", 1.08)):
+            ang[n] = ang.get(n, []) + [("m", np.eye(3) * k)]
         G = {}
         for n in s.order:
             R = np.eye(3)
@@ -326,7 +331,11 @@ def build(body, layer):
         parts.append(Shell(body, faces, 0.0, skin))
         shell(pick(lambda i, p: has(i, "pelvis", "thigh") and hip - 0.1 < p[2] < waist + 0.02), 0.006, cloth)
         for e in eyes:
-            put(ball((e[0], e[1] - 0.012, e[2]), 0.0095, dark, 2, scale=(1.3, 0.6, 0.8)), "head")
+            side = 1 if e[0] > 0 else -1
+            put(ball((e[0], e[1] - 0.012, e[2]), 0.0092, mat("fix", 0.9, 0.4, grain=0), 2, scale=(1.45, 0.55, 0.72)), "head")
+            put(ball((e[0] - side * 0.001, e[1] - 0.0175, e[2]), 0.0052, dark, 2, scale=(1, 0.5, 1)), "head")
+            put(tube((e[0] - side * 0.014, e[1] - 0.022, e[2] + 0.022), (e[0] + side * 0.018, e[1] - 0.016, e[2] + 0.026), 0.0048, 0.0024, mat("fix", 0.03, grain=0), 6), "head")
+            put(tube((e[0] - 0.013, e[1] - 0.017, e[2] + 0.0065), (e[0] + 0.013, e[1] - 0.015, e[2] + 0.0065), 0.0022, 0.0022, dark, 5), "head")
 
     elif layer == "outfit_traveler":
         coat = mat("c1", 0.62, grain=0.4); trim = mat("c2", 0.6); leather = mat("fix", 0.45, 0.6, grain=0.45); pants = mat("fix", 0.3, grain=0.35)
@@ -413,9 +422,6 @@ def build(body, layer):
         style = layer[5:]
         hair = mat("c1", 0.66, 0.55, grain=0.55, scale=55)
         brow = eyes[0][2] + 0.052
-        for e in eyes:
-            side = 1 if e[0] > 0 else -1
-            put(tube((e[0] - side * 0.014, e[1] - 0.022, e[2] + 0.023), (e[0] + side * 0.018, e[1] - 0.016, e[2] + 0.027), 0.0032, 0.0015, mat("c1", 0.4, grain=0.3), 6), "head")
         def scalp(i, p):
             if not has(i, "head", "neck"): return False
             back = p[1] > face_y + 0.085
@@ -528,7 +534,7 @@ def render(layer, out):
 
     def shot(mask, w, h):
         mask_mode(mask)
-        s.cycles.samples = 3 if mask else (10 if w < 400 else 20)
+        s.cycles.samples = 3 if mask else (16 if w < 400 else 32)
         s.render.filepath = os.path.join(tmp, "f.png")
         bpy.ops.render.render(write_still=True)
         return Image.open(s.render.filepath).convert("RGBA").resize((w, h), Image.BOX)
@@ -568,7 +574,7 @@ def render(layer, out):
     setup(480, 600, 4.7, 12)
     sheet = Image.new("RGBA", (480 * 4, 600 * 2))
     for d in range(1 if only == "test" else DIRECTIONS):
-        sheet.paste(frame(d, None, 0, 480, 600, 5), ((d % 4) * 480, (d // 4) * 600))
+        sheet.paste(frame(d, None, 0, 480, 600, 3 if layer.startswith("hair") else 5), ((d % 4) * 480, (d // 4) * 600))
     sheet.save(os.path.join(out, "portrait", layer + ".png"))
 
 if __name__ == "__main__":

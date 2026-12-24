@@ -18,35 +18,39 @@ const STAT_NAMES := {"damage": "Obrażenia", "armor": "Pancerz", "life": "Życie
 
 ## Pola: nazwa, miejsce, model, rzadkość, kolory (główny, ozdoby, stały), statystyki.
 const ALL := {
-	"sword_guard": {"name": "Miecz strażnika", "slot": "weapon", "model": "sword", "rarity": 0,
+	"sword_guard": {"classes": ["traveler", "knight"], "name": "Miecz strażnika", "slot": "weapon", "model": "sword", "rarity": 0,
 		"colors": ["9a9ea8", "8a6a34", "4a3020"], "stats": {"damage": 12}},
-	"sword_black": {"name": "Ostrze Czarnej Straży", "slot": "weapon", "model": "sword", "rarity": 3,
+	"sword_black": {"classes": ["traveler", "knight"], "name": "Ostrze Czarnej Straży", "slot": "weapon", "model": "sword", "rarity": 3,
 		"colors": ["4b4553", "a3262a", "241a1e"], "stats": {"damage": 31, "life": 20}},
-	"axe_headsman": {"name": "Topór kata", "slot": "weapon", "model": "axe", "rarity": 2,
+	"axe_headsman": {"classes": ["traveler", "knight", "ranger"], "name": "Topór kata", "slot": "weapon", "model": "axe", "rarity": 2,
 		"colors": ["7d8088", "6e2a26", "4a3222"], "stats": {"damage": 24}},
-	"staff_ash": {"name": "Kostur popiołów", "slot": "weapon", "model": "staff", "rarity": 1,
+	"staff_ash": {"classes": ["mage"], "name": "Kostur popiołów", "slot": "weapon", "model": "staff", "rarity": 1,
 		"colors": ["4a382c", "a8843c", "e8641e"], "stats": {"damage": 15, "mana": 40}},
-	"shield_wood": {"name": "Dębowa tarcza", "slot": "shield", "model": "shield_round", "rarity": 0,
+	"bow_hunter": {"classes": ["ranger"], "name": "Łuk łowcy", "slot": "weapon", "model": "bow", "rarity": 0,
+		"colors": ["6a4527", "8c8a88", "c9bda0"], "stats": {"damage": 11}},
+	"bow_raven": {"classes": ["ranger"], "name": "Kruczy łuk", "slot": "weapon", "model": "bow", "rarity": 2,
+		"colors": ["2c2730", "8e2a2a", "a8a0a8"], "stats": {"damage": 26, "life": 10}},
+	"shield_wood": {"classes": ["traveler", "knight"], "name": "Dębowa tarcza", "slot": "shield", "model": "shield_round", "rarity": 0,
 		"colors": ["6a4527", "77757a", "4a3020"], "stats": {"armor": 8}},
-	"shield_order": {"name": "Tarcza zakonu", "slot": "shield", "model": "shield_kite", "rarity": 2,
+	"shield_order": {"classes": ["knight"], "name": "Tarcza zakonu", "slot": "shield", "model": "shield_kite", "rarity": 2,
 		"colors": ["561a22", "b08a40", "c9b27a"], "stats": {"armor": 19, "life": 15}},
-	"helm_iron": {"name": "Żelazny szyszak", "slot": "helm", "model": "helm_iron", "rarity": 0,
+	"helm_iron": {"classes": ["traveler", "knight"], "name": "Żelazny szyszak", "slot": "helm", "model": "helm_iron", "rarity": 0,
 		"colors": ["85878f", "7a5f34", "4a3020"], "stats": {"armor": 6}},
-	"helm_horned": {"name": "Hełm rogatego", "slot": "helm", "model": "helm_horned", "rarity": 2,
+	"helm_horned": {"classes": ["knight"], "name": "Hełm rogatego", "slot": "helm", "model": "helm_horned", "rarity": 2,
 		"colors": ["55525c", "8a6a34", "b5a27e"], "stats": {"armor": 14, "damage": 4}},
-	"crown_ash": {"name": "Korona popiołów", "slot": "helm", "model": "helm_crown", "rarity": 3, "keeps_hair": true,
+	"crown_ash": {"classes": ["mage", "knight"], "name": "Korona popiołów", "slot": "helm", "model": "helm_crown", "rarity": 3, "keeps_hair": true,
 		"colors": ["b08a40", "b3232a", "4a3020"], "stats": {"armor": 9, "mana": 60}},
-	"chest_leather": {"name": "Skórzany kaftan", "slot": "chest", "model": "chest_leather", "rarity": 0,
+	"chest_leather": {"classes": ["traveler", "knight", "ranger"], "name": "Skórzany kaftan", "slot": "chest", "model": "chest_leather", "rarity": 0,
 		"colors": ["5c3c26", "8c8a88", "3c281c"], "stats": {"armor": 10}},
-	"chest_plate": {"name": "Płyty strażnika", "slot": "chest", "model": "chest_plate", "rarity": 2,
+	"chest_plate": {"classes": ["knight"], "name": "Płyty strażnika", "slot": "chest", "model": "chest_plate", "rarity": 2,
 		"colors": ["767a85", "a8843c", "3a3436"], "stats": {"armor": 28, "life": 25}},
 	"gloves_leather": {"name": "Skórzane rękawice", "slot": "gloves", "model": "gloves_leather", "rarity": 0,
 		"colors": ["4c3222", "8c8a88", "3c281c"], "stats": {"armor": 3}},
-	"gloves_plate": {"name": "Stalowe pięści", "slot": "gloves", "model": "gloves_plate", "rarity": 1,
+	"gloves_plate": {"classes": ["knight"], "name": "Stalowe pięści", "slot": "gloves", "model": "gloves_plate", "rarity": 1,
 		"colors": ["767a85", "a8843c", "3a3436"], "stats": {"armor": 7, "damage": 3}},
 	"boots_leather": {"name": "Buty wędrowca", "slot": "boots", "model": "boots_leather", "rarity": 0,
 		"colors": ["4c3222", "8c8a88", "3c281c"], "stats": {"armor": 4}},
-	"boots_plate": {"name": "Stalowe nagolenniki", "slot": "boots", "model": "boots_plate", "rarity": 1,
+	"boots_plate": {"classes": ["knight"], "name": "Stalowe nagolenniki", "slot": "boots", "model": "boots_plate", "rarity": 1,
 		"colors": ["767a85", "a8843c", "3a3436"], "stats": {"armor": 9, "life": 10}},
 	"belt_travel": {"name": "Pas podróżny", "slot": "belt", "model": "belt_heavy", "rarity": 0,
 		"colors": ["4a2f1e", "8c8a88", "6a4a2e"], "stats": {"life": 10}},
@@ -66,7 +70,19 @@ const ALL := {
 		"colors": ["6a6874", "6a3ab0", "4a3020"], "stats": {"mana": 30, "damage": 2}},
 }
 
-const STARTING := {"weapon": "sword_guard", "chest": "chest_leather", "belt": "belt_travel", "boots": "boots_leather"}
+## Zestaw początkowy każdej postaci z kreatora (klucze jak w CharacterAppearance.OUTFITS).
+const STARTING := {
+	"traveler": {"weapon": "sword_guard", "chest": "chest_leather", "belt": "belt_travel", "boots": "boots_leather"},
+	"mage": {"weapon": "staff_ash", "amulet": "amulet_silver", "cloak": "cloak_wool", "belt": "belt_travel"},
+	"knight": {"weapon": "sword_guard", "shield": "shield_order", "chest": "chest_plate", "gloves": "gloves_plate",
+		"boots": "boots_plate"},
+	"ranger": {"weapon": "bow_hunter", "gloves": "gloves_leather", "belt": "belt_travel", "boots": "boots_leather"},
+}
+
+
+## Czy ta postać może nosić przedmiot. Bez listy „classes” może każda.
+static func usable(id: String, outfit: String) -> bool:
+	return not ALL[id].has("classes") or outfit in ALL[id]["classes"]
 
 
 static func slot_of(id: String) -> String:
