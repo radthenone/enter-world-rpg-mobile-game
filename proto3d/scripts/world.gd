@@ -137,8 +137,8 @@ func _build_sky() -> void:
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_light_color = Color(0.05, 0.075, 0.14)
 	env.fog_density = 0.9
-	env.fog_depth_begin = 24.0
-	env.fog_depth_end = 62.0
+	env.fog_depth_begin = 45.0
+	env.fog_depth_end = 78.0
 	var holder := WorldEnvironment.new()
 	holder.environment = env
 	add_child(holder)
@@ -153,13 +153,13 @@ func _build_sky() -> void:
 	moon.shadow_enabled = true
 	moon.shadow_blur = 1.4
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	moon.directional_shadow_max_distance = 42.0
+	moon.directional_shadow_max_distance = 58.0
 	add_child(moon)
 	# słabe światło od strony kamery tylko na bohatera, żeby był czytelny w cieniu
 	var fill := DirectionalLight3D.new()
 	fill.look_at_from_position(Vector3(4.0, 5.0, 9.0), Vector3.ZERO)
 	fill.light_color = Color(1.0, 0.86, 0.72)
-	fill.light_energy = 0.5
+	fill.light_energy = 0.85
 	fill.light_cull_mask = 2
 	add_child(fill)
 
