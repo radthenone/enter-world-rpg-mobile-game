@@ -268,6 +268,9 @@ func _show_details() -> void:
 		_kind.text += ", poziom %d" % data["level"]
 	_action.text = "Załóż" if from_bag else "Zdejmij"
 	_sell.text = "Rozbij\n+%d złota" % Items.price(id)
+	if from_bag and not _equipment.can_wear(id):
+		_action.visible = false
+		_kind.text += ". Nie dla tej postaci."
 	var worn: String = _equipment.worn.get(data["slot"], "") if from_bag else ""
 	var worn_stats: Dictionary = Items.data(worn)["stats"] if not worn.is_empty() else {}
 	var parts := PackedStringArray()

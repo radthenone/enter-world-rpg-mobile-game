@@ -425,17 +425,32 @@ def hold_shield(k, objs):
     k.held(objs, "lowerarm_l", c + out * 0.125, (np.cross(-out, up), -out, up))
 
 FORWARD = (-0.16, -0.48, -0.88)
+def bow():
+    m, trim, string = leather("c1", 0.7), steel("c2", 0.8), mat("fix", 0.9, 0.7, grain=0)
+    o = [tube((0, 0, -0.08), (0, 0, 0.08), 0.021, 0.021, leather("fix", 0.35), 8)]
+    for s in (-1, 1):
+        last = np.array([0.0, 0.0, s * 0.07])
+        for i in range(1, 8):
+            u = i / 7
+            nxt = np.array([0.0, 0.17 * u ** 1.6 - 0.07 * max(0, u - 0.75) * 4 * u, s * (0.07 + 0.45 * u)])
+            o.append(tube(last, nxt, 0.019 - 0.012 * u, 0.019 - 0.012 * (u + 1 / 7), m, 8)); last = nxt
+        o.append(ball(tuple(last), 0.012, trim, 1))
+        o.append(tube(tuple(last), (0, 0.13, 0), 0.0045, 0.0045, string, 4))
+    return o
+
+
 MODELS = {f.__name__: f for f in (helm_iron, helm_horned, helm_crown, chest_leather, chest_plate, gloves_leather, gloves_plate,
                                   boots_leather, boots_plate, belt_heavy, cloak_long, cloak_fur, amulet, ring_band)}
 MODELS |= {
     "sword": lambda k: hold_weapon(k, sword(), FORWARD, (0, -0.6, 0.7)),
     "axe": lambda k: hold_weapon(k, axe(), FORWARD, (0, -0.6, -0.7)),
     "staff": lambda k: hold_weapon(k, staff(), (-0.06, -0.1, 1), (1, 0, 0), -0.02),
+    "bow": lambda k: hold_weapon(k, bow(), (-0.05, -0.22, 0.97), (0, -1, -0.2)),
     "shield_round": lambda k: hold_shield(k, shield_round()),
     "shield_kite": lambda k: hold_shield(k, shield_kite()),
 }
 # Broń i tarcze na ikonach stoją prosto, a nie tak jak w dłoni: (budowa, obrót, przechył).
-UPRIGHT = {"sword": (sword, 0, 45), "axe": (axe, 0, 40), "staff": (staff, 0, 45), "shield_round": (shield_round, 25, 0), "shield_kite": (shield_kite, 25, 0)}
+UPRIGHT = {"sword": (sword, 0, 45), "axe": (axe, 0, 40), "staff": (staff, 0, 45), "bow": (bow, 80, 30), "shield_round": (shield_round, 25, 0), "shield_kite": (shield_kite, 25, 0)}
 ICON_ONLY = ("ring_band",)
 
 
@@ -453,9 +468,9 @@ def build(body, layer):
 original = ch.build
 current = ""
 # Te przedmioty chowają się za połami stroju, resztę zasłania samo ciało.
-UNDER_COAT = ("boots", "cloak", "sword", "axe", "staff", "shield")
+UNDER_COAT = ("boots", "cloak", "sword", "axe", "staff", "bow", "shield")
 # Wysokie przedmioty wystają ponad klatkę postaci: o taką część wysokości podnosi się kadr.
-LIFT = {"helm": 0.12, "staff": 0.05}
+LIFT = {"helm": 0.12, "staff": 0.05, "bow": 0.04}
 
 
 def lift(name): return next((v for k, v in LIFT.items() if name.startswith(k)), 0.0)
@@ -540,7 +555,9 @@ if __name__ == "__main__":
             bpy.app.handlers.render_pre[:] = [raise_camera]
             ch.render(name, tmp)
             bpy.app.handlers.render_pre.clear()
-            boxes = {}
+            meta = os.path.join(out, name + ".json")
+            # przy ONLY=portrait położenie klatek świata zostaje z poprzedniego renderu
+            boxes = json.load(open(meta)) if only and os.path.exists(meta) else {}
             for d, size in (("world", WORLD), ("portrait", PORTRAIT)):
                 sheet = os.path.join(tmp, d, name + ".png")
                 if os.path.exists(sheet): boxes[d] = crop(Image.open(sheet), size, os.path.join(out, d, name + ".png"), lift(name))
