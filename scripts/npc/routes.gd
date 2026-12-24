@@ -61,10 +61,16 @@ static func distance(from: String, to: String) -> float:
 static func arrival(title: String) -> Vector2:
 	var town := town_named(title)
 	var area: Rect2 = town[1]
+	var found := Vector2.INF
 	for gate: Array in WorldMap.GATES:
 		var spot := Vector2(gate[0], gate[1])
 		if area.grow(2.0).has_point(spot) and not area.grow(-6.0).has_point(spot):
-			return spot + (gate[2] as Vector2) * 2.0
+			var out: Vector2 = gate[2]
+			# najchętniej brama zwrócona do kamery, bo nie zasłania jej mur
+			if found == Vector2.INF or out.x + out.y > 0.0:
+				found = spot + out * 2.0
+	if found != Vector2.INF:
+		return found
 	var best := area.get_center()
 	var closest := INF
 	for y in range(int(area.position.y), int(area.end.y)):

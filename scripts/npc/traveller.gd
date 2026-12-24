@@ -127,14 +127,26 @@ func _arrange() -> void:
 	_body.position = _shift * 0.5
 
 
+func _ready() -> void:
+	add_to_group(&"traffic")
+
+
+## Przed pojazdem stoi gracz albo jedzie ktoś wolniejszy w tę samą stronę.
 func _is_blocked() -> bool:
 	var player := get_tree().get_first_node_in_group(&"player") as Node2D
-	if player == null:
-		return false
-	var gap := player.global_position - global_position
+	if player and _in_front(player.global_position, 95.0):
+		return true
+	for other: Traveller in get_tree().get_nodes_in_group(&"traffic"):
+		if other != self and other.road == road and other.heading == heading and _in_front(other.global_position, 130.0):
+			return true
+	return false
+
+
+func _in_front(at: Vector2, margin: float) -> bool:
+	var gap := at - global_position
 	var forward := _offset(_direction).normalized() if _sheets.size() > 1 else Vector2(-sin(_direction * TAU / 8.0), cos(_direction * TAU / 8.0) * 0.5).normalized()
 	var ahead := gap.dot(forward)
-	return ahead > 0.0 and ahead < _sheets[0].reach + 95.0 and absf(gap.dot(forward.orthogonal())) < 34.0
+	return ahead > 0.0 and ahead < _sheets[0].reach + margin and absf(gap.dot(forward.orthogonal())) < 34.0
 
 
 ## Na końcu drogi skręca w inną drogę, która tam dochodzi, a gdy jej nie ma, zawraca.

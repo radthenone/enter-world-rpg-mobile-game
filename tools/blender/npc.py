@@ -503,18 +503,18 @@ ROBE = look(("outfit_ranger", "#4a2a3a", "#b08a40", "#4a3222"), 0)
 KNIGHT = look(("outfit_knight", "#22304e", "#9298a6", "#4a3a30"), 1, None, [("szyszak", "#9aa0ae")])
 ## nazwa: (twórca, klatka w pikselach świata (szer., wys.), stopy nad dołem, gęstość, kolumny, cień (pół szer., pół dł., przesunięcie))
 OTHERS = {
-    "kon_gniady": (lambda: Horse("#57341f", "#1a1210"), (200, 190), 48, 1.35, 9, (0.3, 0.85, 0)),
-    "kon_siwy": (lambda: Horse("#a7a29c", "#5a565a"), (200, 190), 48, 1.35, 9, (0.3, 0.85, 0)),
-    "jezdziec": (lambda: Rider(ROBE, "#4a2c1c", "#17100e", "#5b2338"), (200, 220), 48, 1.35, 9, (0.32, 0.85, 0)),
-    "rycerz_konny": (lambda: Rider(KNIGHT, "#8f8a86", "#3a373b", "#22304e"), (200, 220), 48, 1.35, 9, (0.32, 0.85, 0)),
-    "gosc_1": (lambda: Guest(PEOPLE["kupiec"]), (110, 170), 24, 1.6, 1, (0.3, 0.3, 0)),
-    "gosc_2": (lambda: Guest(PEOPLE["chlop"] | dict(more=[("tunika", "#54603f"), ("kufel", "")])), (110, 170), 24, 1.6, 1, (0.3, 0.3, 0)),
-    "gosc_3": (lambda: Guest(PEOPLE["rzemieslnik"] | dict(more=[("tunika", "#7a4a30"), ("broda", BLACK), ("kufel", "")], hold="r")), (110, 170), 24, 1.6, 1, (0.3, 0.3, 0)),
-    "kareta": (lambda: Wagon("kareta"), (400, 330), 125, 1.35, 4, (0.75, 1.35, 0)),
-    "dorozka": (lambda: Wagon("dorozka"), (340, 300), 105, 1.35, 4, (0.62, 1.1, 0)),
-    "woz": (lambda: Wagon("woz"), (340, 300), 105, 1.35, 4, (0.62, 1.25, 0)),
+    "kon_gniady": (lambda: Horse("#57341f", "#1a1210"), (200, 190), 48, 1.0, 9, (0.3, 0.85, 0)),
+    "kon_siwy": (lambda: Horse("#a7a29c", "#5a565a"), (200, 190), 48, 1.0, 9, (0.3, 0.85, 0)),
+    "jezdziec": (lambda: Rider(ROBE, "#4a2c1c", "#17100e", "#5b2338"), (200, 220), 48, 1.0, 9, (0.32, 0.85, 0)),
+    "rycerz_konny": (lambda: Rider(KNIGHT, "#8f8a86", "#3a373b", "#22304e"), (200, 220), 48, 1.0, 9, (0.32, 0.85, 0)),
+    "gosc_1": (lambda: Guest(PEOPLE["kupiec"]), (110, 170), 24, 1.2, 1, (0.3, 0.3, 0)),
+    "gosc_2": (lambda: Guest(PEOPLE["chlop"] | dict(more=[("tunika", "#54603f"), ("kufel", "")])), (110, 170), 24, 1.2, 1, (0.3, 0.3, 0)),
+    "gosc_3": (lambda: Guest(PEOPLE["rzemieslnik"] | dict(more=[("tunika", "#7a4a30"), ("broda", BLACK), ("kufel", "")], hold="r")), (110, 170), 24, 1.2, 1, (0.3, 0.3, 0)),
+    "kareta": (lambda: Wagon("kareta"), (400, 330), 125, 1.0, 4, (0.75, 1.35, 0)),
+    "dorozka": (lambda: Wagon("dorozka"), (340, 300), 105, 1.0, 4, (0.62, 1.1, 0)),
+    "woz": (lambda: Wagon("woz"), (340, 300), 105, 1.0, 4, (0.62, 1.25, 0)),
 }
-SPECS = {**{k: (lambda v=v: Person(v), (110, 180), 24, 1.6, 9, (0.26, 0.24, 0)) for k, v in PEOPLE.items()}, **OTHERS}
+SPECS = {**{k: (lambda v=v: Person(v), (110, 180), 24, 1.2, 9, (0.26, 0.24, 0)) for k, v in PEOPLE.items()}, **OTHERS}
 
 def render(name, out):
     make, size, foot, density, columns, blob = SPECS[name]

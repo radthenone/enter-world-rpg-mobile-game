@@ -65,7 +65,7 @@ const ROOMS := {
 	"gildia": {"size": Vector2(9, 8), "items": [
 		["chodnik_dlugi", 4.5, 4.2], ["stol_dlugi", 4.5, 2.0], ["regal", 0.9, 0.2], ["regal", 1.9, 0.2],
 		["tablica", 7.3, 0.25], ["bron", 3.1, 0.18], ["swiecznik", 2.9, 1.9], ["swiecznik", 6.1, 1.9],
-		["filar", 2.4, 3.4], ["filar", 6.6, 3.4], ["filar", 2.4, 6.0], ["filar", 6.6, 6.0],
+		["filar", 1.8, 3.4], ["filar", 7.3, 3.4], ["filar", 1.8, 6.0], ["filar", 7.3, 6.0],
 		["kufer", 0.45, 1.8], ["zbroja", 0.5, 3.0], ["stol", 1.0, 4.6], ["stolek", 1.0, 5.2], ["stolek", 1.7, 4.6],
 		["stol", 8.0, 4.6], ["stolek", 7.3, 4.6], ["stolek", 8.0, 5.2], ["skrzynie", 8.4, 7.2], ["lawka", 1.0, 7.0]]},
 	"pokoik": {"size": Vector2(4, 4), "items": [

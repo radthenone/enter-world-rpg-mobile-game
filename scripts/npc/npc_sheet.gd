@@ -30,7 +30,6 @@ static func make(sheet: String) -> NpcSheet:
 		_textures[sheet] = load(ART + sheet + ".png")
 	var info: Dictionary = _infos[sheet]
 	result.texture = _textures[sheet]
-	result.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	result.centered = false
 	result.hframes = int(info["columns"])
 	result.vframes = 5
@@ -39,11 +38,6 @@ static func make(sheet: String) -> NpcSheet:
 	result.reach = float(info.get("reach", 0.0)) * Character.WORLD_SCALE
 	result._wheels = result.hframes == 4
 	return result
-
-
-## Czy arkusz jest już w pamięci (pierwsze wczytanie trwa dłużej).
-static func ready_sheet(sheet: String) -> bool:
-	return _textures.has(sheet)
 
 
 static func towards(velocity: Vector2) -> int:

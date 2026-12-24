@@ -82,6 +82,12 @@ func _process(delta: float) -> void:
 			_look_at_player()
 			_wait = 1.0
 			return
+	for wagon: Node2D in get_tree().get_nodes_in_group(&"traffic"):
+		var gap := wagon.global_position - global_position
+		if gap.length_squared() < 7000.0 and gap.dot(way) > 0.0:
+			_sheet.advance(0.0)   # przepuszcza pojazd
+			_wait = 0.5
+			return
 	if way.length() <= step:
 		position = goal
 		_next += 1

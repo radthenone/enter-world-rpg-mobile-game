@@ -2,7 +2,7 @@
 
 Mobilna gra fantasy RPG w widoku 2D izometrycznym, tworzona w Godot.
 
-**Etap 1:** postać, którą można konfigurować, i świat do zwiedzania. Bez potworów i NPC.
+**Etap 1:** postać, którą można konfigurować, i świat do zwiedzania. W miastach mieszkają NPC, potworów na razie nie ma.
 Za bramą Popielnego Rynku jest jedna duża mapa (400x320 kafelków): siedem dużych miast z murami, bramami,
 zamkiem, gildią i tawerną, osiem wiosek oraz mniejsze miasta. Dotknij mapki w rogu (albo naciśnij M), żeby zobaczyć cały świat.
 Świat opisuje `scripts/world/world_map.gd`, a rysuje `scripts/world/world.gd`.
@@ -15,6 +15,18 @@ Przycisk **Ekwipunek** (na komputerze klawisz I) otwiera dziesięć miejsc na po
 Dotknij przedmiotu, żeby zobaczyć statystyki i porównanie, a potem **Załóż** albo **Zdejmij**. Działa też
 drugie dotknięcie i przeciąganie. Rzeczy widać na postaci, a zestaw zapisuje się na urządzeniu.
 Spis przedmiotów jest w `scripts/items/items.gd`. Statystyki nie mają jeszcze wpływu na grę, bo nie ma walki.
+
+## Mieszkańcy, tawerny i gildie
+
+- Po ulicach chodzą mieszkańcy, przy bramach stoi straż, a po drogach jeżdżą jeźdźcy, wozy, dorożki i karety.
+  Istnieją tylko w pobliżu gracza (`scripts/npc/crowd.gd`), a trasy wynikają z `WorldMap`, więc nowe miasta działają same.
+- Gdy podejdziesz do kogoś lub czegoś, pojawia się okrągły przycisk działania (na komputerze klawisz E).
+- **Tawerna:** karczmarz sprzedaje jedzenie (szybszy bieg) i pokój na noc. Do pokoju wchodzi się schodami,
+  a sen skraca odnawianie Zrywu.
+- **Gildia:** mistrz daje zlecenia za złoto (list, rozkaz dla straży, wieści), a wykonane zlecenia podnoszą rangę.
+- **Dorożka** przed bramą zawozi za złoto do innego miasta.
+
+Ceny, nagrody i zapis postępu są w `scripts/tavern/`.
 
 ## Sterowanie
 
@@ -42,6 +54,7 @@ godot --path .            # gra
 | `scripts/` | skrypty GDScript |
 | `assets/characters/` | grafika postaci |
 | `assets/equipment/` | przedmioty: warstwy na postać i ikony |
+| `assets/npc/` | mieszkańcy, straż, konie i pojazdy |
 | `assets/tiles/` | kafelki izometryczne i budynki |
 | `assets/interiors/` | pokoje i meble |
 | `assets/ui/` | grafika interfejsu |

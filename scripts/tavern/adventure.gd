@@ -143,7 +143,7 @@ func offers(town: String) -> Array[Dictionary]:
 			break
 		var to: String = targets[random.randi() % targets.size()]
 		targets.erase(to)
-		var reward := int(JOBS[kind][2]) + int(Routes.distance(town, to) * 0.35)
+		var reward := int(JOBS[kind][2]) + int(Routes.distance(town, to) * 0.2)
 		result.append({"kind": kind, "to": to, "from": town, "pay": reward + reward * rank() / 5, "progress": 0})
 	return result
 
