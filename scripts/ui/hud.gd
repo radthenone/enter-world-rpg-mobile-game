@@ -11,6 +11,7 @@ const MANA := Color("24428a")
 @onready var _player: Player = $"../Player"
 
 var _dash: Button
+var _title: Label
 
 
 func _ready() -> void:
@@ -128,31 +129,11 @@ func _add_portrait() -> void:
 	title.add_theme_constant_override("outline_size", 6)
 	title.add_theme_font_size_override("font_size", 20)
 	panel.add_child(title)
+	_title = title
 
 
 func _add_minimap() -> void:
-	var map := Control.new()
-	map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	map.offset_left = -224.0
-	map.offset_top = 20.0
-	map.offset_right = -24.0
-	map.offset_bottom = 232.0
-	map.clip_contents = true
-	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var buildings := $"../Town/Buildings".get_children()
-	map.draw.connect(func() -> void:
-		var centre := map.size / 2.0
-		var scale_down := 0.085
-		map.draw_circle(centre, 100.0, DARK)
-		for building: Node2D in buildings:
-			var at := centre + (building.global_position - _player.global_position) * scale_down
-			if at.distance_to(centre) < 88.0:
-				map.draw_rect(Rect2(at - Vector2(9, 6), Vector2(18, 12)), Color("77675c"))
-		map.draw_circle(centre, 5.0, Color("ffcf5a"))
-		map.draw_arc(centre, 100.0, 0, TAU, 64, GOLD, 5.0, true))
+	var map := MapView.new()
+	map.player = _player
+	map.title = _title
 	add_child(map)
-	var timer := Timer.new()
-	timer.wait_time = 0.1
-	timer.autostart = true
-	timer.timeout.connect(map.queue_redraw)
-	add_child(timer)

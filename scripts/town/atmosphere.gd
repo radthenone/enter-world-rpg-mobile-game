@@ -1,6 +1,6 @@
 class_name Atmosphere
 extends Node2D
-## Mroczny nastrój miasteczka: przyciemnienie, ciepłe światła, żar w powietrzu i winieta.
+## Mroczny nastrój świata: przyciemnienie, ciepłe światła, żar w powietrzu i winieta.
 
 const NIGHT := Color(0.72, 0.7, 0.86)
 const FIRE := Color(1.0, 0.55, 0.22)
@@ -14,7 +14,8 @@ void fragment() {
 }
 """
 
-var _flames: Array[PointLight2D] = []
+static var _light_texture: GradientTexture2D
+
 var _time := 0.0
 
 
@@ -24,14 +25,14 @@ func _ready() -> void:
 	add_child(night)
 	for prop in $"../Town/Props".get_children():
 		if prop.name.begins_with("Latarnia"):
-			_flames.append(light(self, prop.global_position + Vector2(0, -98), LAMP, 1.1, 1.5))
+			light(self, prop.global_position + Vector2(0, -98), LAMP, 1.1, 1.5).add_to_group(&"flame")
 	for building in $"../Town/Buildings".get_children():
 		var forge: bool = building.name == "Kuznia"
 		var offset := Vector2(-134, 30) if forge else Vector2(0, 40)
 		var glow := light(self, building.global_position + offset, FIRE if forge else LAMP,
 				1.5 if forge else 0.55, 1.3 if forge else 1.5)
 		if forge:
-			_flames.append(glow)
+			glow.add_to_group(&"flame")
 	var hero := light(null, Vector2(0, -40), Color(0.85, 0.8, 1.0), 0.55, 1.6)
 	hero.name = "HeroLight"
 	$"../Player".add_child.call_deferred(hero)
@@ -41,8 +42,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	for i in _flames.size():
-		var flame := _flames[i]
+	var flames := get_tree().get_nodes_in_group(&"flame")
+	for i in flames.size():
+		var flame: PointLight2D = flames[i]
 		var base: float = flame.get_meta(&"energy")
 		flame.energy = base * (1.0 + 0.09 * sin(_time * 7.0 + i * 2.1) + 0.05 * sin(_time * 17.0 + i))
 
@@ -61,7 +63,10 @@ static func light(parent: Node, at: Vector2, color: Color, energy: float, size: 
 	return result
 
 
+## Jedna tekstura dla wszystkich świateł: mniej pamięci i szybsze rysowanie.
 static func _make_light_texture() -> GradientTexture2D:
+	if _light_texture:
+		return _light_texture
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
 	gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.45), Color(1, 1, 1, 0)])
@@ -72,6 +77,7 @@ static func _make_light_texture() -> GradientTexture2D:
 	texture.fill = GradientTexture2D.FILL_RADIAL
 	texture.fill_from = Vector2(0.5, 0.5)
 	texture.fill_to = Vector2(1.0, 0.5)
+	_light_texture = texture
 	return texture
 
 
@@ -84,19 +90,26 @@ func _add_embers() -> void:
 	embers.local_coords = false
 	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	embers.emission_rect_extents = Vector2(800, 480)
-	embers.direction = Vector2(0.3, -1)
 	embers.spread = 30.0
 	embers.gravity = Vector2.ZERO
-	embers.initial_velocity_min = 8.0
-	embers.initial_velocity_max = 30.0
 	embers.scale_amount_min = 1.5
 	embers.scale_amount_max = 3.5
-	embers.color = Color(1.0, 0.5, 0.2, 0.8)
 	var glow := CanvasItemMaterial.new()
 	glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	embers.material = glow
 	embers.z_index = 5
 	$"../Player".add_child(embers)
+	var world: World = $"../World"
+	world.place_changed.connect(func(_place: String) -> void: _set_weather(embers, world.is_snowy()))
+	_set_weather(embers, world.is_snowy())
+
+
+## W górach zamiast iskier pada śnieg.
+func _set_weather(embers: CPUParticles2D, snowy: bool) -> void:
+	embers.color = Color(0.85, 0.9, 1.0, 0.75) if snowy else Color(1.0, 0.5, 0.2, 0.8)
+	embers.direction = Vector2(-0.4, 1) if snowy else Vector2(0.3, -1)
+	embers.initial_velocity_min = 40.0 if snowy else 8.0
+	embers.initial_velocity_max = 90.0 if snowy else 30.0
 
 
 func _add_vignette() -> void:
