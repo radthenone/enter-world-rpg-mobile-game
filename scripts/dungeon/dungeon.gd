@@ -88,6 +88,8 @@ func _ready() -> void:
 		else:
 			_add_boss()
 	Combat.on_hero_death = _on_hero_death
+	Missions.listen()
+	Missions.reached_depth(level.depth)
 	_run.reach_level()
 
 
@@ -305,8 +307,8 @@ func _add_player() -> void:
 	camera.reset_smoothing.call_deferred()
 	Atmosphere.light(_player, Vector2(0, -28), _theme["hero"], 1.0, 2.1).name = "HeroLight"
 	_add_motes()
-	var hud: CanvasLayer = HUD.instantiate()
-	add_child(hud)
+	PartyCrew.join(_player, _grid)
+	add_child(HUD.instantiate())
 
 
 func _add_stairs() -> void:
@@ -368,6 +370,9 @@ func _add_chest(index: int) -> void:
 
 func _add_camp() -> void:
 	_put("ognisko", spot(level.campfire))
+	var fire := TalkSpot.make("Ognisko", func(hud: TalkHud) -> void: CampMenu.open(hud))
+	fire.position = spot(level.campfire)
+	add_child(fire)
 	_add_portal()
 
 
@@ -451,6 +456,7 @@ func _add_boss() -> void:
 func _on_boss_died(_boss: Monster) -> void:
 	_run.active["beaten"] = true
 	_run.finish()
+	Missions.advance("boss")
 	_hud.announce("Zwycięstwo", "%s nie żyje" % _run.active["boss"])
 	_add_portal.call_deferred()
 

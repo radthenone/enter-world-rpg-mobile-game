@@ -69,6 +69,7 @@ func enter(tree: SceneTree, site: Dictionary, at_depth: int, back: Vector2) -> v
 func go(tree: SceneTree, at_depth: int) -> void:
 	depth = at_depth
 	Travel.place = active["title"]
+	Travel.town = ""
 	Travel.change(tree, SCENE)
 
 

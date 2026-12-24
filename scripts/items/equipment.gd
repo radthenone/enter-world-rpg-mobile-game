@@ -95,16 +95,6 @@ func move(from: int, to: int) -> void:
 	_commit()
 
 
-## Wkłada przedmiot do pierwszej wolnej kratki plecaka. Zwraca false, gdy nie ma miejsca.
-func add(id: String) -> bool:
-	var index := bag.find("")
-	if index < 0:
-		return false
-	bag[index] = id
-	_commit()
-	return true
-
-
 ## Usuwa przedmiot z kratki plecaka.
 func remove(index: int) -> void:
 	bag[index] = ""
