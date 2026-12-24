@@ -3,9 +3,9 @@ extends CanvasLayer
 ## Ustawianie pada: przeciąganie joysticka i przycisków oraz ich wielkość. Zapis w user://controls.cfg.
 
 const SAVE_PATH := "user://controls.cfg"
-const SECTION := "layout"
+const SECTION := "layout_2"   # nowy numer po zmianie domyślnych miejsc, bo stare przesunięcia nie pasują
 const GOLD := Color("c9a45c")
-const SIZES: Array[float] = [0.8, 1.0, 1.2]
+const SIZES: Array[float] = [0.8, 1.0, 1.15]
 const SIZE_NAMES: Array[String] = ["małe", "średnie", "duże"]
 
 ## Nazwa elementu -> Control na HUD.
@@ -29,6 +29,7 @@ static func apply(parts_: Dictionary) -> void:
 		var shift: Variant = file.get_value(SECTION, key, Vector2.ZERO)
 		if not shift is Vector2:
 			shift = Vector2.ZERO
+		shift += _spread(part, scale_)
 		part.offset_left = home[0] + shift.x
 		part.offset_top = home[1] + shift.y
 		part.offset_right = home[2] + shift.x
@@ -37,6 +38,12 @@ static func apply(parts_: Dictionary) -> void:
 		part.pivot_offset = Vector2(part.anchor_left, part.anchor_top) * part.size
 		part.scale = Vector2(scale_, scale_)
 		_keep_inside(part)
+
+
+## Odstęp od rogu ekranu rośnie razem z elementem, więc powiększone przyciski na siebie nie wchodzą.
+static func _spread(part: Control, scale_: float) -> Vector2:
+	var home: Array = part.get_meta(&"home")
+	return Vector2(lerpf(home[0], home[2], part.anchor_left), lerpf(home[1], home[3], part.anchor_top)) * (scale_ - 1.0)
 
 
 static func _saved_scale(file: ConfigFile) -> float:
@@ -72,7 +79,7 @@ func _ready() -> void:
 	var bar := VBoxContainer.new()
 	bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	bar.offset_top = 150.0
+	bar.offset_top = 84.0
 	bar.add_theme_constant_override("separation", 12)
 	root.add_child(bar)
 	var note := Label.new()
@@ -149,7 +156,7 @@ func _store(key: String) -> void:
 	var home: Array = part.get_meta(&"home")
 	var file := ConfigFile.new()
 	file.load(SAVE_PATH)
-	file.set_value(SECTION, key, Vector2(part.offset_left - home[0], part.offset_top - home[1]))
+	file.set_value(SECTION, key, Vector2(part.offset_left - home[0], part.offset_top - home[1]) - _spread(part, _saved_scale(file)))
 	_save(file)
 
 

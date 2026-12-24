@@ -88,11 +88,11 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-1.5), edge, false, 3.0)
 	var font := get_theme_default_font()
 	if not locked.is_empty():
-		_centred(font, locked, 17, Color("a89a80"), middle.y + 6.0)
+		_centred(font, locked, 22, Color("a89a80"), middle.y + 8.0)
 	elif seconds > 0.95:
-		_centred(font, str(ceili(seconds)), 30, Color.WHITE, middle.y + 11.0)
+		_centred(font, str(ceili(seconds)), 40, Color.WHITE, middle.y + 14.0)
 	if not text.is_empty():
-		_centred(font, text, 26 if size.x > 120.0 else 18, PARCHMENT, middle.y + 7.0)
+		_centred(font, text, 26 if size.x > 120.0 else 21, PARCHMENT, middle.y + 7.0)
 
 
 func _centred(font: Font, what: String, font_size: int, color: Color, y: float) -> void:

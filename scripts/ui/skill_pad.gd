@@ -3,7 +3,7 @@ extends Control
 ## Prostokąt ośmiu kwadratowych skilli (2 rzędy po 4). Dolny rząd to kratki 1–4, górny 5–8.
 ## Na komputerze działają klawisze 1–8 oraz spacja jako podstawowy atak.
 
-const SIDE := 84.0
+const SIDE := 114.0
 const GAP := 6.0
 const COLUMNS := 4
 
