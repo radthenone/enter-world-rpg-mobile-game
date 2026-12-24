@@ -3,8 +3,8 @@
 Mobilna gra fantasy RPG w widoku 2D izometrycznym, tworzona w Godot.
 
 **Etap 1:** postać, którą można konfigurować, i świat do zwiedzania. Bez potworów i NPC.
-Za bramą Popielnego Rynku jest jedna duża mapa z trzema innymi miastami: portem Czarna Przystań,
-twierdzą Żelazna Warta i Kruczym Opactwem. Dotknij mapki w rogu (albo naciśnij M), żeby zobaczyć cały świat.
+Za bramą Popielnego Rynku jest jedna duża mapa (400x320 kafelków): siedem dużych miast z murami, bramami,
+zamkiem, gildią i tawerną, osiem wiosek oraz mniejsze miasta. Dotknij mapki w rogu (albo naciśnij M), żeby zobaczyć cały świat.
 Świat opisuje `scripts/world/world_map.gd`, a rysuje `scripts/world/world.gd`.
 
 Popielny Rynek to miasteczko (ratusz, karczma, kuźnia, cztery domy, rynek, staw i pole).

@@ -13,7 +13,12 @@ var player: Node2D
 ## Etykieta pod paskami życia, w której pokazujemy bieżące miejsce.
 var title: Label
 
+## Powiększenie dużej mapy względem całego świata na ekranie.
+const ZOOM := 2.0
+
 var _big: Control
+var _shift := Vector2.ZERO
+var _dragged := 0.0
 var _banner: Label
 var _banner_tween: Tween
 
@@ -39,16 +44,25 @@ func _ready() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		_big.visible = true
+		_open()
 		accept_event()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_M:
-			_big.visible = not _big.visible
+			if _big.visible:
+				_big.visible = false
+			else:
+				_open()
 		elif event.keycode == KEY_ESCAPE:
 			_big.visible = false
+
+
+func _open() -> void:
+	_shift = Vector2.ZERO
+	_big.visible = true
+	_big.queue_redraw()
 
 
 func _redraw() -> void:
@@ -78,7 +92,11 @@ func _draw() -> void:
 		points.append(middle + Vector2.from_angle(TAU * i / 48.0) * RADIUS)
 		uvs.append((back * points[i] - world.position) / world.size)
 	draw_colored_polygon(points, Color(1.35, 1.3, 1.2), uvs, WorldMap.picture())
-	for town: Array in WorldMap.TOWNS:
+	# strzałki tylko do pięciu najbliższych miejscowości, żeby mapka była czytelna
+	var towns := WorldMap.TOWNS.duplicate()
+	towns.sort_custom(func(a: Array, b: Array) -> bool:
+		return (a[1] as Rect2).get_center().distance_squared_to(cell) < (b[1] as Rect2).get_center().distance_squared_to(cell))
+	for town: Array in towns.slice(0, 5):
 		var at := to_screen * (town[1] as Rect2).get_center()
 		var away := at - middle
 		# dalekie miasto wskazuje znacznik na brzegu mapki
@@ -104,11 +122,22 @@ func _add_big() -> void:
 	_big.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_big.mouse_filter = Control.MOUSE_FILTER_STOP
 	_big.draw.connect(_draw_big)
-	_big.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed:
-			_big.visible = false
-			_big.accept_event())
+	_big.gui_input.connect(_on_big_input)
 	get_parent().add_child(_big)
+
+
+## Przeciąganie przesuwa mapę, a samo dotknięcie ją zamyka.
+func _on_big_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_dragged = 0.0
+		elif _dragged < 12.0:
+			_big.visible = false
+	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_dragged += event.relative.length()
+		_shift += event.relative
+		_big.queue_redraw()
+	_big.accept_event()
 
 
 func _draw_big() -> void:
@@ -116,8 +145,12 @@ func _draw_big() -> void:
 	var world := Rect2(WorldMap.RECT)
 	_big.draw_rect(Rect2(Vector2.ZERO, area), Color(0.03, 0.02, 0.04, 0.9))
 	var sides := world.size.x + world.size.y
-	var scale_ := minf((area.x - 60.0) / sides, (area.y - 110.0) / (sides * 0.5))
-	var to_screen := _projection(scale_, world.get_center(), area / 2.0 + Vector2(0, 14))
+	var scale_ := minf((area.x - 60.0) / sides, (area.y - 110.0) / (sides * 0.5)) * ZOOM
+	var cell := WorldMap.cell_of(player.global_position)
+	# na środku jest postać; mapy nie da się wysunąć poza ekran
+	var limit := Vector2(sides, sides * 0.5) * scale_
+	_shift = _shift.clamp(-limit, limit)
+	var to_screen := _projection(scale_, cell, area / 2.0 + _shift)
 	_big.draw_set_transform_matrix(to_screen)
 	_big.draw_texture_rect(WorldMap.picture(), world, false, Color(1.35, 1.3, 1.2))
 	_big.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -127,17 +160,19 @@ func _draw_big() -> void:
 	_big.draw_polyline(corners, GOLD, 4.0, true)
 	for town: Array in WorldMap.TOWNS:
 		var spot := to_screen * (town[1] as Rect2).get_center()
-		_diamond(_big, spot, 9.0)
-		_text(spot + Vector2(0, -16), town[0], 24, PARCHMENT)
+		var large: bool = town[0] in WorldMap.CITIES
+		_diamond(_big, spot, 11.0 if large else 7.0)
+		_text(spot + Vector2(0, -16), town[0], 28 if large else 21, GOLD if large else PARCHMENT)
 	for place: Array in WorldMap.PLACES:
 		var spot := to_screen * (place[1] as Rect2).get_center()
 		_big.draw_circle(spot, 4.0, PARCHMENT)
-		_text(spot + Vector2(0, -9), place[0], 16, Color("b8ab90"))
+		_text(spot + Vector2(0, -9), place[0], 17, Color("b8ab90"))
 	var here := to_screen * WorldMap.cell_of(player.global_position)
 	_big.draw_circle(here, 10.0, Color.BLACK)
 	_big.draw_circle(here, 7.0, Color("ff5a3c"))
+	_big.draw_rect(Rect2(0, 0, area.x, 48), Color(0.03, 0.02, 0.04, 0.85))
 	_text(Vector2(area.x / 2.0, 34), "Mapa świata", 28, GOLD)
-	_text(Vector2(130, area.y - 24), "Dotknij, aby zamknąć", 18, PARCHMENT)
+	_text(Vector2(230, area.y - 24), "Przeciągnij, aby przesunąć. Dotknij, aby zamknąć.", 18, PARCHMENT)
 
 
 func _text(at: Vector2, text: String, font_size: int, color: Color) -> void:
