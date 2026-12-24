@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/props/kamien.svg" id="1_xf408"]
+
+[node name="Kamien" type="StaticBody2D" unique_id=1219570647]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1702829967]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_xf408")
+centered = false
+offset = Vector2(-50, -52)
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=222613131]
+polygon = PackedVector2Array(22, 0, 15.6, 7.1, 0, 10, -15.6, 7.1, -22, 0, -15.6, -7.1, 0, -10, 15.6, -7.1)

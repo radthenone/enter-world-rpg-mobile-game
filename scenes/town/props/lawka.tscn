@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/props/lawka.svg" id="1_7rwmc"]
+
+[node name="Lawka" type="StaticBody2D" unique_id=2060153988]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2035582369]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_7rwmc")
+centered = false
+offset = Vector2(-78, -86)
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1470726088]
+polygon = PackedVector2Array(-17.92, -17.92, 35.84, 8.96, 17.92, 17.92, -35.84, -8.96)

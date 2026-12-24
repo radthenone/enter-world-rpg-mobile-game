@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/props/beczka.svg" id="1_v288a"]
+
+[node name="Beczka" type="StaticBody2D" unique_id=1861214461]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1573671937]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_v288a")
+centered = false
+offset = Vector2(-46, -96)
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=318713653]
+polygon = PackedVector2Array(19, 0, 13.4, 7.1, 0, 10, -13.4, 7.1, -19, 0, -13.4, -7.1, 0, -10, 13.4, -7.1)

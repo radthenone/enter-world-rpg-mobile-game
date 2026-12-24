@@ -1,7 +1,84 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/town/town.tscn" id="1_0wfyh"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_sugp2"]
 
-[node name="Main" type="Node2D"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jyhfs"]
+bg_color = Color(0.23137255, 0.16470589, 0.14901961, 0.22)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.95686275, 0.8627451, 0.45)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tbgi4"]
+bg_color = Color(1, 0.95686275, 0.8627451, 0.55)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.23137255, 0.16470589, 0.14901961, 0.5)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tefeu"]
+bg_color = Color(0.23137255, 0.16470589, 0.14901961, 0.35)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.95686275, 0.8627451, 0.75)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o6xl0"]
+bg_color = Color(1, 0.95686275, 0.8627451, 0.9)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.23137255, 0.16470589, 0.14901961, 0.8)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 20
+
+[node name="Main" type="Node2D" unique_id=1611079930]
 y_sort_enabled = true
-script = ExtResource("1")
+
+[node name="Town" parent="." unique_id=1366911858 instance=ExtResource("1_0wfyh")]
+
+[node name="Player" parent="." unique_id=679109762 instance=ExtResource("2_sugp2")]
+position = Vector2(-141, 717)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1551677228]
+
+[node name="Joystick" type="VirtualJoystick" parent="HUD" unique_id=1149880455]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_styles/normal_joystick = SubResource("StyleBoxFlat_jyhfs")
+theme_override_styles/normal_tip = SubResource("StyleBoxFlat_tbgi4")
+theme_override_styles/pressed_joystick = SubResource("StyleBoxFlat_tefeu")
+theme_override_styles/pressed_tip = SubResource("StyleBoxFlat_o6xl0")
+joystick_mode = 2
+joystick_size = 190.0
+tip_size = 84.0
+deadzone_ratio = 0.12
+initial_offset_ratio = Vector2(0.14, 0.76)
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_up"
+action_down = &"move_down"

@@ -3,13 +3,19 @@
 Mobilna gra fantasy RPG w widoku 2D izometrycznym, tworzona w Godot.
 
 **Etap 1:** postać, którą można konfigurować, i małe miasteczko. Bez potworów i NPC.
-Na razie repozytorium zawiera szkielet projektu z pustą sceną startową.
+Jest już miasteczko do zwiedzania (ratusz, karczma, kuźnia, cztery domy, rynek, staw i pole).
+Postać w miasteczku jest na razie **zastępcza**.
+
+## Sterowanie
+
+Przytrzymaj palec w lewej części ekranu i przesuń: joystick pojawia się w miejscu dotknięcia.
+Na komputerze działa mysz oraz WASD i strzałki.
 
 ## Uruchomienie
 
 1. Pobierz [Godot 4.8](https://godotengine.org/download) (wersja standardowa, bez .NET).
 2. W menedżerze projektów wybierz **Import** i wskaż plik `project.godot`.
-3. Uruchom grę klawiszem F5. Pusta, szara scena to na tym etapie poprawny wynik.
+3. Uruchom grę klawiszem F5.
 
 Z terminala, gdy `godot` jest w `PATH`:
 
@@ -29,6 +35,11 @@ godot --path .            # gra
 | `assets/ui/` | grafika interfejsu |
 
 Pliki `.import` i `.uid` tworzy Godot. Trzeba je commitować razem z plikami, których dotyczą.
+
+## Grafika i licencje
+
+Cała grafika w `assets/` (kafelki, budynki, rekwizyty) powstała na potrzeby tego projektu
+jako pliki SVG, bez cudzych materiałów, i jest objęta tą samą licencją MIT co kod.
 
 ## Ustawienia dla telefonu
 
