@@ -11,7 +11,7 @@ i duże wyniki, które w nich zostają.
 - **Czytanie kodu:** `tools/kod.py PLIK` pokazuje spis (funkcje z numerami linii), `tools/kod.py PLIK nazwa`
   tylko tę funkcję (`.gd` i `.py`). Szukanie: `rg -n`. Plików ponad 400 linii (`world_map.gd`, `dungeon.gd`,
   większość `tools/blender*/`) nie czytaj w całości bez potrzeby, i nie czytaj drugi raz tego, co już masz.
-- **Szukaj przez `rg` ze ścieżką** (`rg -n wzór .`): pomija pliki z `.ignore`. `grep -r` ich nie pomija, a jedno
+- **Szukaj przez `rg` ze ścieżką** (`rg -n -M 200 wzór .`, `-M` pomija treść bardzo długich linii): pomija pliki z `.ignore`. `grep -r` ich nie pomija, a jedno
   trafienie w `assets/3d/models/town.json` to ponad 200 KB w jednej linii. Tak samo działa linia `tile_map_data`
   w `scenes/town/town.tscn`, więc wyniki z tego pliku przycinaj (`cut -c1-200`).
 - **Obrazy:** kilka ujęć sklej w jeden arkusz i oglądaj raz. Nie otwieraj po kolei arkuszy i tekstur z `assets/`.
