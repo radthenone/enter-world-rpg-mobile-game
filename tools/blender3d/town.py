@@ -15,7 +15,8 @@ from geo import Geo, R3
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 256
 RANGE = 5.0
-GROUND = 56.0            # bok kwadratu ziemi, środek w (0, 0)
+GROUND = 132.0           # bok kwadratu ziemi, środek w (0, 0)
+LIGHT_SIDE = 1536        # bok tekstury światła na ziemi
 bpy.ops.wm.read_factory_settings(use_empty=True)
 G = Geo(7); rng = random.Random(11)
 LIGHTS, COLS = [], []    # lampy do gry i do wypalania; pudełka kolizji
@@ -482,7 +483,7 @@ def monument():
     for k, (r, h) in enumerate(((3.0, .22), (2.5, .22), (2.0, .22))): G.lathe((0, -3.5, k * .22), [(r, 0), (r, h - .04), (r - .04, h), (0, h)], "ashlar", 8, tint=.55 + .05 * k)
     G.wall((0, -3.5, 1.1), (1.5, 1.5, 1.0), "ashlar", bevel=.05, tint=.6); G.box((0, -3.5, .78), (1.85, 1.85, .28), "rock", bevel=.07, tint=.65); G.box((0, -3.5, 1.64), (1.8, 1.8, .2), "rock", bevel=.06, tint=.7); G.box((0, -3.5, 1.8), (1.4, 1.4, .14), "rock", bevel=.04, tint=.7)
     G.box((0, -4.27, 1.22), (.9, .05, .5), "iron", bevel=.02); G.box((.77, -3.5, 1.22), (.05, .9, .5), "iron", bevel=.02)
-    st = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/models/statue.npz")); sv = st["V"] * 1.45; sv = sv @ R3((0, 0, .62)).T + (0, -3.5, 1.87 + .18); sn = st["N"] @ R3((0, 0, .62)).T
+    st = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/3d/models/statue.npz")); sv = st["V"] * 1.45; sv = sv @ R3((0, 0, .62)).T + (0, -3.5, 1.87 + .18); sn = st["N"] @ R3((0, 0, .62)).T
     G.add("rock", sv, sn, np.stack([sv[:, 0] + sv[:, 1], sv[:, 2]], 1), st["F"].tolist(), .8)
     for i in range(14):
         a = rng.uniform(-2.6, .9); r = rng.uniform(1.15, 1.9); candle(r * math.cos(a), -3.5 + r * math.sin(a), .66, rng.uniform(.08, .26), 6 if i % 3 == 0 else 0)
@@ -528,6 +529,98 @@ def bench(x, y, rz):
     for q in (-.65, .65): G.box((q, 0, .21), (.16, .38, .42), "rock")
     col((0, 0, .4), (1.8, .45, .8)); G.M, G.T = keep
 
+EAST, WEST, SOUTH = 33.0, -31.0, -48.0
+CLEAR = []       # polany bez drzew: (x, y, promień)
+PLANTS = []      # rozsiewa je gra: [model, x, y, obrót, wielkość]
+
+def gate(x, y, w, s, a, h=2.4):
+    """Uchylone skrzydło żelaznej bramy; s: w którą stronę biegnie od zawiasu."""
+    keep = (G.M, G.T); G.place((x, y, 0), a); n = max(3, round(w / .18))
+    for k in range(n): q = s * w * (k + .5) / n; t = h * (.86 + .14 * math.sin(math.pi / 2 * (k + .5) / n)); G.tube([(q, 0, .1), (q, 0, t)], .018, "iron", 5); G.lathe((q, 0, t), [(.035, 0), (0, .16)], "iron", 4)
+    for z in (.3, h * .5, h * .83): G.box((s * w / 2, 0, z), (w, .04, .07), "iron", bevel=.01)
+    col((s * w / 2, 0, 1), (w, .2, 2)); G.M, G.T = keep
+
+def crypt(x, y):
+    """Grobowiec z portykiem; zza uchylonych drzwi sączy się zielone światło."""
+    G.box((x, y, .12), (6.6, 6.0, .3), "rock", bevel=.05); G.wall((x, y + .5, 1.9), (5.2, 4.4, 3.4), "ashlar", bevel=.04)
+    for z, w in ((.42, .28), (3.55, .34)): G.box((x, y + .5, z), (5.2 + w, 4.4 + w, .26), "rock", bevel=.05)
+    for sx in (-2.35, -1.15, 1.15, 2.35):
+        G.lathe((x + sx, y - 2.35, .26), [(.34, 0), (.34, .16), (.25, .24), (.22, 2.85), (.33, 3.02), (.33, 3.2)], "ashlar", 12)
+    G.box((x, y - 2.2, 3.62), (5.5, 1.1, .34), "rock", bevel=.04); roof(x - 2.75, y - 2.75, x + 2.75, y + 2.7, 3.8, 1.5, "y", .25, "slate", "ashlar", .34)
+    G.box((x, y - 1.72, 1.45), (1.7, .1, 2.6), "soot"); G.box((x, y - 1.8, 1.4), (.9, .06, 2.4), "glow.green"); gate(x - .8, y - 1.86, .78, 1, math.radians(-38), 2.5); gate(x + .8, y - 1.86, .78, -1, math.radians(24), 2.5)
+    for k in range(3): G.box((x, y - 3.1 - k * .34, .2 - k * .07), (3.2 + k * .3, .4, .14), "rock", bevel=.03)
+    light("lamp", (x, y - 2.5, 1.3), 90, (.25, 1, .45), .3, 7); col((x, y + .2, 1), (5.6, 5.0, 2))
+    for sx in (-2.35, 2.35): col((x + sx, y - 2.35, 1), (.7, .7, 2))
+    for sx in (-3.0, 3.0): brazier(x + sx, y - 3.9)
+
+def cemetery():
+    fence((9.0, -4.0), (9.0, -7.3)); fence((9.0, -10.1), (9.0, -22.0)); fence((9.0, -4.0), (EAST, -4.0)); fence((9.0, -22.0), (EAST, -22.0)); fence((EAST, -4.0), (EAST, -22.0)); k = 0
+    gate(9.0, -7.55, 1.1, 1, math.radians(18)); gate(9.0, -9.85, 1.1, 1, math.radians(-22))
+    for gx in (11.6, 14.1, 16.6, 19.1, 21.6, 24.1):
+        for gy in (-6.0, -11.9, -14.9, -17.9):
+            if (gx, gy) not in ((19.1, -6.0), (24.1, -6.0), (21.6, -14.9)): grave(gx + rng.uniform(-.25, .25), gy + rng.uniform(-.2, .2), k, rng.uniform(-.12, .12)); k += 1
+    crypt(28.6, -8.4); lamp_post(20.6, -9.6, 1.0); lamp_post(13.0, -19.9, 1.6); sarcophagus(21.6, -14.9, .15)
+
+def sarcophagus(x, y, rz):
+    keep = (G.M, G.T); G.place((x, y, 0), rz); G.box((0, 0, .5), (1.1, 2.3, .8), "ashlar", bevel=.04); G.box((0, 0, .1), (1.4, 2.6, .2), "rock", bevel=.04); G.box((.3, .1, 1.0), (1.25, 2.4, .2), "rock", (.02, .1, .16), .05); G.box((0, 0, .91), (.9, 2.1, .02), "soot")
+    for q in (-.9, .9): candle(-.45, q, .9, .16, 5)
+    col((0, 0, 1), (1.4, 2.6, 2)); G.M, G.T = keep
+
+def tent(x, y, rz):
+    keep = (G.M, G.T); G.place((x, y, 0), rz)
+    def side(s, inner=0.0): return lambda u, v: (s * (1.35 * (1 - v) + .03 + .07 * math.sin(math.pi * v) * (-1)) - s * inner, -1.7 + 3.4 * u, 1.95 * v + .1 * math.sin(math.pi * u) * -(v ** 2) - inner * .5)
+    for s in (-1, 1):
+        G.grid(side(s), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .4, flip=s > 0); G.grid(side(s, .03), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .2, flip=s < 0)
+        for q in (-1.75, 1.75): G.beam((s * 1.45, q, 0), (-s * .18, q, 2.25), .07, "beam")
+    G.beam((0, -1.9, 1.98), (0, 1.9, 1.98), .07, "beam"); G.poly([(-1.3, 1.68, .02), (1.3, 1.68, .02), (0, 1.68, 1.9)][::-1], "cloth.sack", tint=.3); G.ball((0, .3, .06), .5, "hay", 12, (1.1, 2.0, .25), .1)
+    col((0, 0, 1), (2.5, 3.4, 2)); G.M, G.T = keep
+
+def camp(x, y):
+    """Obóz bandytów: ognisko, namioty i zrabowane skrzynie."""
+    for k in range(9): a = k * .698; G.ball((x + .62 * math.cos(a), y + .62 * math.sin(a), .08), .17, "rock", 7, (1, 1, .8), .14)
+    for k in range(5): a = k * 1.256; G.beam((x + .42 * math.cos(a), y + .42 * math.sin(a), .06), (x - .1 * math.cos(a), y - .1 * math.sin(a), .5), .1, "beam")
+    G.ball((x, y, .05), .36, "embers", 10, (1, 1, .4), .15); light("fire", (x, y, .72), 190, (1, .47, .15), .26, 8); col((x, y, .5), (1.1, 1.1, 1))
+    tent(x - 3.6, y + 1.8, .9); tent(x + .6, y + 4.4, -.12); tent(x + 4.2, y + 1.4, -1.0)
+    for a, q in ((-2.3, 1.9), (-.9, 2.0), (3.9, 2.0)): c = (x + q * math.cos(a), y + q * math.sin(a)); d = (-math.sin(a) * .8, math.cos(a) * .8); G.tube([(c[0] - d[0], c[1] - d[1], .2), (c[0] + d[0], c[1] + d[1], .22)], .2, "bark", 9); col((*c, .3), (.45, 1.7, .6), a)
+    crate(x + 3.0, y + 4.2, 0, .8, .4); crate(x + 3.7, y + 3.7, 0, .7, .1); barrel(x - 2.2, y + 4.2); sack(x + 2.4, y + 3.6); sack(x + 2.5, y + 4.7); CLEAR.append((x, y + 1.5, 7.5))
+
+def ruin(x, y):
+    """Krąg starych głazów z niebieskimi runami i zawaloną bramą."""
+    for k in range(9):
+        a = k * .698 + .2; h = (2.6, 1.9, 2.9, 1.1, 2.4, .8, 2.7, 2.1, 1.6)[k]; p = (x + 4.6 * math.cos(a), y + 4.6 * math.sin(a)); G.box((*p, h / 2 - .1), (1.0, .55, h), "rock", (rng.uniform(-.08, .08), rng.uniform(-.1, .1), a + math.pi / 2), .12, tint=.6); col((*p, 1), (1.1, .7, 2), a + math.pi / 2)
+        if h > 1.8: q = (x + 4.3 * math.cos(a), y + 4.3 * math.sin(a)); G.box((*q, h * .55), (.09, .06, .6), "glow.blue", (0, 0, a + math.pi / 2), bevel=.01); G.box((*q, h * .62), (.34, .06, .08), "glow.blue", (0, .5, a + math.pi / 2), bevel=.01)
+    G.lathe((x, y, 0), [(1.7, 0), (1.7, .22), (1.55, .3), (0, .3)], "ashlar", 10); G.box((x, y, .55), (1.5, .9, .5), "rock", (0, 0, .4), .08); light("lamp", (x, y, 1.3), 120, (.3, .6, 1), .5, 8); col((x, y, .5), (2.4, 2.4, 1), .4); CLEAR.append((x, y, 7.5))
+
+def ruined_wall(x, y, rz, L):
+    keep = (G.M, G.T); G.place((x, y, 0), rz); q = -L / 2
+    while q < L / 2: w = rng.uniform(.9, 1.4); h = rng.uniform(.5, 2.3); G.wall((q + w / 2, 0, h / 2), (w, .6, h), "stone", bevel=.05, tint=rng.uniform(.4, .6)); q += w
+    for _ in range(6): G.ball((rng.uniform(-L / 2, L / 2), rng.uniform(-1.4, 1.4), .1), rng.uniform(.15, .3), "rock", 7, (1.2, 1, .7), .16)
+    col((0, 0, 1), (L, .7, 2)); G.M, G.T = keep
+
+def road(y): return 1.7 * math.sin((y + 15) * .16) + .1
+
+def wood():
+    """Las na południe od bramy: droga, obóz, krąg głazów i miejsca na drzewa."""
+    camp(-17.0, -33.0); ruin(20.0, -34.5); CLEAR.append((-1.0, -42.0, 5.0)); CLEAR.append((-6, -24.5, 3.5)); CLEAR.append((12, -26, 3.0)); ruined_wall(6.2, -39.5, .5, 5.0); ruined_wall(-8.5, -28.0, 1.9, 4.0); lamp_post(3.6, -19.5, 2.6); r = random.Random(77); spots = []
+    def free(x, y, gap):
+        if y > -16.4 and -31 < x < 34: return x > 24 and y > 3 or x < -25.5 or y > 26 or (x > 23 and y > -2)
+        if 8 < x < EAST + 1 and y > -23.2 or (-17.2 < x < -6.8 and y > -22.4): return False
+        if abs(x - road(y)) < 2.6 and y < -14: return False
+        return all((x - a) ** 2 + (y - b) ** 2 > c * c for a, b, c in CLEAR) and all((x - a) ** 2 + (y - b) ** 2 > gap * gap for a, b in spots)
+    for _ in range(9000):
+        x, y = r.uniform(-48, 50), r.uniform(-64, 40); inside = WEST < x < EAST and SOUTH < y < -15; gap = 3.0 if inside else 2.1
+        if free(x, y, gap):
+            spots.append((x, y)); kind = r.choice(("spruce_a", "spruce_b", "spruce_c", "spruce_a", "dead_a", "dead_b") if inside else ("spruce_a", "spruce_c", "spruce_c", "spruce_b")); PLANTS.append([kind, x, y, r.uniform(0, 6.28), r.uniform(.8, 1.2)])
+            if inside: col((x, y, 1), (.55, .55, 2))
+    for kind, count in (("grass", 2600), ("fern", 420), ("bush", 200), ("rock_b", 150), ("rock_a", 70), ("rock_c", 26), ("stump", 16)):
+        for _ in range(count):
+            x, y = r.uniform(-40, 42), r.uniform(-58, -15.8) if r.random() < .82 else r.uniform(-22, 20)
+            town = -14 < x < 9 and -15 < y < 26 or (-25 < x < 22 and y > -2) or (-24 < x < -7.4 and y > -22) or (-1.6 < y - (-8.7) < 1.8 and 9 < x < 27) or (25 < x < 32.4 and -13.5 < y < -5)
+            if town or (y < -14 and abs(x - road(y)) < (1.3 if kind == "grass" else 2.0)) or (kind != "grass" and any((x - a) ** 2 + (y - b) ** 2 < (c * .8) ** 2 for a, b, c in CLEAR)): continue
+            if kind in ("rock_c", "stump") and not all((x - a) ** 2 + (y - b) ** 2 > 2.2 for a, b in spots) or (kind == "rock_c" and 8 < x < 34 and y > -23): continue
+            PLANTS.append([kind, x, y, r.uniform(0, 6.28), r.uniform(.7, 1.35)])
+            if kind == "rock_c" and SOUTH < y < -16: col((x, y, 1), (1.7, 1.7, 2)); spots.append((x, y))
+
 def scene():
     inn(); church(); monument()
     house(-23, -8.5, -15.5, -1.0, "y", door="E", dark=(1, 4))
@@ -542,10 +635,8 @@ def scene():
     crate(-10.6, 3.1, 0, .8, .15); crate(-10.7, 3.15, .8, .55, .5, False); crate(11.2, 2.1, 0, .9, .3); crate(12.0, 1.7, 0, .7, .1); crate(-14.5, -8.0, 0, .85, .2); crate(6.6, -12.0, 0, .8, .9)
     for x, y in ((-9.8, 3.1), (-9.4, 3.35), (10.5, 1.9), (6.5, -10.9), (-12.4, -5.9)): sack(x, y)
     # cmentarz na południowym wschodzie
-    fence((9.0, -4.0), (9.0, -13.0)); fence((9.0, -4.0), (21.0, -4.0)); k = 0
-    for gx in (11.2, 13.6, 16.0, 18.4):
-        for gy in (-6.0, -8.8, -11.6): grave(gx + rng.uniform(-.2, .2), gy + rng.uniform(-.2, .2), k, rng.uniform(-.1, .1)); k += 1
-    tree(19.9, -6.2, 6.5, 3); tree(12.3, -14.6, 6.0, 8); tree(12.9, 6.2, 6.4, 5); tree(-15.0, -11.4, 5.6, 9); tree(24.0, 5.0, 7, 12); tree(-14.6, 14.5, 6, 21)
+    cemetery()
+    tree(19.9, -6.2, 6.5, 3); tree(12.3, -20.2, 6.0, 8); tree(29.6, -19.4, 6.4, 14); tree(12.9, 6.2, 6.4, 5); tree(-15.0, -11.4, 5.6, 9); tree(24.0, 5.0, 7, 12); tree(-14.6, 14.5, 6, 21)
     # granica od południa: niski mur
     for a, b in (((-8, -15.2), (-1.8, -15.2)), ((2.0, -15.2), (9.0, -15.2))):
         G.wall(((a[0] + b[0]) / 2, a[1], .55), (b[0] - a[0], .55, 1.1), "stone", bevel=.03); x = a[0]
@@ -553,15 +644,14 @@ def scene():
         col(((a[0] + b[0]) / 2, a[1], 1), (b[0] - a[0], .7, 2))
     for x in (-1.8, 2.0):
         G.wall((x, -15.2, 1.5), (.95, .95, 3.0), "ashlar", bevel=.04); G.box((x, -15.2, 3.08), (1.25, 1.25, .2), "rock", bevel=.05); G.lathe((x, -15.2, 3.18), [(.55, 0), (0, .6)], "rock", 4); lantern((x, -15.85, 2.3), 60, (0, -.38)); col((x, -15.2, 1), (1, 1, 2))
-    for k in range(18): x = -1.25 + k * .18; G.tube([(x, -15.2, .1), (x, -15.2, 2.3 + .35 * math.sin(math.pi * (k + .5) / 18))], .018, "iron", 5); G.lathe((x, -15.2, 2.3 + .35 * math.sin(math.pi * (k + .5) / 18)), [(.035, 0), (0, .16)], "iron", 4)
-    for z in (.35, 1.2, 2.1): G.box((.1, -15.2, z), (3.2, .04, .07), "iron", bevel=.01)
-    col((.1, -15.2, 1), (3.4, .4, 2))
+    gate(-1.3, -15.2, 1.4, 1, math.radians(-104)); gate(1.5, -15.2, 1.4, -1, math.radians(98)); wood()
     for i in range(70):
         x, y = rng.uniform(-25, 25), rng.uniform(-22, 22)
         if not (-14 < x < 13 and -14.5 < y < 14) or rng.random() < .12:
             if not (-13.5 < x < -3 and 3 < y < 12) and not (1 < x < 11 and 7 < y < 22): rock(x, y, rng.uniform(.08, .28))
     # niewidzialne granice
-    for c, s in (((13.5, 3, 1), (.4, 14, 2)), ((-15.3, 1.5, 1), (.4, 6, 2)), ((-14.2, -12.5, 1), (6, .4, 2)), ((-1.0, 8.6, 1), (8, .4, 2)), ((-14.2, 3.5, 1), (3, .4, 2)), ((-3.2, 13.5, 1), (.4, 5, 2)), ((-8, -14.5, 1), (.4, 3, 2)), ((-12.9, -12.6, 1), (.4, 4, 2)), ((9.0, -14.1, 1), (.4, 2.6, 2))): col(c, s)
+    for c, s in (((13.5, 3, 1), (.4, 14, 2)), ((-15.3, 1.5, 1), (.4, 6, 2)), ((-14.2, -12.5, 1), (6, .4, 2)), ((-1.0, 8.6, 1), (8, .4, 2)), ((-14.2, 3.5, 1), (3, .4, 2)), ((-3.2, 13.5, 1), (.4, 5, 2)), ((-8, -14.5, 1), (.4, 3, 2)), ((-12.9, -12.6, 1), (.4, 4, 2)),
+                 ((EAST + .2, -26, 1), (.4, 48, 2)), ((WEST - .2, -31, 1), (.4, 36, 2)), ((1.5, SOUTH - .2, 1), (68, .4, 2)), ((-23.5, -14.8, 1), (17, .4, 2))): col(c, s)
 
 # ---------- wypalanie światła ----------
 ALB = dict(stone=.13, ashlar=.17, plaster=.24, plank=.08, floor=.1, beam=.05, rock=.17, slate=.06, iron=.06, bark=.05, cloth=.2, dirt=.05, wax=.6, hay=.3, soot=.01)
@@ -579,13 +669,13 @@ def bake(objs):
     me = bpy.data.meshes.new("ground"); h = GROUND / 2; me.from_pydata([(-h, -h, 0), (h, -h, 0), (h, h, 0), (-h, h, 0)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(name="UVMap")
     for i, p in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[i].uv = p
     g = bpy.data.objects.new("ground", me); sc.collection.objects.link(g); gm = bpy.data.materials.new("g"); gm.use_nodes = True; me.materials.append(gm); nt = gm.node_tree
-    nt.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.08, .075, .07, 1); img = bpy.data.images.new("lm", 1024, 1024, float_buffer=True); t = nt.nodes.new("ShaderNodeTexImage"); t.image = img; nt.nodes.active = t
+    nt.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.08, .075, .07, 1); img = bpy.data.images.new("lm", LIGHT_SIDE, LIGHT_SIDE, float_buffer=True); t = nt.nodes.new("ShaderNodeTexImage"); t.image = img; nt.nodes.active = t
     def run(target, sel, flt):
         for o in sc.objects: o.select_set(o in sel)
         bpy.context.view_layer.objects.active = sel[0]; t0 = time.time()
         bpy.ops.object.bake(type="DIFFUSE", pass_filter=flt, target=target, margin=4, use_clear=True); print("bake", target, flt, round(time.time() - t0), "s", flush=True)
     def grab(o): a = np.empty(len(o.data.vertices) * 4, np.float32); o.data.color_attributes["light"].data.foreach_get("color", a); return a.reshape(-1, 4)[:, :3].copy()
-    def image(): a = np.empty(1024 * 1024 * 4, np.float32); img.pixels.foreach_get(a); return a.reshape(1024, 1024, 4)[..., :3].copy()
+    def image(): a = np.empty(LIGHT_SIDE * LIGHT_SIDE * 4, np.float32); img.pixels.foreach_get(a); return a.reshape(LIGHT_SIDE, LIGHT_SIDE, 4)[..., :3].copy()
     obs = [o for o, _ in objs.values()]; L = {}
     run("VERTEX_COLORS", obs, {"DIRECT", "INDIRECT"})
     for n, (o, _) in objs.items(): L[n] = grab(o)
@@ -611,6 +701,6 @@ if __name__ == "__main__":
     from scipy.ndimage import gaussian_filter
     ground = np.stack([gaussian_filter(ground[..., k], .8) for k in range(3)], -1)
     Image.fromarray((np.sqrt(np.clip(ground[::-1] / RANGE, 0, 1)) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, "ground_light.png"))
-    json.dump(dict(lights=LIGHTS, cols=COLS, range=RANGE, ground=GROUND, moon=MOON, inn=[IX0, IX1, IY0, IY1, IH]), open(os.path.join(OUT, "town.json"), "w"))
+    json.dump(dict(plants=[[k] + [round(q, 2) for q in p] for k, *p in PLANTS], clear=CLEAR, lights=LIGHTS, cols=COLS, range=RANGE, ground=GROUND, moon=MOON, inn=[IX0, IX1, IY0, IY1, IH]), open(os.path.join(OUT, "town.json"), "w"))
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "town.glb"), export_format="GLB", export_yup=True, export_materials="EXPORT", export_image_format="NONE", export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_animations=False, export_tangents=False)
     print("gotowe", round(time.time() - t0), "s", os.path.getsize(os.path.join(OUT, "town.glb")))

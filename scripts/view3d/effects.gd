@@ -1,4 +1,3 @@
-class_name Effects
 extends Node3D
 ## Płomienie, iskry, poświata lamp, mgła przy ziemi i dopasowanie jakości do telefonu.
 
@@ -81,7 +80,7 @@ func _ready() -> void:
 	for y: float in [0.35, 0.85]:
 		var plane := MeshInstance3D.new()
 		plane.mesh = PlaneMesh.new()
-		plane.mesh.size = Vector2.ONE * 60.0
+		plane.mesh.size = Vector2.ONE * data.ground
 		plane.position.y = y
 		plane.material_override = _shader(MIST)
 		plane.material_override.set_shader_parameter(&"speed", 1.0 if y < 0.5 else -0.7)
@@ -173,5 +172,6 @@ func _process(delta: float) -> void:
 			2:
 				view.msaa_3d = Viewport.MSAA_DISABLED
 				get_tree().call_group(&"mist", &"hide")
+				get_tree().call_group(&"small_plants", &"hide")
 			3: view.scaling_3d_scale *= 0.8
 			4: view.scaling_3d_scale *= 0.8

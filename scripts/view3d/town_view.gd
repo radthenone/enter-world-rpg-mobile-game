@@ -1,11 +1,14 @@
 extends Node3D
-## Próbka 3D: składa miasteczko z town.glb, światła, bohatera, kamerę i interfejs.
+## Widok 3D Popielnego Rynku i lasu za bramą: town.glb, ziemia, rośliny, niebo i lampy.
 
-const TOWN := preload("res://assets/models/town.glb")
-const SURFACE := preload("res://scripts/surface.gdshader")
-const GROUND := preload("res://scripts/ground.gdshader")
-const MODELS := "res://assets/models/"
-const TEX := "res://assets/textures/"
+const TOWN := preload("res://assets/3d/models/town.glb")
+const SURFACE := preload("res://scripts/view3d/surface.gdshader")
+const NATURE := preload("res://assets/3d/models/nature.glb")
+const FOLIAGE := preload("res://scripts/view3d/foliage.gdshader")
+const Effects := preload("effects.gd")
+const GROUND := preload("res://scripts/view3d/ground.gdshader")
+const MODELS := "res://assets/3d/models/"
+const TEX := "res://assets/3d/textures/"
 ## Materiały z Blendera: [tekstura, barwa, metal, mnożnik szorstkości, świecenie].
 const LOOK := {
 	"cloth.red": ["cloth", Color(0.42, 0.05, 0.05), 0.0, 1.0, 0.0],
@@ -19,6 +22,8 @@ const LOOK := {
 	"glass.red": ["glass", Color(1.0, 0.42, 0.3), 0.0, 1.0, 2.0],
 	"nightglass": ["glass", Color(0.12, 0.2, 0.34), 0.0, 1.0, 0.12],
 	"glow": ["", Color(1.0, 0.62, 0.26), 0.0, 1.0, 5.0],
+	"glow.green": ["", Color(0.3, 1.0, 0.5), 0.0, 1.0, 1.6],
+	"glow.blue": ["", Color(0.3, 0.6, 1.0), 0.0, 1.0, 4.0],
 	"embers": ["bark", Color(5.0, 1.2, 0.25), 0.0, 1.0, 1.1],
 	"wax": ["", Color(0.85, 0.74, 0.55), 0.0, 0.6, 0.12],
 	"soot": ["rock", Color(0.12, 0.1, 0.1), 0.0, 1.0, 0.0],
@@ -42,9 +47,8 @@ func _ready() -> void:
 	_build_ground()
 	_build_sky()
 	_build_lights()
-	_build_collision()
+	_build_plants()
 	add_child(Effects.new(data))
-	add_child(Play.new(data))
 
 
 func _build_town() -> void:
@@ -189,17 +193,47 @@ func _build_lights() -> void:
 			_lights.append(o)
 
 
-func _build_collision() -> void:
-	var body := StaticBody3D.new()
-	add_child(body)
-	for c: Dictionary in data.cols:
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(c.size[0], c.size[2], c.size[1])
-		shape.shape = box
-		shape.position = Vector3(c.at[0], c.at[2], -c.at[1])
-		shape.rotation.y = c.rz
-		body.add_child(shape)
+## Rośliny i głazy: jedna siatka na gatunek w każdym kwadracie, żeby gra rysowała tylko to, co widać.
+func _build_plants() -> void:
+	const SIDE := 16.0
+	var meshes := {}
+	var nature := NATURE.instantiate()
+	for node: MeshInstance3D in nature.find_children("*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count():
+			node.mesh.surface_set_material(i, _plant_material(node.mesh.surface_get_material(i).resource_name))
+		meshes[String(node.name)] = node.mesh
+	nature.free()
+	var groups := {}
+	for plant: Array in data.plants:
+		var at := Vector3(plant[1], 0.0, -plant[2])
+		var key := [plant[0], floori(at.x / SIDE), floori(at.z / SIDE)]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(Transform3D(Basis(Vector3.UP, plant[3]).scaled(Vector3.ONE * plant[4]), at))
+	for key: Array in groups:
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = meshes[key[0]]
+		many.instance_count = groups[key].size()
+		for i in many.instance_count:
+			many.set_instance_transform(i, groups[key][i])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = many
+		if key[0] in ["grass", "fern"]:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.add_to_group(&"small_plants")
+		add_child(node)
+
+
+func _plant_material(id: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = FOLIAGE
+	m.set_shader_parameter(&"albedo_tex", load(TEX + {"leaf": "foliage.png", "bark": "bark_a.png", "rock": "rock_a.png"}[id]))
+	m.set_shader_parameter(&"cutout", id == "leaf")
+	m.set_shader_parameter(&"light_tex", load(MODELS + "ground_light.png"))
+	m.set_shader_parameter(&"light_range", data.range)
+	m.set_shader_parameter(&"ground_size", data.ground)
+	return m
 
 
 func _process(delta: float) -> void:

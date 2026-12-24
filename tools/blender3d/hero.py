@@ -1,7 +1,7 @@
 """Bohater: zbroja na ciele MakeHuman (CC0), szkielet, animacje i wypalone tekstury.
 
 Użycie: python hero.py KATALOG_MODELI [bok_tekstury]
-Zapisuje hero.glb (animacje idle, walk, run, attack, attack2, dash), hero_a.png (kolor, alfa to metal),
+Zapisuje hero.glb (animacje idle, walk, run, attack, attack2, dash, spin, cast, death), hero_a.png (kolor, alfa to metal),
 hero_n.png (R, G normalna, B szorstkość, A zacienienie) i statue.npz (posąg na rynek, dla town.py).
 Postać patrzy w -y, prawa ręka to x ujemne.
 """
@@ -9,9 +9,10 @@ import math, os, random, sys
 import numpy as np
 import bpy, bmesh
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "../../tools/blender"))
+sys.path[:0] = [HERE, os.path.join(HERE, "../blender")]
 _argv, sys.argv = sys.argv, ["x"]
 import characters as mh
+import bake
 sys.argv = _argv
 from mathutils import Matrix, Vector
 
@@ -489,11 +490,30 @@ def attack_keys():
 DASH = lambda: dict(idle(0), root=(0, -.1, -.3), pelvis=rx(26) @ rz(-14), spine_01=rx(16), spine_02=rx(12), spine_03=rx(6), neck=rx(-18), head=rx(-26) @ rz(12), foot_l=(-.5, .06, -6, 0, 0), foot_r=(.62, .16, 52, 0, 0), arm_r=((.6, .85, -.5), (.4, 1, -.42)), blade=(.42, .92, -.1), arm_l=((.5, .55, -.75), (.3, .15, -1)))
 STATUE = lambda: dict(idle(0), root=(0, 0, -.012), pelvis=np.eye(3), spine_01=rx(1), spine_02=rx(2), spine_03=rx(2), head=rx(17), neck=rx(7), foot_l=(-.02, 0, 0, .04, 16), foot_r=(.02, 0, 0, -.04, -16), arm_r=((.34, -.3, -1), (-.62, -.8, .02)), arm_l=((.34, -.3, -1), (-.66, -.8, .1)), blade=(-.04, -.12, -1), curl_l=50)
 
+def spin_keys():
+    """Młynek: miecz wyciągnięty w bok; obrót o 360 stopni dodaje gra."""
+    i = idle(0); low = dict(i, root=(0, 0, -.16), spine_01=rx(8), spine_02=rx(5), neck=rx(-4), arm_r=((1, -.25, -.12), (1, -.3, -.08)), blade=(1, -.35, -.05), arm_l=((.9, .3, -.35), (.7, -.2, -.3)), foot_l=(-.2, 0, 0, .1, 12), foot_r=(.2, 0, 8, -.1, -20))
+    return [(0, i, "s"), (.1, low, "out"), (.5, low, "l"), (.75, i, "s")]
+
+def cast_keys():
+    """Miecz w górę, potem w dół: okrzyki, czary i ciosy w ziemię."""
+    i = idle(0)
+    up = dict(i, root=(0, .03, -.02), spine_01=rx(-4), spine_02=rx(-6), spine_03=rx(-5), head=rx(-12), arm_r=((.3, -.35, 1), (.12, -.3, 1)), blade=(.05, -.12, 1), arm_l=((.85, .1, -.3), (.8, -.6, .3)), foot_l=(-.2, 0, 0, .05, 10))
+    down = dict(i, root=(0, -.12, -.3), pelvis=rx(10), spine_01=rx(16), spine_02=rx(14), spine_03=rx(6), head=rx(-22), arm_r=((.15, -1, -.45), (-.1, -.9, -.6)), blade=(-.05, -.6, -1), arm_l=((.7, .4, -.6), (.4, -.4, -.7)), foot_l=(-.48, 0, 0, .05, 0), foot_r=(.4, .06, 34, -.04, -24))
+    return [(0, i, "s"), (.2, up, "out"), (.3, up, "l"), (.4, down, "in"), (.56, down, "l"), (.85, i, "s")]
+
+def death_keys():
+    i = idle(0)
+    knee = dict(i, root=(0, -.05, -.42), pelvis=rx(4), spine_01=rx(14), spine_02=rx(14), spine_03=rx(8), neck=rx(10), head=rx(18), arm_r=((.3, -.2, -1), (.3, -.5, -.8)), blade=(.3, -.9, -.3), arm_l=((.3, -.1, -1), (.2, -.5, -.8)), foot_l=(-.12, .02, 10, .05, 8), foot_r=(.42, .1, 62, -.05, -10))
+    end = dict(knee, root=(0, -.08, -.5), spine_01=rx(20), spine_02=rx(20), spine_03=rx(12), neck=rx(18), head=rx(24), blade=(.5, -.8, -.45), arm_l=((.25, -.25, -1), (.1, -.35, -.9)))
+    return [(0, i, "s"), (.4, knee, "in"), (.6, knee, "l"), (1.1, end, "s"), (1.3, end, "l")]
+
 def clips():
     a, a2 = attack_keys(); i = idle(0); d = DASH(); r0 = gait(0, True)
     dk = [(0, i, "s"), (.1, d, "out"), (.24, lerp_pose(d, r0, .15), "l"), (.4, r0, "s")]
     return dict(idle=(3.2, True, 1.2, idle), walk=(1.0, True, 5.0, lambda t: gait(t, False)), run=(.66, True, 17.0, lambda t: gait(t, True)),
-                attack=(.7, False, 3, lambda t: keyed(t * .7, a)), attack2=(.7, False, 3, lambda t: keyed(t * .7, a2)), dash=(.4, False, 34, lambda t: keyed(t * .4, dk)))
+                attack=(.7, False, 3, lambda t: keyed(t * .7, a)), attack2=(.7, False, 3, lambda t: keyed(t * .7, a2)), dash=(.4, False, 34, lambda t: keyed(t * .4, dk)),
+                spin=(.75, False, 14, lambda t: keyed(t * .75, spin_keys())), cast=(.85, False, 3, lambda t: keyed(t * .85, cast_keys())), death=(1.3, False, 1, lambda t: keyed(t * 1.3, death_keys())))
 
 def sample(name):
     dur, loop, wind, fn = clips()[name]; n = max(2, round(dur * FPS)); st, out = {}, []
@@ -557,63 +577,9 @@ def animate(ro):
 LOOKS = dict(steel=("#7d8087", "#3c3d44", 1, .34, ("#d9dade", .8), 9, .25), dark=("#34343b", "#1b1a1f", 1, .42, ("#9a9aa2", .75), 11, .3), gold=("#b98a42", "#5a3c18", 1, .36, ("#f2d08a", .6), 16, .2),
              leather=("#4a2f1f", "#20130c", 0, .62, ("#8a6748", .5), 14, .5), cloth=("#6a1216", "#2f080a", 0, .9, ("#8e2a24", .25), 5, .35), lining=("#241317", "#120a0c", 0, .95, ("#3a2024", .1), 6, .3),
              mail=("#55565c", "#1c1c20", 1, .5, ("#8a8a90", .2), 8, 0), ember=("#ff7a22", "#ff4a10", 0, .5, ("#ffd080", 0), 6, 0), blade=("#a9adb5", "#5c5f69", 1, .22, ("#ffffff", .9), 7, .12), void=("#050505", "#020202", 0, .9, ("#080808", 0), 6, 0))
-def lin(h): return tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5)) + (1,)
-
-def shaders():
-    out = []
-    for m in bpy.data.materials:
-        if m.name not in LOOKS: continue
-        c0, c1, metal, rough, (cw, wear), sc, bump = LOOKS[m.name]; m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes.new, nt.links.new; bs = nt.nodes["Principled BSDF"]; mo = nt.nodes["Material Output"]
-        def math_(op, a, b=0.0, clamp=True):
-            q = N("ShaderNodeMath"); q.operation = op; q.use_clamp = clamp
-            for i, v in enumerate((a, b)):
-                if isinstance(v, (int, float)): q.inputs[i].default_value = v
-                else: L(v, q.inputs[i])
-            return q.outputs[0]
-        def mixc(f, a, b):
-            q = N("ShaderNodeMix"); q.data_type = "RGBA"
-            for i, v in ((0, f), (6, a), (7, b)):
-                if isinstance(v, (int, float, tuple)): q.inputs[i].default_value = v
-                else: L(v, q.inputs[i])
-            return q.outputs[2]
-        co = N("ShaderNodeTexCoord").outputs["Object"]
-        def noise(s, d=6, r=.62, st=None):
-            q = N("ShaderNodeTexNoise"); q.inputs["Scale"].default_value = s; q.inputs["Detail"].default_value = d; q.inputs["Roughness"].default_value = r
-            if st: mp = N("ShaderNodeMapping"); mp.inputs["Scale"].default_value = st; L(co, mp.inputs[0]); L(mp.outputs[0], q.inputs["Vector"])
-            else: L(co, q.inputs["Vector"])
-            return q.outputs[0]
-        big, fine = noise(sc), noise(sc * 9, 4); scratch = noise(sc * 5, 5, .7, (1, 1, .08))
-        ao = N("ShaderNodeAmbientOcclusion"); ao.samples = 8; ao.inputs["Distance"].default_value = .05; aov = ao.outputs["AO"]
-        bv = N("ShaderNodeBevel"); bv.samples = 6; bv.inputs["Radius"].default_value = .006; ge = N("ShaderNodeNewGeometry"); dt = N("ShaderNodeVectorMath"); dt.operation = "DOT_PRODUCT"; L(bv.outputs[0], dt.inputs[0]); L(ge.outputs["Normal"], dt.inputs[1])
-        edge = math_("MULTIPLY", math_("SUBTRACT", 1.0, dt.outputs["Value"]), 7.0); edge = math_("MULTIPLY", math_("ADD", edge, math_("MULTIPLY", math_("SUBTRACT", scratch, .62), 4.0)), wear)
-        sm_ = math_("MULTIPLY", math_("SUBTRACT", big, .36), 3.2); col = mixc(sm_, lin(c1), lin(c0)); col = mixc(math_("MULTIPLY", edge, math_("ADD", fine, .3)), col, lin(cw))
-        dirt = math_("SUBTRACT", 1.0, math_("POWER", aov, 1.6)); col = mixc(math_("MULTIPLY", dirt, .85 if m.name != "ember" else 0.0), col, lin("#120d0a"))
-        height = math_("ADD", math_("MULTIPLY", big, .6), math_("MULTIPLY", fine, .4)); ro = math_("ADD", math_("SUBTRACT", rough + .18, math_("MULTIPLY", sm_, .2)), math_("MULTIPLY", dirt, .35)); ro = math_("SUBTRACT", ro, math_("MULTIPLY", edge, .1))
-        if m.name == "mail":
-            w = []
-            for ax in ((620, 0, 300), (0, 620, -300)):
-                dp = N("ShaderNodeVectorMath"); dp.operation = "DOT_PRODUCT"; dp.inputs[1].default_value = ax; L(co, dp.inputs[0]); w.append(math_("SINE", dp.outputs["Value"], 0, False))
-            z = N("ShaderNodeVectorMath"); z.operation = "DOT_PRODUCT"; z.inputs[1].default_value = (0, 0, 700); L(co, z.inputs[0]); q = math_("ADD", math_("MULTIPLY", math_("ADD", w[0], w[1], False), .25, False), math_("MULTIPLY", math_("SINE", z.outputs["Value"], 0, False), .3, False), False); height = math_("ADD", q, .5); col = mixc(height, lin("#0c0c0e"), col); bump = .8
-        if m.name == "cloth":     # splot i delikatny wzór
-            height = math_("ADD", height, math_("MULTIPLY", noise(260, 2), .5))
-        bp = N("ShaderNodeBump"); bp.inputs["Strength"].default_value = bump; bp.inputs["Distance"].default_value = .004; L(height, bp.inputs["Height"]); L(bv.outputs[0], bp.inputs["Normal"]); L(bp.outputs[0], bs.inputs["Normal"])
-        cmb = N("ShaderNodeCombineColor"); L(ro, cmb.inputs[0]); L(math_("POWER", aov, .9), cmb.inputs[1]); cmb.inputs[2].default_value = metal
-        e1, e2 = N("ShaderNodeEmission"), N("ShaderNodeEmission"); L(col, e1.inputs[0]); L(cmb.outputs[0], e2.inputs[0]); t = N("ShaderNodeTexImage"); nt.nodes.active = t; out.append((nt, t, e1.outputs[0], e2.outputs[0], bs.outputs[0], mo.inputs[0]))
-    return out
-
-def bake(ob):
-    from PIL import Image
-    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 16; sc.cycles.use_denoising = False; sc.render.threads_mode = "AUTO"; sc.render.bake.margin = 6
-    for o in sc.objects: o.select_set(o == ob)
-    bpy.context.view_layer.objects.active = ob; ob.data.uv_layers.new(name="UVMap"); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.0015, area_weight=.3); bpy.ops.object.mode_set(mode="OBJECT")
-    S, res = shaders(), {}
-    for key, k, kind in (("col", 2, "EMIT"), ("orm", 3, "EMIT"), ("nrm", 4, "NORMAL")):
-        img = bpy.data.images.new(key, SIZE, SIZE, float_buffer=True)
-        for s in S: s[1].image = img; s[0].links.new(s[k], s[5])
-        bpy.ops.object.bake(type=kind, margin=6); a = np.empty(SIZE * SIZE * 4, np.float32); img.pixels.foreach_get(a); res[key] = a.reshape(SIZE, SIZE, 4)[::-1, :, :3]; print("wypalone", key, flush=True)
-    c = np.clip(res["col"], 0, 1); c = np.where(c < .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055); o = np.clip(res["orm"], 0, 1); n = np.clip(res["nrm"], 0, 1)
-    save = lambda f, *ch: Image.fromarray((np.stack(ch, -1) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, f))
-    save("hero_a.png", c[..., 0], c[..., 1], c[..., 2], o[..., 2]); save("hero_n.png", n[..., 0], n[..., 1], o[..., 0], o[..., 1])
+def bake_hero(ob):
+    maps = {m: bake.surface(bpy.data.materials[m], *LOOKS[m], pattern=m if m in ("mail", "cloth") else None, dirt=0.0 if m == "ember" else .85) for m in MAT}
+    bake.maps(ob, list(maps.values()), SIZE, os.path.join(OUT, "hero"), .3)
 
 def statue(A, WW):
     st = {}; pose = STATUE(); G = solve(pose)
@@ -627,7 +593,7 @@ def statue(A, WW):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS
     ob, A, WW = make(); print("wierzchołki", len(A), "trójkąty", sum(len(f) - 2 for f in P_F), flush=True); WW = np.where(WW > .004, WW, 0); WW /= WW.sum(1, keepdims=True); statue(A, WW)
-    if SIZE: bake(ob)
+    bake_hero(ob)
     ob.data.materials.clear(); me = ob.data
     for n in ("hero", "ember"): me.materials.append(bpy.data.materials.new(n))
     me.polygons.foreach_set("material_index", [1 if MAT[m] == "ember" else 0 for m in P_M])
