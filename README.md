@@ -7,6 +7,11 @@ Jest już miasteczko do zwiedzania (ratusz, karczma, kuźnia, cztery domy, rynek
 Przy pierwszym uruchomieniu otwiera się **kreator wyglądu** (fryzura, strój, kolory skóry, włosów,
 stroju i dodatków). Wygląd zapisuje się na urządzeniu, a w miasteczku zmienisz go przyciskiem **Wygląd**.
 
+Przycisk **Ekwipunek** (na komputerze klawisz I) otwiera dziesięć miejsc na postaci i plecak na 24 rzeczy.
+Dotknij przedmiotu, żeby zobaczyć statystyki i porównanie, a potem **Załóż** albo **Zdejmij**. Działa też
+drugie dotknięcie i przeciąganie. Rzeczy widać na postaci, a zestaw zapisuje się na urządzeniu.
+Spis przedmiotów jest w `scripts/items/items.gd`. Statystyki nie mają jeszcze wpływu na grę, bo nie ma walki.
+
 ## Sterowanie
 
 Przytrzymaj palec w lewej części ekranu i przesuń: joystick pojawia się w miejscu dotknięcia.
@@ -32,6 +37,7 @@ godot --path .            # gra
 | `scenes/` | sceny (`.tscn`), startowa to `boot.tscn`, miasteczko to `main.tscn` |
 | `scripts/` | skrypty GDScript |
 | `assets/characters/` | grafika postaci |
+| `assets/equipment/` | przedmioty: warstwy na postać i ikony |
 | `assets/tiles/` | kafelki izometryczne i budynki |
 | `assets/interiors/` | pokoje i meble |
 | `assets/ui/` | grafika interfejsu |
