@@ -33,9 +33,9 @@ func _ready() -> void:
 		_add_minimap()
 	_fade_in()
 	_add_pad()
-	_hero_button = _side_button("Postać", 252.0, open_hero)
-	_side_button("Ekwipunek", 320.0, open_inventory)
-	_side_button("Menu", 388.0, open_menu)
+	_hero_button = _side_button("Postać", 236.0, open_hero)
+	_side_button("Ekwipunek", 302.0, open_inventory)
+	_side_button("Menu", 368.0, open_menu)
 	_add_boss_bar()
 	_add_toast()
 	var hero := _player.fighter.hero
@@ -125,14 +125,14 @@ func _open_creator() -> void:
 func _add_pad() -> void:
 	var skills := SkillPad.new()
 	skills.fighter = _player.fighter
-	_corner(skills, Vector2(-24, -24))
-	_dash = PadButton.new(108.0)
+	_corner(skills, Vector2(-20, -20))
+	_dash = PadButton.new(124.0)
 	_dash.text = "Zryw"
 	_dash.pressed.connect(func() -> void: _player.dash())
-	var lantern := PadButton.new(86.0)
+	var lantern := PadButton.new(104.0)
 	lantern.text = "Latarnia"
 	lantern.pressed.connect(_toggle_lantern)
-	for item: Array in [[_dash, Vector2(-394, -24)], [lantern, Vector2(-405, -142)]]:
+	for item: Array in [[_dash, Vector2(-370, -264)], [lantern, Vector2(-256, -264)]]:
 		(item[0] as PadButton).round_shape = true
 		_corner(item[0], item[1])
 	var talk := TalkHud.new()
@@ -174,7 +174,7 @@ func _side_button(text: String, top: float, action: Callable) -> Button:
 	button.offset_left = -204.0
 	button.offset_right = -24.0
 	button.offset_top = top
-	button.offset_bottom = top + 60.0
+	button.offset_bottom = top + 58.0
 	button.pressed.connect(action)
 	add_child(button)
 	return button
