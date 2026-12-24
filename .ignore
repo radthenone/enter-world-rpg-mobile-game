@@ -1,0 +1,6 @@
+# Dla ripgrepa (wyszukiwarka Claude Code): generowane pliki, które zalewają wyniki.
+# Git ich nie pomija, a odczyt po ścieżce i `rg --no-ignore` nadal działają.
+*.import
+*.uid
+assets/3d/models/*.json
+tools/blender/makehuman/*.json
