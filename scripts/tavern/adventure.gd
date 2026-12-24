@@ -63,7 +63,8 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 		if typeof(value) == typeof(result.get(key)):
 			result.set(key, value)
 	result.gold = maxi(result.gold, 0)
-	if not result.job.is_empty() and not (JOBS.has(result.job.get("kind")) and result.job.get("to") is String
+	if not result.job.is_empty() and not ((JOBS.has(result.job.get("kind"))
+			or Missions.is_mission(result.job) and result.job.get("need") is int) and result.job.get("to") is String
 			and result.job.get("pay") is int and result.job.get("progress") is int):
 		result.job = {}
 	return result
@@ -195,14 +196,27 @@ func offers(town: String) -> Array[Dictionary]:
 func take(offer: Dictionary) -> void:
 	job = offer.duplicate()
 	save()
+	Roster.current().summon()
 
 
 func drop() -> void:
 	job = {}
 	save()
+	Roster.current().dismiss()
+
+
+## Oddanie wyprawy mistrzowi gildii. Pusty napis, gdy nie ma czego oddać.
+func hand_in() -> String:
+	return _finish() if Missions.is_ready(job) else ""
+
+
+static func title(what: Dictionary) -> String:
+	return Missions.title(what) if Missions.is_mission(what) else String(JOBS[what["kind"]][0])
 
 
 static func describe(what: Dictionary) -> String:
+	if Missions.is_mission(what):
+		return Missions.describe(what)
 	return String(JOBS[what["kind"]][1]) % what["to"]
 
 
@@ -236,9 +250,13 @@ func _finish() -> String:
 	var before := rank()
 	gold += reward
 	done_jobs += 1
+	Combat.award_xp(int(reward * Missions.XP_PER_GOLD))
 	job = {}
 	save()
+	var team := Roster.current()
+	var goodbye := " %s: do zobaczenia przy następnym zleceniu!" % team.names() if not team.present().is_empty() else ""
+	team.dismiss()
 	var text := "Zlecenie wykonane: +%d złota." % reward
 	if rank() > before:
 		text += " Nowa ranga w gildii: %s!" % RANKS[rank()]
-	return text
+	return text + goodbye

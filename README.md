@@ -30,6 +30,20 @@ Spis przedmiotów jest w `scripts/items/items.gd`. Statystyki nie mają jeszcze 
 
 Ceny, nagrody i zapis postępu są w `scripts/tavern/`.
 
+## Towarzysze, misje i obóz
+
+- **Towarzysze:** w każdej karczmie karczmarz przedstawi trzy osoby szukające pracy. Do drużyny wchodzą najwyżej trzy,
+  reszta czeka w karczmie i nie traci poziomów. Przycisk **Drużyna** pokazuje ścieżkę rozwoju, punkty (automat albo ręcznie)
+  i plecak. Doświadczenie dzieli się po równo: z jednym towarzyszem po 50%, z dwoma po 33%, z trzema po 25%.
+- **Misje:** mistrz gildii daje wyprawy do lasów, na pola, na cmentarze i do lochów. Po wzięciu misji drużyna schodzi się
+  do gracza, a do tego czasu nie da się wyjść z miasta. Po oddaniu misji towarzysze się rozchodzą.
+- **Głód:** sytość spada w drodze. Prowiant kupisz w karczmie, a mięso i zioła trafiają się też po walce.
+- **Obóz:** poza miastem, z dala od potworów, przycisk **Obóz** rozbija namiot i ognisko. Można tam ugotować gulasz,
+  usiąść, przespać się i zapisać grę. W karczmie też można usiąść, zjeść, spać i zapisać.
+
+Kod: `scripts/party/`, `scripts/quests/`, `scripts/camp/`. Siedzące postacie robi `tools/blender/poses.py`,
+rzeczy obozowe `tools/blender/camp.py`.
+
 ## Sterowanie
 
 Przytrzymaj palec w lewej części ekranu i przesuń: joystick pojawia się w miejscu dotknięcia.

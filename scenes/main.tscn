@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="7_world"]
 [ext_resource type="Script" path="res://scripts/dungeon/dungeon_sites.gd" id="9_loch"]
 [ext_resource type="Script" path="res://scripts/npc/crowd.gd" id="8_crowd"]
+[ext_resource type="Script" path="res://scripts/party/gate_watch.gd" id="9_gate"]
 
 [node name="Main" type="Node2D" unique_id=1611079930]
 y_sort_enabled = true
@@ -38,6 +39,9 @@ script = ExtResource("3_tefeu")
 script = ExtResource("5_atm")
 
 [node name="HUD" parent="." unique_id=1551677228 instance=ExtResource("5_o6xl0")]
+
+[node name="GateWatch" type="Node" parent="."]
+script = ExtResource("9_gate")
 
 [node name="Doors" type="Node2D" parent="." unique_id=1510048161]
 script = ExtResource("6_tipki")

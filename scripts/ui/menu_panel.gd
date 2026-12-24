@@ -19,6 +19,7 @@ var _list := VBoxContainer.new()
 func _ready() -> void:
 	layer = 10
 	process_mode = PROCESS_MODE_ALWAYS
+	add_to_group(&"modal")
 	get_tree().paused = true
 	var shade := ColorRect.new()
 	shade.color = Color(0.03, 0.02, 0.03, 0.72)
@@ -59,7 +60,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	get_tree().paused = false
+	# następne okno mogło się już otworzyć i trzymać pauzę
+	get_tree().paused = get_tree().get_nodes_in_group(&"modal").any(func(other: Node) -> bool: return other != self)
 
 
 func close() -> void:

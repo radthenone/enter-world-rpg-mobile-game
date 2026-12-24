@@ -8,6 +8,9 @@ static func price(from: String, to: String) -> int:
 
 
 static func open(hud: TalkHud) -> void:
+	if Roster.current().waiting_for_team():
+		hud.say("Dorożkarz", "Zaczekajmy na resztę: %s. Zaraz tu będą." % Roster.current().names())
+		return
 	var state := Adventure.current()
 	var here := Travel.town
 	var panel := MenuPanel.new()

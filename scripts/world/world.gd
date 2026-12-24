@@ -92,6 +92,7 @@ const KEEP_EXTRA := Vector2(350, 300)
 ## Gotowe opisy rzeczy; zostają w pamięci, więc powrót z wnętrza jest szybki.
 static var _kinds := {}
 static var _lands: ImageTexture
+static var _offsets := {}
 
 var place := ""
 
@@ -274,6 +275,13 @@ static func _collision(points: PackedVector2Array) -> CollisionPolygon2D:
 	var shape := CollisionPolygon2D.new()
 	shape.polygon = points
 	return shape
+
+
+## Przesunięcie grafiki z assets/world względem punktu na ziemi.
+static func art_offset(name_: String) -> Vector2:
+	if _offsets.is_empty():
+		_offsets = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/offsets.json"))
+	return Vector2(_offsets[name_][0], _offsets[name_][1])
 
 
 ## Opis rodzaju: tekstura, przesunięcie i kształty kolizji. Wspólny z rzeczami ze scen miasteczka.
