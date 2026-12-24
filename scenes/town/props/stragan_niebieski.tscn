@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/town/building.gd" id="2_fade"]
 [ext_resource type="Texture2D" path="res://assets/tiles/props/stragan_niebieski.svg" id="1_jh47p"]
 
 [node name="StraganNiebieski" type="StaticBody2D" unique_id=1518178832]
+script = ExtResource("2_fade")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1346215901]
 scale = Vector2(0.5, 0.5)

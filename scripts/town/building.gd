@@ -1,27 +1,42 @@
 class_name Building
 extends StaticBody2D
-## Budynek miasteczka: przezroczysty, gdy postać stoi za nim.
+## Budynek lub stragan: przezroczysty, gdy zasłania postać gracza.
 ##
 ## Punkt (0,0) to środek podstawy i po nim działa sortowanie Y. Jest poprawne dla
 ## podstaw, których boki różnią się najwyżej o jeden kafelek. Dłuższy budynek
 ## trzeba podzielić na kilka scen.
+##
+## Zasłanianie sprawdzamy na pikselach grafiki, więc działa dla każdego kształtu dachu.
 
 const HIDDEN_ALPHA := 0.4
-const FADE_TIME := 0.2
+const FADE_SPEED := 3.0
+## Słabsze piksele to cień na ziemi, który nie zasłania postaci.
+const SOLID_ALPHA := 0.5
+## Punkty sylwetki postaci względem jej stóp: kolana, tułów, głowa.
+const BODY_POINTS: Array[Vector2] = [Vector2(0, -20), Vector2(0, -50), Vector2(0, -80)]
 
-var _tween: Tween
+var _solid := BitMap.new()
 
 @onready var _sprite: Sprite2D = $Sprite
-@onready var _behind_area: Area2D = $BehindArea
 
 
 func _ready() -> void:
-	_behind_area.body_entered.connect(func(_body: Node2D) -> void: _fade_to(HIDDEN_ALPHA))
-	_behind_area.body_exited.connect(func(_body: Node2D) -> void: _fade_to(1.0))
+	_solid.create_from_image_alpha(_sprite.texture.get_image(), SOLID_ALPHA)
 
 
-func _fade_to(alpha: float) -> void:
-	if _tween:
-		_tween.kill()
-	_tween = create_tween()
-	_tween.tween_property(_sprite, "modulate:a", alpha, FADE_TIME)
+func _process(delta: float) -> void:
+	var target := HIDDEN_ALPHA if _hides_player() else 1.0
+	_sprite.modulate.a = move_toward(_sprite.modulate.a, target, FADE_SPEED * delta)
+
+
+func _hides_player() -> bool:
+	var player := get_tree().get_first_node_in_group(&"player") as Node2D
+	# Postać niżej na ekranie niż środek podstawy jest rysowana przed budynkiem.
+	if player == null or player.global_position.y > global_position.y:
+		return false
+	var area := Rect2i(Vector2i.ZERO, _solid.get_size())
+	for point in BODY_POINTS:
+		var pixel := Vector2i(_sprite.to_local(player.global_position + point) - _sprite.offset)
+		if area.has_point(pixel) and _solid.get_bitv(pixel):
+			return true
+	return false
