@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/props/studnia.svg" id="1_iwopg"]
+
+[node name="Studnia" type="StaticBody2D" unique_id=1759797508]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=280985360]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_iwopg")
+centered = false
+offset = Vector2(-122, -298)
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=851845190]
+polygon = PackedVector2Array(50, 0, 35.4, 19.1, 0, 27, -35.4, 19.1, -50, 0, -35.4, -19.1, 0, -27, 35.4, -19.1)

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_2.svg" id="1_lstas"]
+
+[node name="Drzewo2" type="StaticBody2D" unique_id=1262269875]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=949152555]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_lstas")
+centered = false
+offset = Vector2(-142, -302)
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1330310872]
+polygon = PackedVector2Array(15, 0, 10.6, 5.7, 0, 8, -10.6, 5.7, -15, 0, -10.6, -5.7, 0, -8, 10.6, -5.7)
