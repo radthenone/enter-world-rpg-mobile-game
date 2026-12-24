@@ -1,0 +1,78 @@
+name: Testowy APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.8-stable
+  TEMPLATE_DIR: 4.8.stable
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      # Ten sam klucz debug między buildami, żeby dało się aktualizować grę bez odinstalowania.
+      - uses: actions/cache@v4
+        with:
+          path: ~/debug.keystore
+          key: android-debug-keystore-v1
+      - name: Godot i szablony eksportu
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION
+          curl -sSLfo godot.zip "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -sSLfo templates.tpz "$base/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q godot.zip -d "$HOME/godot"
+          dir="$HOME/.local/share/godot/export_templates/$TEMPLATE_DIR"
+          mkdir -p "$dir"
+          unzip -qj templates.tpz templates/android_debug.apk templates/android_release.apk templates/version.txt -d "$dir"
+          rm godot.zip templates.tpz
+      - name: Klucz debug i ustawienia edytora
+        run: |
+          [ -f "$HOME/debug.keystore" ] || keytool -genkeypair -keystore "$HOME/debug.keystore" -alias androiddebugkey \
+            -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+      - name: Eksport
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          godot="$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          # Numer wersji rośnie z każdym buildem.
+          sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" export_presets.cfg
+          mkdir -p build
+          "$godot" --headless --path . --import
+          "$godot" --headless --path . --export-debug Android build/enter-world-debug.apk
+          "$ANDROID_HOME"/build-tools/36.1.0/apksigner verify --verbose build/enter-world-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enter-world-debug
+          path: build/enter-world-debug.apk
+      - name: Publikacja do pobrania
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view test-apk >/dev/null 2>&1 || gh release create test-apk --prerelease --target "$GITHUB_SHA" \
+            --title "Testowy APK" --notes "Testowa (debug) wersja gry na Androida."
+          gh release upload test-apk build/enter-world-debug.apk --clobber
+          gh release edit test-apk --notes "Testowa (debug) wersja gry na Androida. Build nr $GITHUB_RUN_NUMBER z commita $GITHUB_SHA."
