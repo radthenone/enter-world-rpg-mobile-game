@@ -62,7 +62,7 @@ func restore() -> void:
 
 
 func _refresh() -> void:
-	var here := _roster.present()
+	var here: Array[Companion] = _roster.present()
 	for i in range(bodies.size() - 1, -1, -1):
 		if not here.has(bodies[i].companion):
 			bodies[i].queue_free()

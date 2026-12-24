@@ -22,6 +22,7 @@ const STEW := 65
 const STEW_MINUTES := 8
 
 static var _current: Survival
+static var _listening := false
 
 var satiety := 85.0
 var food := {"chleb": 2, "mieso": 1, "warzywa": 1}
@@ -47,6 +48,21 @@ static func load_saved(path := SAVE_PATH) -> Survival:
 		for kind: String in FOODS:
 			result.food[kind] = clampi(int(saved.get(kind, 0)), 0, MAX_EACH)
 	return result
+
+
+## Upolowane zwierzę daje czasem mięso, a przy potworach w lesie i na polu trafiają się zioła.
+static func listen() -> void:
+	if _listening:
+		return
+	_listening = true
+	Combat.bus().monster_killed.connect(func(monster: Monster) -> void:
+		var found := ""
+		if "bestia" in Monsters.ALL[monster.kind]["tags"] and randf() < 0.4:
+			found = "mieso"
+		elif monster.zone in ["las", "pole"] and randf() < 0.25:
+			found = "warzywa"
+		if found != "" and current().add(found):
+			Fx.number(monster, monster.global_position + Vector2(0, -20), "+ " + String(FOODS[found][0]).to_lower(), Color("dcb93f"), 17))
 
 
 func save() -> void:

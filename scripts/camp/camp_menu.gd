@@ -5,6 +5,23 @@ extends RefCounted
 const REST_MINUTES := 8
 
 
+## Przycisk „Obóz”: rozbija obóz tam, gdzie stoi gracz, a przy rozbitym otwiera ognisko.
+static func start(hud: TalkHud) -> void:
+	if is_instance_valid(Camp.active) and Camp.active.position.distance_to(hud.player.position) < 260.0:
+		open(hud)
+		return
+	var refusal := Camp.refusal(hud.player)
+	var at := Camp.find_space(hud.player) if refusal == "" else Vector2.INF
+	if refusal == "" and at == Vector2.INF:
+		refusal = "Za ciasno na namiot i ognisko. Znajdź kawałek wolnej ziemi."
+	if refusal != "":
+		hud.say("Obóz", refusal)
+		return
+	hud.blink(func() -> void:
+		Camp.pitch(hud.player, at).seat_player()
+		hud.say("Obóz", "Namiot stoi, ogień płonie. Podejdź do ogniska, żeby gotować albo spać."))
+
+
 static func open(hud: TalkHud) -> void:
 	var food := Survival.current()
 	var camp := Camp.active if is_instance_valid(Camp.active) else null

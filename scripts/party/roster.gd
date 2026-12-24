@@ -89,7 +89,8 @@ func chosen() -> Array[Companion]:
 
 ## Ci, którzy naprawdę idą teraz z graczem.
 func present() -> Array[Companion]:
-	return chosen() if state == TOGETHER else [] as Array[Companion]
+	var nobody: Array[Companion] = []
+	return chosen() if state == TOGETHER else nobody
 
 
 func resting() -> Array[Companion]:
@@ -113,8 +114,13 @@ func offers(tavern: String, hero_level: int) -> Array[Companion]:
 	for i in 3:
 		var seed_ := hash("%s/%d/%d" % [tavern, i, hired])
 		var someone := Companion.create(seed_, clampi(hero_level - 1 + absi(seed_) % 3, 1, 99))
-		if find(someone.id) == null:
-			result.append(someone)
+		if find(someone.id) != null:
+			continue
+		# w drużynie i przy stole nie ma dwóch osób o tym samym imieniu
+		var taken := (known + result).map(func(other: Companion) -> String: return other.name)
+		while taken.has(someone.name):
+			someone.name = Companion.NAMES[(Companion.NAMES.find(someone.name) + 1) % Companion.NAMES.size()]
+		result.append(someone)
 	return result
 
 

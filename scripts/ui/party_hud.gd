@@ -30,6 +30,7 @@ func _ready() -> void:
 	add_child(_hunger)
 	_roster.changed.connect(_rebuild)
 	Missions.listen()
+	Survival.listen()
 	_rebuild()
 
 
@@ -87,8 +88,8 @@ func _make_card(someone: Companion) -> Control:
 	face.load_on_ready = false
 	face.position = Vector2(23, 92)
 	face.scale = Vector2(0.33, 0.33)
+	face.ready.connect(func() -> void: face.apply(someone.appearance()))
 	clip.add_child(face)
-	face.apply(someone.appearance())
 	return card
 
 

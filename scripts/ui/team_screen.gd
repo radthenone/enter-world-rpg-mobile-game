@@ -104,7 +104,7 @@ func _refresh() -> void:
 	if _roster.find(_chosen) == null:
 		_chosen = "" if _roster.known.is_empty() else (_roster.chosen() + _roster.resting())[0].id
 	for someone in _roster.chosen() + _roster.resting():
-		var where := "w karczmie" if not _roster.team.has(someone.id) else ["czeka na misję", "w drodze", "w drużynie"][_roster.state]
+		var where: String = "w karczmie" if not _roster.team.has(someone.id) else ["czeka na misję", "w drodze", "w drużynie"][_roster.state]
 		var button := _button("%s (%d)\n%s" % [someone.name, someone.progress.level, where], func() -> void:
 			_chosen = someone.id
 			_message = ""
@@ -135,7 +135,7 @@ func _show_hero(someone: Companion) -> void:
 	_hero.portrait = true
 	_hero.load_on_ready = false
 	_hero.scale = Vector2(0.85, 0.85)
-	_hero.position = Vector2(125, 270)
+	_hero.position = Vector2(125, 290)
 	_stage.add_child(_hero)
 	_hero.apply(someone.appearance())
 	_hero.wear(Companion.GEAR[someone.progress.class_id])

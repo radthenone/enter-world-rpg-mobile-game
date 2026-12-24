@@ -10,6 +10,8 @@ const ART := "res://assets/world/%s.png"
 const SEATS := [[Vector2(-0.3, 1.2), Vector2(0, -1)], [Vector2(0.34, 1.2), Vector2(0, -1)],
 	[Vector2(-0.3, -1.2), Vector2(0, 1)], [Vector2(0.34, -1.2), Vector2(0, 1)]]
 const TENT := Vector2(-2.0, 0.1)
+## Tu staje gracz, gdy wstanie od ognia albo się obudzi.
+const STAND := Vector2(1.0, 1.25)
 const ROLLS := [Vector2(1.75, 0.45), Vector2(1.75, -0.45)]
 
 static var active: Camp
@@ -86,11 +88,17 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if position.distance_to(player.position) > GONE:
 		strike()
+	elif not sleeping and Fighter.nearest(Fighter.MONSTERS, global_position, 230.0) != null:
+		strike()
+		var hud := get_tree().get_first_node_in_group(&"talk_hud") as TalkHud
+		if hud:
+			hud.say("Drużyna", "Do broni! Potwory przy obozie!")
 
 
 func _crew() -> Array[CompanionBody]:
 	var crew := get_parent().get_node_or_null(^"PartyCrew") as PartyCrew
-	return crew.bodies if crew else [] as Array[CompanionBody]
+	var nobody: Array[CompanionBody] = []
+	return crew.bodies if crew else nobody
 
 
 func _seat_crew() -> void:
@@ -99,13 +107,16 @@ func _seat_crew() -> void:
 		var direction := _facing(i + 1)
 		bodies[i].camping = true
 		bodies[i].revive(1.0)
-		bodies[i].jump(position + _iso(SEATS[i + 1][0]) + Player.seat_offset(direction))
+		bodies[i].jump(position + _iso(SEATS[i + 1][0]) + Player.SEAT_FRONT)
+		bodies[i].visual.position = Player.seat_offset(direction)
 		bodies[i].visual.set_motion(Vector2.ZERO)
 		bodies[i].visual.seated = true
 		bodies[i].visual.direction = direction
 
 
 func seat_player() -> void:
+	player.stand()
+	player.position = position + _iso(STAND)
 	player.sit(position + _iso(SEATS[0][0]), _facing(0))
 
 
@@ -119,6 +130,7 @@ func strike() -> void:
 	for body in _crew():
 		body.camping = false
 		body.visual.seated = false
+		body.visual.position = Vector2.ZERO
 	if player.seated:
 		player.stand()
 	if active == self:
@@ -132,6 +144,8 @@ func sleep(hud: TalkHud) -> void:
 		return
 	sleeping = true
 	player.stand()
+	player.position = position + _iso(STAND)
+	player.reset_physics_interpolation()
 	player.visible = false
 	player.set_physics_process(false)
 	for body in _crew():

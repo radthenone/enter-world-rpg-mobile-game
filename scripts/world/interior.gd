@@ -164,14 +164,17 @@ func _fill_free_seats(seats: Array) -> void:
 		var direction := _seat_direction(seat)
 		var figure := Character.new()
 		figure.load_on_ready = false
-		figure.position = Travel.iso(seat[0], seat[1]) + Player.seat_offset(direction)
-		add_child(figure)
+		var holder := Node2D.new()
+		holder.position = Travel.iso(seat[0], seat[1]) + Player.SEAT_FRONT
+		figure.position = Player.seat_offset(direction)
+		holder.add_child(figure)
+		add_child(holder)
 		figure.apply(someone.appearance())
 		figure.wear(Companion.GEAR[someone.progress.class_id])
 		figure.seated = true
 		figure.direction = direction
 		var spot := TalkSpot.make(someone.name, TeamScreen.open.bind(someone.id))
-		spot.position = figure.position
+		spot.position = holder.position
 		add_child(spot)
 	for seat: Array in seats:
 		var spot := TalkSpot.make("Usiądź", Callable())

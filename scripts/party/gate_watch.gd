@@ -2,7 +2,7 @@ class_name GateWatch
 extends Node
 ## Pilnuje, żeby gracz nie wyszedł z miasta, zanim zbierze się drużyna, i prowadzi do niego towarzyszy ulicami.
 
-const WALK_FROM := 430.0
+const WALK_FROM := 400.0
 
 var _roster := Roster.current()
 var _town: Array = []
@@ -69,12 +69,17 @@ func _street_near(grid: AStarGrid2D, cell: Vector2i) -> Vector2i:
 
 
 func _far_street(grid: AStarGrid2D, here: Vector2i) -> Vector2i:
-	for attempt in 40:
-		var at := here + Vector2i(randi_range(-9, 9), randi_range(-9, 9))
-		if not grid.is_in_boundsv(at) or grid.is_point_solid(at) or not grid.is_in_boundsv(here):
-			continue
-		var away := Travel.iso(at.x + 0.5, at.y + 0.5).distance_to(_player.position)
-		if away > WALK_FROM and away < WALK_FROM + 260.0 and grid.get_id_path(at, here).size() in range(2, 26):
+	var options: Array[Vector2i] = []
+	for y in range(-10, 11):
+		for x in range(-10, 11):
+			var at := here + Vector2i(x, y)
+			if grid.is_in_boundsv(at) and not grid.is_point_solid(at):
+				var away := Travel.iso(at.x + 0.5, at.y + 0.5).distance_to(_player.position)
+				if away > WALK_FROM and away < WALK_FROM + 260.0:
+					options.append(at)
+	options.shuffle()
+	for at in options.slice(0, 12):
+		if grid.get_id_path(at, here).size() in range(2, 26):
 			return at
 	return here
 
