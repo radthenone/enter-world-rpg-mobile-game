@@ -13,6 +13,10 @@ const VERTICAL_RATIO := 0.7
 @onready var _visual: Node2D = $Visual
 
 
+func _ready() -> void:
+	add_to_group(&"player")
+
+
 func _physics_process(_delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	velocity = input * _speed_towards(input)

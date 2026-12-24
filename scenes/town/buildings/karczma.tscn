@@ -14,10 +14,3 @@ offset = Vector2(-576, -716)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=178733930]
 polygon = PackedVector2Array(0, -128, 256, 0, 0, 128, -256, 0)
-
-[node name="BehindArea" type="Area2D" parent="." unique_id=1623324225]
-collision_layer = 0
-collision_mask = 2
-
-[node name="Collision" type="CollisionPolygon2D" parent="BehindArea" unique_id=1842494786]
-polygon = PackedVector2Array(-256, 0, -256, -142.1, 0, -331, 256, -142.1, 256, 0, 0, -128)
