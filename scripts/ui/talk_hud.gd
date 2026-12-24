@@ -39,8 +39,8 @@ func _ready() -> void:
 	_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_box.offset_bottom = -28.0
-	_box.offset_top = -28.0
+	_box.offset_bottom = -152.0
+	_box.offset_top = -152.0
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_stylebox_override("panel", MenuPanel._box(Color(0.06, 0.04, 0.06, 0.9), GOLD, 2, 14))
 	_box.visible = false
@@ -127,8 +127,8 @@ func _find_near() -> void:
 	for node: Node2D in get_tree().get_nodes_in_group(&"talk"):
 		var away := node.global_position.distance_to(player.global_position)
 		# miejsca z własnym działaniem mają pierwszeństwo przed przechodniami
-		if node is TalkSpot:
-			away *= 0.6
+		if node is TalkSpot and away < RANGE * 1.6:
+			away *= (node as TalkSpot).weight
 		if away < closest:
 			closest = away
 			_near = node

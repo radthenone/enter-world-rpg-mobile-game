@@ -1,6 +1,6 @@
 class_name Adventure
 extends RefCounted
-## Złoto, najedzenie, wypoczynek, wynajęte pokoje i zlecenia gildii. Każda zmiana zapisuje się na urządzeniu.
+## Złoto, najedzenie, wypoczynek, wynajęte pokoje, przepustki do zamków i zlecenia gildii. Każda zmiana zapisuje się na urządzeniu.
 
 signal changed
 
@@ -8,6 +8,8 @@ const SAVE_PATH := "user://adventure.cfg"
 const SECTION := "adventure"
 const START_GOLD := 60
 const NIGHT_PRICE := 15
+const ENTRY_PRICE := 12
+const PASS_PRICE := 45
 const FED_SPEED := 1.12
 const RESTED_COOLDOWN := 0.5
 const RESTED_TIME := 900.0
@@ -34,8 +36,13 @@ var member := false
 var done_jobs := 0
 ## Zlecenie: kind, to, from, pay, progress. Puste, gdy żadnego nie ma.
 var job := {}
+## Miasta, do których zamków gracz ma stałą przepustkę.
+var passes := {}
+## Miasto, w którego zamku trwa opłacona wizyta.
+var visit := ""
 
 var _path := ""
+var _visited := false
 
 
 static func current() -> Adventure:
@@ -51,7 +58,7 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return result
-	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job"]:
+	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job", "passes", "visit"]:
 		var value: Variant = file.get_value(SECTION, key, result.get(key))
 		if typeof(value) == typeof(result.get(key)):
 			result.set(key, value)
@@ -65,7 +72,7 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 
 func save() -> void:
 	var file := ConfigFile.new()
-	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job"]:
+	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job", "passes", "visit"]:
 		file.set_value(SECTION, key, get(key))
 	var error := file.save(_path)
 	if error != OK:
@@ -91,6 +98,47 @@ func pay(price: int) -> bool:
 		return false
 	gold -= price
 	return true
+
+
+## Złoto z łupów i nagród.
+func earn(amount: int) -> void:
+	gold += amount
+	save()
+
+
+## Umiejętność kupca należy do rozwoju postaci (scripts/rpg/hero.gd).
+static func is_merchant() -> bool:
+	const HERO := "res://scripts/rpg/hero.gd"
+	if not ResourceLoader.exists(HERO):
+		return false
+	var hero: Object = load(HERO).call(&"current")
+	return hero != null and hero.has_method(&"has_ability") and hero.call(&"has_ability", "kupiec")
+
+
+func may_enter(town: String) -> bool:
+	return visit == town or passes.has(town) or is_merchant()
+
+
+## Wpuszcza do zamku na jedną wizytę albo na stałe.
+func admit(town: String, forever: bool) -> void:
+	if forever:
+		passes[town] = true
+	else:
+		visit = town
+		_visited = false
+	save()
+
+
+func entered_castle(town: String) -> void:
+	_visited = _visited or visit == town
+
+
+## Opłacona wizyta kończy się dopiero po wejściu na dziedziniec i odejściu od bramy.
+func left_castle(town: String) -> void:
+	if _visited and visit == town:
+		visit = ""
+		_visited = false
+		save()
 
 
 func eat(price: int, minutes: int) -> bool:
@@ -183,7 +231,11 @@ func heard(look: String) -> String:
 	match job["kind"]:
 		"straz":
 			if look == "straznik":
-				return "Rozkaz z gildii? Dobrze, że jesteś. " + _finish()
+				var extra := ""
+				if Routes.has_castle(Travel.town) and not passes.has(Travel.town):
+					passes[Travel.town] = true
+					extra = " Masz też stałą przepustkę do zamku."
+				return "Rozkaz z gildii? Dobrze, że jesteś. " + _finish() + extra
 		"list":
 			if look in ["karczmarz", "mistrz"]:
 				return "List do mnie? Nareszcie! " + _finish()

@@ -9,6 +9,7 @@ const HOME_TAVERN := "Karczma Pod Krukiem"
 static var _roads: Array[PackedVector2Array] = []
 ## Punkty dróg co dwa kafelki: miejsce w pikselach oraz numer drogi i odległość od jej początku.
 static var _spots := PackedVector2Array()
+static var _stalls: Array[Vector2] = []
 static var _spot_roads: Array[Vector2] = []
 
 
@@ -35,6 +36,25 @@ static func town_of_place(place: String) -> String:
 			var town := town_at(Vector2(item[1], item[2]))
 			return "" if town.is_empty() else town[0]
 	return ""
+
+
+static func has_castle(title: String) -> bool:
+	return WorldMap.BUILDINGS.any(func(item: Array) -> bool: return item[4] == "Zamek: " + title)
+
+
+## Brama zamku stoi wewnątrz miasta, a nie w jego murach.
+static func is_castle_gate(spot: Vector2) -> bool:
+	return not town_at(spot, -6.0).is_empty()
+
+
+## Stragany całego świata: miejsca w kafelkach.
+static func stalls() -> Array[Vector2]:
+	if _stalls.is_empty():
+		for items: Array in WorldMap.chunks.values():
+			for item: Array in items:
+				if String(item[0]).begins_with("stragan"):
+					_stalls.append(Vector2(item[1], item[2]))
+	return _stalls
 
 
 ## Miasta z karczmą lub gildią, czyli takie, do których można coś zanieść.
@@ -145,6 +165,15 @@ static func walk_grid(town: Array, home: Node2D) -> AStarGrid2D:
 		for item: Array in WorldMap.chunks[key]:
 			for points: PackedVector2Array in World._kind(item[0])["shapes"]:
 				_fill(grid, points, Travel.iso(item[1], item[2]))
+	# krata zamku dzieli miasto: na dziedzińcu są osobni ludzie
+	for gate: Array in WorldMap.GATES:
+		var spot := Vector2(gate[0], gate[1])
+		if is_castle_gate(spot):
+			for y in [-1, 0]:
+				for x in range(-3, 3):
+					var cell := Vector2i(spot) + Vector2i(x, y)
+					if grid.is_in_boundsv(cell):
+						grid.set_point_solid(cell)
 	return grid
 
 

@@ -4,6 +4,8 @@ extends Node2D
 
 var label := ""
 var action: Callable
+## Im mniej, tym chętniej przycisk wybiera to miejsce zamiast stojących obok osób.
+var weight := 0.6
 
 
 static func make(text: String, call_when_used: Callable) -> TalkSpot:
