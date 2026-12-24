@@ -137,7 +137,7 @@ func _draw_big() -> void:
 	_big.draw_circle(here, 10.0, Color.BLACK)
 	_big.draw_circle(here, 7.0, Color("ff5a3c"))
 	_text(Vector2(area.x / 2.0, 34), "Mapa świata", 28, GOLD)
-	_text(Vector2(area.x / 2.0, area.y - 14), "Dotknij, aby zamknąć", 18, PARCHMENT)
+	_text(Vector2(130, area.y - 24), "Dotknij, aby zamknąć", 18, PARCHMENT)
 
 
 func _text(at: Vector2, text: String, font_size: int, color: Color) -> void:
