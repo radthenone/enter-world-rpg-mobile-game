@@ -21,6 +21,11 @@ static func leave(tree: SceneTree) -> void:
 	_change(tree, TOWN)
 
 
+## Przejście do dowolnej innej sceny, np. lochu.
+static func change(tree: SceneTree, scene: String) -> void:
+	_change(tree, scene)
+
+
 static func _change(tree: SceneTree, scene: String) -> void:
 	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
 		Input.action_release(action)

@@ -1,0 +1,70 @@
+{
+ "kosci": [
+  -73,
+  -46
+ ],
+ "sarkofag": [
+  -143,
+  -165
+ ],
+ "urny": [
+  -63,
+  -102
+ ],
+ "stalagmit": [
+  -78,
+  -169
+ ],
+ "krysztal": [
+  -110,
+  -168
+ ],
+ "obsydian": [
+  -78,
+  -169
+ ],
+ "grzyby": [
+  -71,
+  -78
+ ],
+ "wozek": [
+  -111,
+  -149
+ ],
+ "zlamany_filar": [
+  -90,
+  -195
+ ],
+ "kosz_ognia": [
+  -50,
+  -188
+ ],
+ "skrzynia": [
+  -78,
+  -115
+ ],
+ "skrzynia_otwarta": [
+  -76,
+  -172
+ ],
+ "schody_dol": [
+  -277,
+  -225
+ ],
+ "schody_gora": [
+  -220,
+  -447
+ ],
+ "portal": [
+  -139,
+  -291
+ ],
+ "wejscie_jaskinia": [
+  -261,
+  -413
+ ],
+ "wejscie_brama": [
+  -241,
+  -458
+ ]
+}
