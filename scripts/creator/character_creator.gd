@@ -2,9 +2,9 @@ extends Control
 ## Kreator wyglądu. Zmiany widać od razu, a zapisują się przyciskiem.
 
 const GAME_SCENE := "res://scenes/main.tscn"
-const TEXT := Color("fff4dc")
-const BROWN := Color("3b2a26")
-const GOLD := Color("ffd36b")
+const TEXT := Color("e8dcc0")
+const BROWN := Color("171015")
+const GOLD := Color("c9a45c")
 
 var _appearance := CharacterAppearance.load_saved()
 var _preview := Character.new()
@@ -18,7 +18,7 @@ func _ready() -> void:
 	theme = _make_theme()
 
 	var background := ColorRect.new()
-	background.color = Color("6f8f5a")
+	background.color = Color("120d14")
 	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(background)
 
@@ -185,10 +185,10 @@ func _make_theme() -> Theme:
 	result.set_color("font_color", "Label", TEXT)
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
 		result.set_color(state, "Button", TEXT)
-	result.set_stylebox("normal", "Button", _box(Color("7a5a3a"), BROWN, 3))
-	result.set_stylebox("hover", "Button", _box(Color("8a6844"), BROWN, 3))
-	result.set_stylebox("pressed", "Button", _box(Color("5f442c"), GOLD, 3))
-	var panel := _box(Color(0.23, 0.165, 0.149, 0.88), BROWN, 3)
+	result.set_stylebox("normal", "Button", _box(Color("2a1c20"), Color("7a6238"), 3))
+	result.set_stylebox("hover", "Button", _box(Color("3a252a"), GOLD, 3))
+	result.set_stylebox("pressed", "Button", _box(Color("5a1c1e"), GOLD, 3))
+	var panel := _box(Color(0.075, 0.05, 0.07, 0.94), Color("7a6238"), 3)
 	panel.set_content_margin_all(20)
 	result.set_stylebox("panel", "PanelContainer", panel)
 	return result

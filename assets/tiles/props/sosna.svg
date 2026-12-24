@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="112" height="201" viewBox="-53 -175 112 201">
-<ellipse cx="12.0" cy="5.0" rx="44.0" ry="18.0" fill="#2c2140" opacity="0.2"/>
-<path d="M-7.0 3.0L7.0 4.0L6.0 -34.0L-6.0 -34.0Z" fill="#7d5438" stroke="#3b2a26" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M0.0 -92.0L50.0 -24.0L40.0 -15.0L30.0 -23.0L20.0 -15.0L10.0 -23.0L0.0 -15.0L-10.0 -23.0L-20.0 -15.0L-30.0 -23.0L-40.0 -15.0L-50.0 -24.0Z" fill="#3f7a55" stroke="#3b2a26" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M0.0 -87.0L-42.0 -24.0L-17.5 -22.0Z" fill="#5a8d6d"/>
-<path d="M0.0 -132.0L40.0 -66.0L32.0 -57.0L24.0 -65.0L16.0 -57.0L8.0 -65.0L0.0 -57.0L-8.0 -65.0L-16.0 -57.0L-24.0 -65.0L-32.0 -57.0L-40.0 -66.0Z" fill="#478760" stroke="#3b2a26" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M0.0 -127.0L-32.0 -66.0L-14.0 -64.0Z" fill="#619876"/>
-<path d="M0.0 -172.0L28.0 -108.0L22.4 -99.0L16.8 -107.0L11.2 -99.0L5.6 -107.0L0.0 -99.0L-5.6 -107.0L-11.2 -99.0L-16.8 -107.0L-22.4 -99.0L-28.0 -108.0Z" fill="#51946a" stroke="#3b2a26" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M0.0 -167.0L-20.0 -108.0L-9.8 -106.0Z" fill="#69a37f"/>
+<ellipse cx="12.0" cy="5.0" rx="44.0" ry="18.0" fill="#0f0e19" opacity="0.2"/>
+<path d="M-7.0 3.0L7.0 4.0L6.0 -34.0L-6.0 -34.0Z" fill="#2d2625" stroke="#100a0e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0.0 -92.0L50.0 -24.0L40.0 -15.0L30.0 -23.0L20.0 -15.0L10.0 -23.0L0.0 -15.0L-10.0 -23.0L-20.0 -15.0L-30.0 -23.0L-40.0 -15.0L-50.0 -24.0Z" fill="#2a2b2c" stroke="#100a0e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0.0 -87.0L-42.0 -24.0L-17.5 -22.0Z" fill="#37393b"/>
+<path d="M0.0 -132.0L40.0 -66.0L32.0 -57.0L24.0 -65.0L16.0 -57.0L8.0 -65.0L0.0 -57.0L-8.0 -65.0L-16.0 -57.0L-24.0 -65.0L-32.0 -57.0L-40.0 -66.0Z" fill="#303232" stroke="#100a0e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0.0 -127.0L-32.0 -66.0L-14.0 -64.0Z" fill="#3d3f42"/>
+<path d="M0.0 -172.0L28.0 -108.0L22.4 -99.0L16.8 -107.0L11.2 -99.0L5.6 -107.0L0.0 -99.0L-5.6 -107.0L-11.2 -99.0L-16.8 -107.0L-22.4 -99.0L-28.0 -108.0Z" fill="#373a3a" stroke="#100a0e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0.0 -167.0L-20.0 -108.0L-9.8 -106.0Z" fill="#434648"/>
 </svg>
