@@ -13,7 +13,7 @@ const IDLE_FPS := 4.0
 ## Tyle pikseli świata przechodzi postać w jednym cyklu kroku.
 const PIXELS_PER_CYCLE := 90.0
 const LINEN := Color("efe2c8")
-const LEATHER := Color("b98552")
+const LEATHER := Color("6e4a34")
 ## Środek klatki leży tyle pikseli świata nad stopami.
 const CENTER_HEIGHT := 46.0
 ## Kolejność rysowania od spodu. Puste miejsce to włosy.
