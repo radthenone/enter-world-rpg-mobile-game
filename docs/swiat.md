@@ -1,0 +1,32 @@
+# Świat, miasta, mieszkańcy (2D)
+
+## Mapa
+
+- Jedna mapa 400×320 kafelków: 7 dużych miast z murami i zamkiem, 8 wiosek, 4 mniejsze miasta, pola i cmentarze.
+  Dane: `scripts/world/world_map.gd` (zawsze z tego samego ziarna), rysowanie kawałkami: `world.gd`,
+  mapka: `scripts/ui/map_view.gd`. Popielny Rynek (kafelki 0–22) to osobna scena `scenes/town/town.tscn`.
+- Duże miasta mają wspólny układ (`_city`), różnią się domami, kolorem i krainą.
+- Po większej zmianie mapy sprawdź po drogach, czy z Popielnego Rynku da się dojść do wszystkich drzwi i bram.
+- Budynki importujemy jako lossy (`compress/mode=1`, jakość 0.85).
+- `building.gd` robi budynek przezroczystym, gdy zasłania postać. Sortowanie po Y działa dla podstaw o bokach
+  różniących się najwyżej o kafelek.
+
+## Wnętrza
+
+`scripts/world/interior.gd`, słownik `ROOMS`. Budynek bez własnego pokoju otwiera „dom”.
+Drzwi Popielnego Rynku: `scripts/town/doors.gd`.
+
+## Mieszkańcy i pojazdy (`scripts/npc/`)
+
+- `crowd.gd` tworzy NPC tylko blisko gracza (do 72 mieszkańców i 4 pojazdów). Straż przy bramach, na drogach
+  jeźdźcy, wozy, dorożki i karety. Trasy (`routes.gd`) wynikają z `WorldMap`, więc nowe miasta działają same.
+- Arkusze NPC mają celowo małą gęstość i brak mipmap (pamięć telefonu).
+
+## Karczma, gildia, zamek (`scripts/tavern/`)
+
+- Karczmarz: jedzenie (szybszy bieg), pokój na noc na piętrze (szybszy Zryw), najemnicy.
+- Mistrz gildii: zlecenia i misje za złoto, 4 rangi.
+- Dorożka przed bramą: płatny przejazd do innego miasta.
+- Zamek: krata (`scripts/npc/castle_gate.gd`) otwiera się za opłatę za wizytę, przepustkę (płatną albo za zlecenie
+  dla straży) lub umiejętność „Kupiec”.
+- Złoto, ceny i zapis: `adventure.gd` (start: 60 złota).
