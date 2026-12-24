@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // Tekstura to dane: R = jasność (0 = kontur), G = udział koloru 1, B = udział koloru 2,
-// reszta to kolor stały. Patrz tools/character_renderer/.
+// reszta to kolor stały. Patrz tools/blender/characters.py.
 
 uniform vec3 color_1 : source_color;
 uniform vec3 color_2 : source_color;

@@ -550,10 +550,9 @@ def rug(w, d, color):
     box((0, 0, 0.016), (w - 0.26, d - 0.26, 0.012), cloth(color))
 
 # ---------- wnętrza ----------
-def room(w, d, wall_mat, floor_color, windows, extra=None):
+def room(w, d, wall_mat, floor_color, windows, extra=None, H=2.1, win=(0.8, 0.36, 0.62), stained=False):
     """Podłoga i dwie tylne ściany. Punkt (0,0) to tylny (północny) róg pokoju."""
     r = random.Random(w * 10 + d)
-    H = 2.1
     if floor_color:
         n = int(w / 0.25)
         for i in range(n):
@@ -580,7 +579,16 @@ def room(w, d, wall_mat, floor_color, windows, extra=None):
             f = Face("l", 0, -1, w, 0)
         else:
             f = Face("r", -1, 0, 0, d)
-        f.window(u, 0.8, 0.36, 0.62, False, lit=False)
+        z, ww, wh = win
+        if stained:      # witraż: kolorowe, świecące szybki w ostrym łuku
+            f.arch(u, z - 0.06, ww + 0.14, wh + 0.14, rock(), 0.012)
+            f.arch(u, z, ww, wh, material("#141018", 0.3), 0.02)
+            for i in range(3):
+                for j in range(int(wh / 0.2) - 1):
+                    c = r.choice(["#b0202c", "#2a50a8", "#c89028", "#2c7a50", "#6a2c8a"])
+                    f.box(u - ww / 3 + i * ww / 3, z + 0.12 + j * 0.2, ww / 3 - 0.035, 0.165, 0.01, emission(c, 1.1), 0.03, 0.0)
+        else:
+            f.window(u, z, ww, wh, False, lit=False)
     if extra: extra(w, d)
     # próg i wycieraczka przy wyjściu
     box(P(w / 2, d - 0.16, 0.012), (0.9, 0.3, 0.02), cloth("#4a1c1c"))
@@ -596,11 +604,142 @@ def trophies(w, d):
     for i in range(4):
         tube(P(w - 1.3 + i * .2, 0.09, 1.38), P(w - 1.3 + i * .2, 0.09, 1.55), 0.05, 0.035, material(["#3a5a48", "#6a3a20", "#2a3a5a", "#5a1c20"][i], 0.2), 10)
 
+
+# ---------- duże wnętrza ----------
+def pillar(h=3.0):
+    box((0, 0, 0.09), (0.5, 0.5, 0.18), rock("#55525a"), bevel=0.02)
+    tube((0, 0, 0.15), (0, 0, h - 0.2), 0.16, 0.15, stone("#77747c"), 10)
+    box((0, 0, h - 0.12), (0.44, 0.44, 0.16), rock(), bevel=0.03)
+
+def post():
+    box((0, 0, 0.06), (0.3, 0.3, 0.12), rock(), bevel=0.02)
+    beam((0, 0, 0), (0, 0, 2.5), 0.17, wood("#3a281d"))
+    for a in (-0.35, 0.35): beam((0, 0, 2.0), (a, 0, 2.45), 0.09, wood("#3a281d"))
+    box((0.0, -0.1, 1.5), (0.08, 0.08, 0.18), emission("#ffb040", 2.6))
+
+def stairs():
+    """Schody na piętro, wznoszą się wzdłuż ściany północnej."""
+    for i in range(9):
+        x = -1.1 + i * 0.27; h = (i + 1) * 0.22
+        box(P(x, 0, h - 0.04), (0.3, 0.8, 0.08), plank("#5a402e"), bevel=0.01)
+        box(P(x, -0.02, (h - 0.08) / 2), (0.27, 0.74, max(0.02, h - 0.08)), wood("#3a281d"), bevel=0.01)
+        if i % 2 == 0: beam(P(x, 0.38, h), P(x, 0.38, h + 0.55), 0.05, wood())
+    beam(P(-1.1, 0.38, 0.77), P(1.06, 0.38, 2.53), 0.07, plank())
+
+def altar():
+    box(P(0, 0, 0.07), (2.0, 1.0, 0.14), rock("#55525a"), bevel=0.02)
+    box(P(0, -0.1, 0.45), (1.35, 0.55, 0.62), stone("#77747c"), bevel=0.03)
+    box(P(0, -0.1, 0.79), (1.5, 0.65, 0.07), cloth("#d8ccb0"), bevel=0.015)
+    box(P(0, 0.2, 0.55), (0.5, 0.03, 0.5), cloth("#6e1a20"))
+    for x in (-0.6, -0.45, 0.45, 0.6):
+        tube(P(x, -0.1, 0.82), P(x, -0.1, 1.08), 0.022, 0.022, cloth("#c8bc98"), 8)
+        ball(P(x, -0.1, 1.13), 0.032, emission("#ffb040", 7), 1, scale=(1, 1, 1.7))
+    beam(P(0, -0.2, 0.82), P(0, -0.2, 1.75), 0.08, gold()); beam(P(-0.26, -0.2, 1.48), P(0.26, -0.2, 1.48), 0.08, gold())
+
+def pew():
+    for x in (-0.6, 0.6): box(P(x, 0, 0.27), (0.09, 0.4, 0.54), wood("#3a281d"), bevel=0.02)
+    box(P(0, 0, 0.27), (1.2, 0.34, 0.07), plank("#4c3222"), bevel=0.012)
+    box(P(0, 0.17, 0.5), (1.2, 0.06, 0.3), plank("#4c3222"), bevel=0.012)
+
+def throne():
+    box(P(0, 0, 0.06), (1.0, 0.9, 0.12), rock("#55525a"), bevel=0.02)
+    box(P(0, 0, 0.36), (0.6, 0.5, 0.14), wood("#3a281d"), bevel=0.02)
+    for x in (-0.3, 0.3):
+        box(P(x, 0, 0.45), (0.1, 0.55, 0.35), wood("#3a281d"), bevel=0.02)
+        ball(P(x, 0.27, 0.68), 0.06, gold())
+    box(P(0, -0.26, 0.9), (0.7, 0.1, 1.0), wood("#2c1d14"), bevel=0.03)
+    box(P(0, -0.19, 0.85), (0.46, 0.03, 0.75), cloth("#6e1a20"), bevel=0.03)
+    box(P(0, 0.02, 0.45), (0.45, 0.44, 0.05), cloth("#6e1a20"), bevel=0.02)
+
+def armor_stand():
+    steel = material("#8a8a96", 0.35, 0.2, 20, 0.15, metal=0.85)
+    tube((0, 0, 0), (0, 0, 0.06), 0.2, 0.18, wood(), 10)
+    tube((0, 0, 0), (0, 0, 0.7), 0.035, 0.035, wood(), 8)
+    ball((0, 0, 0.85), 0.2, steel, 3, scale=(1.1, 0.75, 1.35))
+    for x in (-0.24, 0.24): ball((x, 0, 1.02), 0.1, steel, 2, scale=(1.1, 1, 0.8))
+    ball((0, 0, 1.28), 0.12, steel, 3, scale=(1, 1, 1.15))
+    box(P(0, 0.11, 1.28), (0.14, 0.03, 0.025), material("#0c0a0c", 0.8))
+    tube((0, 0, 1.4), (0, 0.02, 1.52), 0.03, 0.005, cloth("#8a1e22"), 8)
+
+def trough():
+    box(P(0, 0, 0.2), (1.0, 0.45, 0.4), wood("#3a281d"), bevel=0.02)
+    box(P(0, 0, 0.405), (0.88, 0.34, 0.01), material("#1a3040", 0.08, 0.05, 6, 0.1, metal=0.4))
+    for x in (-0.35, 0.35): box(P(x, 0, 0.2), (0.07, 0.48, 0.43), iron())
+
+def coal():
+    r = random.Random(31)
+    for i in range(130):
+        a, q = r.uniform(0, 6.28), r.random()
+        ball((math.cos(a) * q * 0.45, math.sin(a) * q * 0.4, (1 - q) * 0.3 + 0.03), r.uniform(.04, .09), rock(r.choice(["#17141a", "#201c22"])), 1, 0.3, rng=r)
+
+def kitchen():
+    """Regał kuchenny z garnkami i wiszącymi szynkami."""
+    box(P(0, 0, 0.35), (1.5, 0.45, 0.7), plank("#4a3022"), bevel=0.02)
+    for i in range(5):
+        x = -0.55 + i * 0.27
+        tube(P(x, 0, 0.7), P(x, 0, 0.86 + (i % 2) * 0.06), 0.09, 0.06, material(["#6a3a28", "#4a4a52", "#8a6a48"][i % 3], 0.5), 12)
+    for x in (-0.7, 0.7): beam(P(x, -0.18, 0.7), P(x, -0.18, 1.7), 0.06, wood())
+    beam(P(-0.75, -0.18, 1.65), P(0.75, -0.18, 1.65), 0.06, wood())
+    for x in (-0.4, 0.05, 0.45):
+        beam(P(x, -0.18, 1.65), P(x, -0.18, 1.45), 0.01, iron())
+        ball(P(x, -0.18, 1.3), 0.09, cloth("#7a3a2a"), 2, scale=(1, 1, 1.6))
+
+def sconce_banner(f, u, z, color):
+    f.box(u, z, 0.5, 1.3, 0.025, cloth(color), 0.06)
+    f.box(u, z + 0.68, 0.64, 0.05, 0.05, iron(), 0.07)
+    f.box(u, z + 0.15, 0.2, 0.2, 0.02, gold(), 0.09)
+
+def wall_torch(f, u, z=1.45):
+    f.box(u, z - 0.14, 0.07, 0.28, 0.07, iron(), 0.06)
+    ball(f.p(u, z + 0.1, 0.12), 0.08, emission("#ff8a20", 6), 1, scale=(1, 1, 1.8))
+
+def walls_of(w, d):
+    return Face("l", 0, -1, w, 0), Face("r", -1, 0, 0, d)
+
+def deco_hall(banner_color, north, west):
+    def extra(w, d):
+        n, we = walls_of(w, d)
+        for u in north: sconce_banner(n, u, 1.6, banner_color)
+        for u in west: sconce_banner(we, u, 1.6, banner_color)
+        for u in (0.5, w - 0.5): wall_torch(n, u)
+        for u in (d * 0.5, d - 0.6): wall_torch(we, u)
+    return extra
+
+def deco_tavern(w, d):
+    n, we = walls_of(w, d)
+    n.box(2.4, 1.6, 2.6, 0.07, 0.24, plank(), 0.1); n.box(2.4, 2.05, 2.6, 0.07, 0.24, plank(), 0.1)
+    r = random.Random(41)
+    for z in (1.64, 2.09):
+        for i in range(12):
+            u = 1.25 + i * 0.21
+            tube(n.p(u, z, 0.1), n.p(u, z + r.uniform(.14, .26), 0.1), 0.055, 0.03, material(r.choice(["#3a5a48", "#6a3a20", "#2a3a5a", "#5a1c20"]), 0.2), 10)
+    for u in (4.6, d - 1.0): wall_torch(we, u)
+    for u in (4.2, 8.3): wall_torch(n, u)
+    for u in (2.2, 3.0):     # poroże nad oknami
+        for k in (-1, 1):
+            beam(we.p(u, 1.95, 0.05), we.p(u + k * 0.3, 2.25, 0.15), 0.035, material("#b0a080", 0.6))
+            beam(we.p(u + k * 0.18, 2.13, 0.1), we.p(u + k * 0.14, 2.35, 0.14), 0.025, material("#b0a080", 0.6))
+
+def deco_forge(w, d):
+    n, we = walls_of(w, d)
+    for f, u0 in ((n, 3.9), (we, 0.6)):
+        f.box(u0 + 0.6, 1.55, 1.5, 0.08, 0.08, wood(), 0.06)
+        for i in range(6):
+            u = u0 + i * 0.24
+            f.box(u, 1.3, 0.035, 0.45, 0.04, iron(), 0.11)
+            f.box(u, 1.05 + (i % 2) * 0.04, 0.14 if i % 3 else 0.09, 0.09, 0.05, iron(), 0.12)
+    wall_torch(n, 6.4); wall_torch(we, 4.6)
+
 ROOMS = {
     "pokoj_dom": lambda: room(4, 4, plaster("#8a7c68"), "#4c3424", [("n", 3.2), ("w", 2.4)]),
-    "pokoj_karczma": lambda: room(6, 5, plaster("#86684c"), "#46301f", [("n", 4.6), ("w", 1.2), ("w", 3.4)], trophies),
-    "pokoj_kuznia": lambda: room(5, 4, stone("#514c54"), None, [("w", 2.6)]),
-    "pokoj_ratusz": lambda: room(6, 6, stone("#5b5962"), None, [("w", 1.6), ("w", 4.0)], banners),
+    "pokoj_karczma": lambda: room(9, 8, plaster("#86684c"), "#46301f", [("n", 6.9), ("n", 8.3), ("w", 1.2), ("w", 3.9), ("w", 5.9)], deco_tavern, H=2.7, win=(0.9, 0.46, 0.8)),
+    "pokoj_kuznia": lambda: room(7, 6, stone("#514c54"), None, [("w", 3.2)], deco_forge, H=2.5),
+    "pokoj_ratusz": lambda: room(10, 9, stone("#5b5962"), None, [("n", 2.0), ("n", 8.0), ("w", 1.6), ("w", 4.5), ("w", 7.4)],
+                                 deco_hall("#6e1a20", (3.5, 6.5), (3.0, 6.0)), H=3.2, win=(0.8, 0.55, 1.5)),
+    "pokoj_katedra": lambda: room(10, 12, stone("#56545f"), None, [("n", 2.0), ("n", 5.0), ("n", 8.0), ("w", 2.0), ("w", 4.6), ("w", 7.2), ("w", 9.8)],
+                                  None, H=3.6, win=(0.7, 0.7, 2.1), stained=True),
+    "pokoj_warownia": lambda: room(9, 9, stone("#4e4a50"), None, [("w", 2.4), ("w", 6.4)],
+                                   deco_hall("#22304e", (1.8, 4.5, 7.2), (4.4,)), H=3.1, win=(1.1, 0.3, 0.9)),
 }
 
 BUILD = {
@@ -622,6 +761,8 @@ BUILD = {
     "kufer": chest, "kominek": fireplace, "lada": counter, "stojak_beczek": rack, "palenisko": forge,
     "bron": weapons, "kowadlo": lambda: anvil(0, 0), "swiecznik": candelabra,
     "dywan": lambda: rug(1.8, 1.3, "#5a1e22"), "chodnik": lambda: rug(1.1, 3.6, "#4a1a30"),
+    "chodnik_dlugi": lambda: rug(1.2, 7.4, "#5a1620"), "filar": lambda: pillar(3.0), "slup": post, "schody": stairs,
+    "oltarz": altar, "lawa": pew, "tron": throne, "zbroja": armor_stand, "koryto": trough, "wegiel": coal, "kuchnia": kitchen,
 }
 BUILD.update(ROOMS)
 

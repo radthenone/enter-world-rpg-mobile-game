@@ -25,9 +25,11 @@ def load():
         elif l.startswith("g "): g = l[2:].strip()
         elif l.startswith("f "): groups.setdefault(g, []).append([int(t.split("/")[0]) - 1 for t in l.split()[1:]])
     V = np.array(V)
-    for l in gzip.open(os.path.join(HERE, "makehuman/caucasian-male-young.target.gz"), "rt"):
-        p = l.split()
-        if len(p) == 4 and not l.startswith("#"): V[int(p[0])] += [float(x) for x in p[1:]]
+    # rasa i płeć, a potem mocniejsza, bohaterska budowa
+    for target, k in (("caucasian-male-young", 1.0), ("muscle", 0.7)):
+        for l in gzip.open(os.path.join(HERE, "makehuman/%s.target.gz" % target), "rt"):
+            p = l.split()
+            if len(p) == 4 and not l.startswith("#"): V[int(p[0])] += [float(x) * k for x in p[1:]]
     body = sorted({i for f in groups["body"] for i in f})
     lo, hi = V[body, 1].min(), V[body, 1].max()
     s = HEIGHT / (hi - lo)
@@ -71,11 +73,27 @@ class Body:
         d = s.heads["hand_l"] - s.heads["upperarm_l"]
         s.drop = math.degrees(math.atan2(d[0], -d[2])) - 9
 
+        # w pozie A łokieć jest już mocno zgięty do przodu: najpierw go prostujemy
+        s.straight = {}
+        for side, c in ((1, "l"), (-1, "r")):
+            u = s.heads["lowerarm_" + c] - s.heads["upperarm_" + c]; f = s.heads["hand_" + c] - s.heads["lowerarm_" + c]
+            u, f = u / np.linalg.norm(u), f / np.linalg.norm(f)
+            v = np.cross(f, u); K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+            s.straight[side] = np.eye(3) + K + K @ K / (1 + f @ u)
+
     def pose(s, walk, idle):
         """walk: faza kroku 0..1 albo None. Zwraca (wierzchołki, {kość: (R, t)})."""
+        def elbow(side, deg):
+            # zgięcie łokcia wokół osi poziomej; bez tego ręka opuszczona z pozy A zgina się na ukos
+            d = s.drop * side
+            return [("m", s.straight[side]), ("y", d), ("x", deg), ("y", -d)]
         ang = {"upperarm_l": [("y", s.drop)], "upperarm_r": [("y", -s.drop)],
-               "lowerarm_l": [("x", -12)], "lowerarm_r": [("x", -12)]}
+               "lowerarm_l": elbow(1, -10), "lowerarm_r": elbow(-1, -10)}
         lift = np.zeros(3)
+        # palce lekko zaciśnięte, pod broń i tarczę
+        for n in s.names:
+            if n.split("_")[0] in ("index", "middle", "ring", "pinky"):
+                ang[n] = [("y", 28 if n.endswith("_l") else -28)]
         if walk is None:
             b = math.sin(idle * 2 * math.pi)
             ang["spine_02"] = [("x", 1.2 * b)]; ang["head"] = [("x", -0.8 * b)]
@@ -85,14 +103,14 @@ class Body:
             a = math.sin(walk * 2 * math.pi); c = math.cos(walk * 2 * math.pi)
             ang["thigh_l"] = [("x", -27 * a - 3)]; ang["thigh_r"] = [("x", 27 * a - 3)]
             ang["calf_l"] = [("x", 8 + 52 * max(0, c))]; ang["calf_r"] = [("x", 8 + 52 * max(0, -c))]
-            ang["upperarm_l"] = [("y", s.drop), ("x", 22 * a)]; ang["upperarm_r"] = [("y", -s.drop), ("x", -22 * a)]
-            ang["lowerarm_l"] = [("x", -16 - 10 * max(0, -a))]; ang["lowerarm_r"] = [("x", -16 - 10 * max(0, a))]
+            ang["upperarm_l"] = [("y", s.drop), ("x", 17 * a + 2)]; ang["upperarm_r"] = [("y", -s.drop), ("x", -17 * a + 2)]
+            ang["lowerarm_l"] = elbow(1, -14 - 14 * max(0, -a)); ang["lowerarm_r"] = elbow(-1, -14 - 14 * max(0, a))
             ang["spine_01"] = [("x", 4), ("z", 5 * a)]; ang["spine_03"] = [("z", -9 * a)]
             lift[2] = 0.028 * abs(c) - 0.03
         G = {}
         for n in s.order:
             R = np.eye(3)
-            for axis, deg in ang.get(n, []): R = rot(axis, deg) @ R
+            for axis, deg in ang.get(n, []): R = (deg if axis == "m" else rot(axis, deg)) @ R
             h = s.heads[n]; t = h - R @ h
             p = s.parents[n]
             PR, Pt = G[p] if p else (np.eye(3), lift)
@@ -132,15 +150,23 @@ def mask_mode(on):
 # ---------- części ubrania ----------
 class Shell:
     """Fragment siatki modelu odsunięty od skóry; porusza się razem z nim."""
-    def __init__(s, body, faces, offset, material, noise=0.0, smooth=True, seed=1):
+    def __init__(s, body, faces, offset, material, noise=0.0, smooth=True, seed=1, relax=0):
         ids = sorted({i for f in faces for i in f}); back = {v: k for k, v in enumerate(ids)}
         s.ids = np.array(ids); s.faces = [[back[i] for i in f] for f in faces]
         r = np.random.default_rng(seed)
         s.off = offset + (r.uniform(0, noise, len(ids)) if noise else np.zeros(len(ids)))
         s.obj = mesh(body.V[s.ids], s.faces, material, smooth)
+        s.relax = relax
+        if relax:
+            e = np.array([(f[i], f[(i + 1) % len(f)]) for f in s.faces for i in range(len(f))])
+            s.a, s.b = np.concatenate([e[:, 0], e[:, 1]]), np.concatenate([e[:, 1], e[:, 0]])
+            s.n = np.maximum(1, np.bincount(s.a, minlength=len(ids)))[:, None]
 
     def update(s, V, N, M):
-        P = V[s.ids] + N[s.ids] * s.off[:, None]
+        P = V[s.ids]
+        for _ in range(s.relax):     # wygładza palce u stóp i mięśnie pod pancerzem
+            P = np.stack([np.bincount(s.a, P[s.b, k], len(P)) for k in range(3)], 1) / s.n
+        P = P + N[s.ids] * s.off[:, None]
         P = P @ M.T
         s.obj.data.vertices.foreach_set("co", P.astype(np.float32).ravel()); s.obj.data.update()
 
@@ -193,7 +219,7 @@ def build(body, layer):
         for a, b in zip(pts, pts[1:]): put(tube(a, b, 0.028, 0.028, m, 6), "pelvis")
         put(box((0, y0 - 0.02, z), (0.07, 0.03, 0.07), buckle, bevel=0.008), "pelvis")
 
-    def skirt(m, length, flare, off=0.062, slit=0.0):
+    def skirt(m, length, flare, off=0.062, slit=0.0, top=None):
         """Rozkloszowany dół płaszcza lub szaty; nogawki kołyszą się z udami."""
         ids = [i for f in faces for i in f if has(i, "pelvis", "thigh", "spine_01") and abs(V[i, 2] - waist) < 0.05]
         rx = max(abs(V[ids, 0])) + off; y0, y1 = V[ids, 1].min() - off, V[ids, 1].max() + off
@@ -203,7 +229,9 @@ def build(body, layer):
             vs, fs = [], []
             levels = 6
             for k in range(levels + 1):
-                u = k / levels; z = waist - (waist - length) * u; g = 1 + flare * u
+                u = k / levels
+                if top is not None: u = 1 - (top - length) / (waist - length) * (1 - u)
+                z = waist - (waist - length) * u; g = 1 + flare * u
                 for j in range(n // 2 + 1):
                     t = -math.pi / 2 + math.pi * j / (n // 2)
                     fold = 1 + 0.07 * u * math.sin(j * 2.6)
@@ -252,6 +280,45 @@ def build(body, layer):
                 a = k * (nx + 1) + j; fs.append((a, a + 1, a + nx + 2, a + nx + 1))
         put(mesh(vs, fs, m, True), "spine_03")
 
+    def ring(z_bone, bone, t, r, m, n=14):
+        """Opaska wokół kończyny w punkcie t kości."""
+        a, b = hd[z_bone], hd[bone]
+        c = a + (b - a) * t; d = (b - a) / np.linalg.norm(b - a)
+        u = np.cross(d, (0, 1, 0)); u /= np.linalg.norm(u); v = np.cross(d, u)
+        pts = [c + (u * math.cos(q) + v * math.sin(q)) * r for q in np.linspace(0, 2 * math.pi, n)]
+        for p, q in zip(pts, pts[1:]): put(tube(tuple(p), tuple(q), 0.012, 0.012, m, 5), z_bone)
+
+    def girth(bone, nxt, t, extra):
+        a, b = hd[bone], hd[nxt]
+        c = a + (b - a) * t; d = (b - a) / np.linalg.norm(b - a)
+        ids = np.array(sorted({i for f in faces for i in f if dom[i] == bone}))
+        rel = V[ids] - c; along = rel @ d
+        near = rel[np.abs(along) < 0.03] - np.outer(along[np.abs(along) < 0.03], d)
+        return (np.percentile(np.linalg.norm(near, axis=1), 60) if len(near) else 0.05) + extra
+
+    def straps(m, buckle):
+        """Karwasze i buty z paskami."""
+        for s_ in "lr":
+            for t in (0.45, 0.85):
+                ring("lowerarm_" + s_, "hand_" + s_, t, girth("lowerarm_" + s_, "hand_" + s_, t, 0.022), m)
+            for t in (0.3, 0.72):
+                ring("calf_" + s_, "foot_" + s_, t, girth("calf_" + s_, "foot_" + s_, t, 0.02), m)
+            c = hd["calf_" + s_]
+            put(box((c[0], c[1] - 0.085, c[2] - 0.13), (0.035, 0.015, 0.04), buckle, bevel=0.006), "calf_" + s_)
+
+    def pauldron(side, m, edge, size=1.0, layers=3):
+        bone = "upperarm_l" if side > 0 else "upperarm_r"
+        c = hd[bone]
+        for k in range(layers):
+            r = (0.095 - 0.012 * k) * size
+            at = (c[0] + side * (0.015 + k * 0.032), c[1] + 0.005, c[2] + 0.035 - k * 0.055)
+            put(ball(at, r, m, 3, scale=(1.05, 1.1, 0.62)), bone)
+            put(ball((at[0] + side * 0.012, at[1] - r * 0.95, at[2] - 0.01), 0.011, edge, 1), bone)
+
+    def hem(m, length, flare, off):
+        """Lamówka na dole płaszcza."""
+        skirt(m, length, flare, off + 0.008, top=length + 0.045)
+
     if layer == "body":
         skin = mat("c1", 0.78, 0.6, grain=0.08, scale=60)
         cloth = mat("fix", 0.5)
@@ -260,14 +327,19 @@ def build(body, layer):
         shell(pick(lambda i, p: has(i, "pelvis", "thigh") and hip - 0.1 < p[2] < waist + 0.02), 0.006, cloth)
         for e in eyes:
             put(ball((e[0], e[1] - 0.012, e[2]), 0.0095, dark, 2, scale=(1.3, 0.6, 0.8)), "head")
-            put(box((e[0], e[1] - 0.026, e[2] + 0.028), (0.042, 0.012, 0.009), mat("fix", 0.08), bevel=0.003), "head")
 
     elif layer == "outfit_traveler":
         coat = mat("c1", 0.62, grain=0.4); trim = mat("c2", 0.6); leather = mat("fix", 0.45, 0.6, grain=0.45); pants = mat("fix", 0.3, grain=0.35)
         metal = mat("c2", 0.8, 0.35, 0.8)
         shell(pick(lambda i, p: has(i, *TORSO, *ARMS) and p[2] < neck - 0.02), 0.019, coat, noise=0.004)
         shell(pick(lambda i, p: has(i, *LEGS, *FEET) and p[2] < waist), 0.012, pants)
-        shell(pick(lambda i, p: has(i, "calf", *FEET) and p[2] < knee - 0.05), 0.026, leather)
+        shell(pick(lambda i, p: has(i, "calf", *FEET) and p[2] < knee - 0.05), 0.028, leather, relax=4)
+        shell(pick(lambda i, p: has(i, "spine", "clavicle") and waist < p[2] < neck - 0.11), 0.028, mat("fix", 0.36, 0.6, grain=0.5), relax=2)
+        straps(mat("fix", 0.2, 0.5), metal)
+        pauldron(1, leather, metal)
+        hem(trim, knee + 0.06, 0.3, 0.062)
+        for k in range(4):
+            put(ball((0, -0.175, waist + 0.08 + k * 0.065), 0.012, metal, 1), "spine_02")
         shell(pick(lambda i, p: has(i, "lowerarm") and abs(p[0]) > abs(hd["hand_l"][0]) - 0.09), 0.027, leather)
         skirt(coat, knee + 0.06, 0.3, slit=0.03)
         belt(waist + 0.02, leather, metal)
@@ -282,8 +354,10 @@ def build(body, layer):
         shell(pick(lambda i, p: has(i, *TORSO, "thigh", "upperarm") and p[2] < neck - 0.01 and p[2] > hip - 0.12), 0.025, robe)
         shell(pick(lambda i, p: has(i, "lowerarm")), 0.05, robe, noise=0.01)
         shell(pick(lambda i, p: has(i, "lowerarm") and abs(p[0]) > abs(hd["hand_l"][0]) - 0.05), 0.062, trim)
-        shell(pick(lambda i, p: has(i, *FEET)), 0.016, leather)
+        shell(pick(lambda i, p: has(i, *FEET)), 0.018, leather, relax=4)
         skirt(robe, 0.07, 0.75, 0.065)
+        hem(trim, 0.07, 0.75, 0.065)
+        for side in (-1, 1): pauldron(side, leather, gem, 0.9, 2)
         belt(waist + 0.03, trim, gem)
         for s in (-1, 1):
             put(box((s * 0.052, -0.165, (waist + neck) / 2 - 0.02), (0.035, 0.02, neck - waist - 0.08), trim, bevel=0.006), "spine_02")
@@ -294,9 +368,9 @@ def build(body, layer):
     elif layer == "outfit_knight":
         plate = mat("c2", 0.72, 0.28, 0.85, 0.3, 14); tabard = mat("c1", 0.6, grain=0.35); leather = mat("fix", 0.32, grain=0.4); mail = mat("fix", 0.42, 0.45, 0.7, 0.9, 90)
         shell(pick(lambda i, p: has(i, *TORSO, *ARMS, *LEGS) and p[2] < neck), 0.012, mail)
-        shell(pick(lambda i, p: has(i, "spine", "clavicle") and waist + 0.04 < p[2] < neck - 0.035), 0.036, plate)
+        shell(pick(lambda i, p: has(i, "spine", "clavicle") and waist + 0.04 < p[2] < neck - 0.035), 0.036, plate, relax=3)
         shell(pick(lambda i, p: has(i, "lowerarm", *HANDS)), 0.018, plate)
-        shell(pick(lambda i, p: has(i, "calf", *FEET) and p[2] < knee + 0.04), 0.028, plate)
+        shell(pick(lambda i, p: has(i, "calf", *FEET) and p[2] < knee + 0.04), 0.028, plate, relax=4)
         shell(pick(lambda i, p: has(i, "thigh") and knee + 0.05 < p[2] < hip - 0.07), 0.024, plate)
         for s, bone in ((1, "upperarm_l"), (-1, "upperarm_r")):
             c = hd[bone]
@@ -312,13 +386,17 @@ def build(body, layer):
         skirt(mail, hip - 0.16, 0.2, 0.05)
         belt(waist, leather, plate)
         cape(tabard, 0.22, 0.24)
+        straps(leather, plate)
 
     elif layer == "outfit_ranger":
         jacket = mat("c1", 0.55, grain=0.45); trim = mat("c2", 0.55); leather = mat("fix", 0.42, 0.55, grain=0.5); pants = mat("fix", 0.27, grain=0.3)
         shell(pick(lambda i, p: has(i, *TORSO, *ARMS) and p[2] < neck - 0.02), 0.018, jacket)
         shell(pick(lambda i, p: has(i, "spine") and waist < p[2] < neck - 0.09), 0.03, leather)
         shell(pick(lambda i, p: has(i, *LEGS, *FEET) and p[2] < waist), 0.012, pants)
-        shell(pick(lambda i, p: has(i, "calf", *FEET) and p[2] < knee + 0.02), 0.028, leather)
+        shell(pick(lambda i, p: has(i, "calf", *FEET) and p[2] < knee + 0.02), 0.028, leather, relax=4)
+        straps(mat("fix", 0.2, 0.5), trim)
+        pauldron(-1, leather, trim, 1.0, 3)
+        hem(trim, hip - 0.18, 0.25, 0.058)
         shell(pick(lambda i, p: has(i, "lowerarm", *HANDS)), 0.014, leather)
         skirt(jacket, hip - 0.18, 0.25, 0.058, slit=0.035)
         belt(waist + 0.01, leather, trim)
@@ -335,6 +413,9 @@ def build(body, layer):
         style = layer[5:]
         hair = mat("c1", 0.66, 0.55, grain=0.55, scale=55)
         brow = eyes[0][2] + 0.052
+        for e in eyes:
+            side = 1 if e[0] > 0 else -1
+            put(tube((e[0] - side * 0.014, e[1] - 0.022, e[2] + 0.023), (e[0] + side * 0.018, e[1] - 0.016, e[2] + 0.027), 0.0032, 0.0015, mat("c1", 0.4, grain=0.3), 6), "head")
         def scalp(i, p):
             if not has(i, "head", "neck"): return False
             back = p[1] > face_y + 0.085
@@ -410,7 +491,12 @@ def render(layer, out):
     reset(8)
     MATS.clear()
     s = bpy.context.scene
-    lights(3.4, 0.75)
+    lights(3.0, 0.55)
+    # zimne światło z tyłu rysuje krawędzie sylwetki
+    for x, y, power, color in ((-3.0, 2.5, 4.5, (0.6, 0.7, 1.0)), (3.0, 2.0, 2.5, (1.0, 0.65, 0.35))):
+        sun = bpy.data.lights.new("rim", "SUN"); sun.energy = power; sun.color = color
+        o = bpy.data.objects.new("rim", sun); s.collection.objects.link(o)
+        o.rotation_euler = Vector((-x, -y, -1.2)).to_track_quat("-Z", "Y").to_euler()
     body = Body()
     tris = []
     for g in ("body",):
@@ -442,7 +528,7 @@ def render(layer, out):
 
     def shot(mask, w, h):
         mask_mode(mask)
-        s.cycles.samples = 3 if mask else 10
+        s.cycles.samples = 3 if mask else (10 if w < 400 else 20)
         s.render.filepath = os.path.join(tmp, "f.png")
         bpy.ops.render.render(write_still=True)
         return Image.open(s.render.filepath).convert("RGBA").resize((w, h), Image.BOX)
