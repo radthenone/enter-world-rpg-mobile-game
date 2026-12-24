@@ -480,9 +480,11 @@ static func _city(title: String, cx: int, cy: int, style: Dictionary) -> void:
 	GATES.append([o.x + 24, o.y + 16, Vector2(0, 1)])
 	_house("zamek", o.x + 24, o.y + 6.4, "warownia", "Zamek: " + title)
 	var hall: String = style["hall"]
-	_house(hall, o.x + 39, o.y + (15.6 if hall == "katedra" else 16.4), hall, ("Katedra: " if hall == "katedra" else "Ratusz: ") + title)
+	# w części miast ratusz i gildia zamieniają się miejscami
+	var swapped := random.randi() % 2 == 0
+	_house(hall, o.x + (9.5 if swapped else 39.0), o.y + (15.6 if hall == "katedra" else 16.4), hall, ("Katedra: " if hall == "katedra" else "Ratusz: ") + title)
 	_tint = style["home"]
-	_house("gildia", o.x + 9.5, o.y + 16.4, "gildia", "Gildia: " + title)
+	_house("gildia", o.x + (39.0 if swapped else 9.5), o.y + 16.4, "gildia", "Gildia: " + title)
 	_house("karczma", o.x + 14.6, o.y + 26.2, "karczma", "Tawerna: " + title)
 	_house("kuznia", o.x + 35, o.y + 25.6, "kuznia", "Kuźnia: " + title)
 	_add("stajnia", o.x + 6, o.y + 25.6)

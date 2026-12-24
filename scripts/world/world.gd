@@ -79,12 +79,14 @@ void fragment() {
 	// bruk (szary) i ubite drogi (rdzawe) są odśnieżone
 	float warmth = COLOR.r / max(COLOR.b, 0.01);
 	snow *= 1.0 - 0.5 * max(smoothstep(1.12, 1.0, warmth) * (1.0 - water), smoothstep(1.5, 1.8, warmth));
-	COLOR.rgb = mix(COLOR.rgb * land.rgb * 2.0, vec3(0.44, 0.5, 0.6) * (0.72 + light * 1.7), snow);
+	// bruk przejmuje kolor krainy tylko trochę
+	vec3 hue = mix(land.rgb, vec3(dot(land.rgb, vec3(0.3333))), 0.65 * smoothstep(1.12, 1.0, warmth) * (1.0 - water));
+	COLOR.rgb = mix(COLOR.rgb * hue * 2.0, vec3(0.44, 0.5, 0.6) * (0.72 + light * 1.7), snow);
 }
 """
 
-## Odległość od postaci w pikselach, w której kawałek mapy powstaje; zapas chroni przed migotaniem.
-const LOAD_RANGE := Vector2(1250, 980)
+## Kawałek mapy powstaje, gdy jest na ekranie albo tuż za nim. To połowa kawałka i zapas na wysokie budynki.
+const LOAD_MARGIN := Vector2(740, 640)
 const KEEP_EXTRA := Vector2(350, 300)
 
 ## Gotowe opisy rzeczy; zostają w pamięci, więc powrót z wnętrza jest szybki.
@@ -132,8 +134,10 @@ func _refresh(all_now: bool) -> void:
 		place = name_here
 		Travel.place = place
 		place_changed.emit(place)
+	var camera: Camera2D = _player.get_node(^"Camera")
+	var reach := get_viewport_rect().size / 2.0 / camera.zoom + LOAD_MARGIN
 	for key: Vector2i in _loaded.keys():
-		if not _near(key, LOAD_RANGE + KEEP_EXTRA):
+		if not _near(key, reach + KEEP_EXTRA):
 			(_loaded[key] as Node).queue_free()
 			_loaded.erase(key)
 	_waiting.clear()
@@ -141,7 +145,7 @@ func _refresh(all_now: bool) -> void:
 	for y in range(middle.y - 4, middle.y + 5):
 		for x in range(middle.x - 4, middle.x + 5):
 			var key := Vector2i(x, y)
-			if _exists(key) and not _loaded.has(key) and _near(key, LOAD_RANGE):
+			if _exists(key) and not _loaded.has(key) and _near(key, reach):
 				_waiting.append(key)
 	_waiting.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _distance(a) < _distance(b))
 	if all_now:
