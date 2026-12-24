@@ -3,16 +3,19 @@ extends Node
 
 const Iso := preload("iso.gd")
 ## Miejsce (metry jak w town.py), poziom, rodzaje potworów i opcje pierwszego z nich.
+## Potwory stoją w mrocznych strefach (gloom w tools/blender3d/town.py), a bandyci w jasnym lesie.
 const CAMPS := [
 	[Vector2(14.5, -13.4), 1, ["szkielet", "szkielet", "szkielet"], {}],
 	[Vector2(20.5, -17.0), 2, ["ghul", "ghul", "szkielet", "szkielet_lucznik"], {}],
 	[Vector2(27.8, -16.6), 3, ["upior", "szkielet", "szkielet"], {"name": "Strażnik grobowca", "size": 1.25, "life": 2.6, "damage": 1.3, "xp": 3.0}],
-	[Vector2(0.5, -27.0), 2, ["wilk", "wilk", "wilk"], {}],
-	[Vector2(12.0, -28.5), 3, ["pajak", "pajak", "pajak"], {}],
+	[Vector2(-5.5, -25.0), 1, ["bandyta", "bandyta"], {}],
+	[Vector2(0.5, -34.5), 2, ["bandyta", "bandyta_lucznik", "bandyta"], {}],
+	[Vector2(16.0, -27.5), 3, ["pajak", "pajak", "pajak"], {}],
 	[Vector2(-16.5, -31.0), 4, ["bandyta", "bandyta", "bandyta_lucznik", "bandyta"], {"name": "Herszt bandytów", "size": 1.15, "life": 2.2, "damage": 1.2, "xp": 2.5}],
-	[Vector2(-1.0, -42.0), 4, ["wilk", "wilk", "pajak", "wilk"], {"name": "Przywódca watahy", "size": 1.3, "life": 2.6, "damage": 1.3, "xp": 3.0, "tint": "ffb090"}],
-	[Vector2(-24.0, -44.0), 5, ["golem"], {}],
-	[Vector2(20.0, -31.5), 6, ["demon"], {"name": "Pan Kamiennego Kręgu", "boss": true, "size": 1.35, "life": 0.45}],
+	[Vector2(-1.0, -43.0), 4, ["wilk", "wilk", "wilk", "wilk"], {"name": "Przywódca watahy", "size": 1.3, "life": 2.6, "damage": 1.3, "xp": 3.0, "tint": "ffb090"}],
+	[Vector2(30.0, -29.0), 4, ["wilk", "wilk", "wilk"], {}],
+	[Vector2(-24.0, -44.5), 5, ["golem"], {}],
+	[Vector2(20.0, -36.5), 6, ["demon"], {"name": "Pan Kamiennego Kręgu", "boss": true, "size": 1.35, "life": 0.45}],
 ]
 const NEAREST := 520.0
 const FARTHEST := 1150.0

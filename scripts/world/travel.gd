@@ -8,6 +8,7 @@ const INTERIOR := "res://scenes/interior.tscn"
 
 ## Główna scena świata. Wersja 3D to osobny eksport z cechą „three_d” (na komputerze: godot --path . -- --3d).
 static var TOWN := TOWN_3D if is_3d() else TOWN_2D
+static var CREATOR := "res://scenes/view3d/creator.tscn" if is_3d() else "res://scenes/creator/character_creator.tscn"
 static var room := ""
 static var place := "Popielny Rynek"
 static var return_position := Vector2.INF

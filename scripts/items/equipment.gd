@@ -122,11 +122,6 @@ func total(stat: String) -> int:
 
 func _fill_with_start() -> void:
 	worn = Items.STARTING[_outfit].duplicate()
-	var index := 0
-	for id: String in Items.ALL:
-		if not worn.values().has(id) and Items.usable(id, _outfit):
-			bag[index] = id
-			index += 1
 
 
 func _commit() -> void:

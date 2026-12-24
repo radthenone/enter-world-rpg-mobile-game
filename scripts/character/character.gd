@@ -73,11 +73,19 @@ func _ready() -> void:
 	_update_frame()
 
 
+## W 3D postać pokazuje Doll, a paczka 3D nie ma arkuszy 2D.
+func _only_logic() -> bool:
+	return not portrait and Travel.is_3d()
+
+
 func apply(appearance: CharacterAppearance) -> void:
+	if _only_logic():
+		return
 	var v := appearance.values
 	var skin: Color = CharacterAppearance.SKIN_COLORS[v["skin"]]
-	var hair_color: Color = CharacterAppearance.HAIR_COLORS[v["hair_color"]]
+	var hair_color: Color = CharacterAppearance.HAIR_COLORS[CharacterAppearance.FLAT_HAIR_COLOR.get(v["hair_color"], v["hair_color"])]
 	var hair: String = CharacterAppearance.HAIR_STYLES[v["hair"]]
+	hair = CharacterAppearance.FLAT_HAIR.get(hair, hair)
 	_dress(_body, "body", skin, skin, LINEN)
 	_dress(_outfit, "outfit_" + CharacterAppearance.OUTFITS[v["outfit"]],
 			CharacterAppearance.PRIMARY_COLORS[v["primary"]],
@@ -90,6 +98,8 @@ func apply(appearance: CharacterAppearance) -> void:
 
 ## Pokazuje założone przedmioty: miejsce na postaci -> id przedmiotu.
 func wear(worn: Dictionary) -> void:
+	if _only_logic():
+		return
 	_worn = worn
 	for slot: String in _gear.keys():
 		if not worn.has(slot):

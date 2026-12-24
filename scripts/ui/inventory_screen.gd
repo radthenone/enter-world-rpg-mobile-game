@@ -17,7 +17,8 @@ const BAG_COLUMNS := 6
 const TURN_STEP := 45.0
 
 var _equipment := Equipment.current()
-var _hero := Character.new()
+## Character w 2D, okienko z postacią (doll_view.gd) w 3D.
+var _hero: CanvasItem
 var _stage := Control.new()
 var _slots := {}
 var _bag: Array[ItemCell] = []
@@ -84,7 +85,14 @@ func _make_hero_panel() -> Control:
 	_stage.gui_input.connect(_on_stage_input)
 	_stage.draw.connect(_draw_stage)
 	_stage.resized.connect(_place_hero)
-	_hero.portrait = true
+	if Travel.is_3d():
+		_hero = (load("res://scripts/view3d/doll_view.gd") as GDScript).new()
+		_hero.call(&"apply", CharacterAppearance.load_saved())
+		_hero.call(&"wear", _equipment.worn)
+		_equipment.changed.connect(func() -> void: _hero.call(&"wear", _equipment.worn))
+	else:
+		_hero = Character.new()
+		_hero.set(&"portrait", true)
 	_stage.add_child(_hero)
 	columns.add_child(_stage)
 	columns.add_child(_make_slots(RIGHT_SLOTS))
@@ -292,15 +300,18 @@ func _on_stage_input(event: InputEvent) -> void:
 		var steps := int(_turn / TURN_STEP)
 		if steps != 0:
 			_turn -= steps * TURN_STEP
-			_hero.direction -= steps
+			_hero.set(&"direction", _hero.get(&"direction") - steps)
 	elif event is InputEventMouseButton:
 		_turn = 0.0
 
 
 func _place_hero() -> void:
+	if _hero is Control:
+		(_hero as Control).set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		return
 	var factor := _stage.size.y / 660.0
-	_hero.scale = Vector2(factor, factor)
-	_hero.position = Vector2(_stage.size.x / 2.0, _stage.size.y - 292.0 * factor)
+	(_hero as Node2D).scale = Vector2(factor, factor)
+	(_hero as Node2D).position = Vector2(_stage.size.x / 2.0, _stage.size.y - 292.0 * factor)
 
 
 func _draw_stage() -> void:
