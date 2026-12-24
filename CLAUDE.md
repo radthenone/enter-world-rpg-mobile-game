@@ -21,6 +21,7 @@ Kod, komentarze, dokumentacja i odpowiedzi są po polsku.
 | mapa, miasta, wnętrza, mieszkańcy, zamki, tawerny, gildie | [docs/swiat.md](docs/swiat.md) |
 | towarzysze, misje, głód, obóz, zapis gry | [docs/druzyna-i-oboz.md](docs/druzyna-i-oboz.md) |
 | lochy, bossowie, łupy | [docs/lochy.md](docs/lochy.md) |
+| zawsze: jak nie marnować tokenów (ciche skrypty, szukanie, obrazy) | [docs/oszczedzanie.md](docs/oszczedzanie.md) |
 | wersja 3D | [docs/3d.md](docs/3d.md) |
 | generowanie grafiki (Blender) i licencje | [docs/grafika.md](docs/grafika.md) |
 | uruchamianie, testy, buildy (web, APK) | [docs/uruchamianie.md](docs/uruchamianie.md) |

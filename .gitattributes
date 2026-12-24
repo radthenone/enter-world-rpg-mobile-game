@@ -1,1 +1,6 @@
 * text=auto eol=lf
+# Generowane pliki: bez treści w `git diff` (jedna linia town.json ma ponad 200 KB).
+*.import -diff
+*.uid -diff
+assets/3d/models/*.json -diff
+tools/blender/makehuman/*.json -diff

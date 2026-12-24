@@ -11,9 +11,11 @@ W chmurowym kontenerze `godotengine.org` bywa zablokowane; działa GitHub:
 Testów automatycznych nie ma. Sprawdzenie:
 
 ```sh
-godot --headless --path . --import
-xvfb-run -a godot --path . --audio-driver Dummy --quit-after 60
+tools/check.sh      # import i krótkie uruchomienie gry 2D
+tools/check.sh 3d   # to samo dla wersji 3D
 ```
+
+Skrypt sam pobiera Godota (albo używa zmiennej `GODOT`), wypisuje tylko błędy, a pełne logi zostawia w `build/logs/`.
 
 - Zrzuty i testy dotyku: `xvfb-run -s "-screen 0 1280x720x24"` z `--resolution 1280x720`
   (w `--headless` dotyk nie trafia w joystick).
@@ -22,6 +24,7 @@ xvfb-run -a godot --path . --audio-driver Dummy --quit-after 60
 ## Przeglądarka
 
 `GODOT=/ścieżka/godot tools/build_web.sh` buduje 2D do `build/web`, z argumentem `3d` wersję 3D do `build/web3d`.
+Log eksportu jest obok (`build/web.log`, `build/web3d.log`), na ekran idą tylko błędy.
 Paczka gry jest dzielona na `pckNN.js`. Obie wersje są publikowane jako osobne artefakty (podmieniaj pliki
 w istniejącym artefakcie, linki są w pamięci projektu). Limity artefaktu: 32 MB na plik i 64 MiB na jedną publikację,
 więc paczkę 3D wysyłaj na raty (najpierw nowe `pckNN`, potem `index.html` i reszta).
