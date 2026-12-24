@@ -180,7 +180,7 @@ func _fits(cell: Vector2) -> bool:
 	for town: Array in WorldMap.TOWNS:
 		if (town[1] as Rect2).grow(FROM_TOWN).has_point(cell):
 			return false
-	for place: Array in WorldMap.PLACES:
+	for place: Array in WorldMap.PLACES + WorldMap.WILDS:
 		if (place[1] as Rect2).grow(FROM_PLACE).has_point(cell):
 			return false
 	for site in sites:

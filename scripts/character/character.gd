@@ -53,6 +53,9 @@ var _helm := ""
 var _worn := {}
 ## Miejsce na postaci -> warstwa założonego przedmiotu.
 var _gear := {}
+var _blow_left := 0.0
+var _blow_time := 1.0
+var _blow_aim := Vector2.DOWN
 
 
 func _ready() -> void:
@@ -151,8 +154,22 @@ func set_motion(velocity: Vector2) -> void:
 	if walking != _walking:
 		_walking = walking
 		_phase = 0.0
-	if walking:
-		direction = roundi((velocity.angle() - PI / 2.0) / (TAU / DIRECTIONS))
+	if walking and _blow_left <= 0.0:
+		_face(velocity)
+
+
+## Cios albo rzucenie czaru w stronę aim, trwa time sekund.
+func attack(aim: Vector2, time: float) -> void:
+	if seated:
+		return
+	_blow_time = maxf(time, 0.1)
+	_blow_left = _blow_time
+	_blow_aim = aim.normalized()
+	_face(aim)
+
+
+func _face(way: Vector2) -> void:
+	direction = roundi((way.angle() - PI / 2.0) / (TAU / DIRECTIONS))
 
 
 func _process(delta: float) -> void:
@@ -160,7 +177,26 @@ func _process(delta: float) -> void:
 		_phase = fposmod(_phase + delta * _speed / PIXELS_PER_CYCLE, 1.0)
 	else:
 		_phase = fposmod(_phase + delta * IDLE_FPS / IDLE_FRAMES, 1.0)
+	if _blow_left > 0.0:
+		_blow_left -= delta
+		_swing()
 	_update_frame()
+
+
+## Zamach do tyłu, szybki wypad w stronę wroga i powrót. Obraca się wokół stóp.
+func _swing() -> void:
+	var part := 1.0 - clampf(_blow_left / _blow_time, 0.0, 1.0)
+	var push := 0.0
+	if part < 0.25:
+		push = -0.4 * part / 0.25
+	elif part < 0.5:
+		push = lerpf(-0.4, 1.0, (part - 0.25) / 0.25)
+	else:
+		push = 1.0 - (part - 0.5) / 0.5
+	var lean := push * 0.2 * _blow_aim.x
+	for sprite: Sprite2D in [_body, _outfit, _hair] + _gear.values():
+		sprite.rotation = lean
+		sprite.position = Vector2(0.0, -CENTER_HEIGHT).rotated(lean) + _blow_aim * push * 12.0
 
 
 func _update_frame() -> void:

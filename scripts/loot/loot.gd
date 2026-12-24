@@ -41,7 +41,8 @@ static func _rarity(level: int) -> int:
 
 static func _gold(parent: Node, at: Vector2, level: int, factor: float) -> void:
 	var piece := LootPiece.new()
-	piece.gold = maxi(1, roundi((2.0 + level * 1.3) * factor * randf_range(0.7, 1.3)))
+	var luck := 1.0 + 0.15 * Hero.current().rank("skarby")
+	piece.gold = maxi(1, roundi((2.0 + level * 1.3) * factor * luck * randf_range(0.7, 1.3)))
 	_place(parent, piece, at)
 
 

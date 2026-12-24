@@ -1,6 +1,6 @@
 class_name DungeonHud
 extends CanvasLayer
-## Interfejs lochu: odkrywana mapka (dotknięcie ją powiększa), napis z poziomem i pasek życia bossa.
+## Interfejs lochu: odkrywana mapka (dotknięcie ją powiększa) i napis z poziomem.
 
 const GOLD := Color("c9a45c")
 const DARK := Color(0.06, 0.04, 0.06, 0.82)
@@ -15,8 +15,6 @@ var dungeon: Dungeon
 
 var _map := Control.new()
 var _big := Control.new()
-var _boss_bar := Control.new()
-var _boss: Monster
 var _title := Label.new()
 var _note := Label.new()
 var _image: Image
@@ -47,17 +45,8 @@ func _ready() -> void:
 	_big.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_big.draw.connect(_draw_big)
 	add_child(_big)
-	_boss_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_boss_bar.offset_left = -230.0
-	_boss_bar.offset_right = 230.0
-	_boss_bar.offset_top = 22.0
-	_boss_bar.offset_bottom = 82.0
-	_boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_boss_bar.visible = false
-	_boss_bar.draw.connect(_draw_boss)
-	add_child(_boss_bar)
-	_prepare_label(_title, 130.0, 46, GOLD)
-	_prepare_label(_note, 190.0, 24, PARCHMENT)
+	_prepare_label(_title, 92.0, 46, GOLD)
+	_prepare_label(_note, 152.0, 24, PARCHMENT)
 	var timer := Timer.new()
 	timer.wait_time = 0.1
 	timer.autostart = true
@@ -65,10 +54,6 @@ func _ready() -> void:
 	add_child(timer)
 	_refresh()
 	_greet()
-
-
-func watch_boss(boss: Monster) -> void:
-	_boss = boss
 
 
 ## Duży napis na środku, który po chwili znika.
@@ -138,10 +123,6 @@ func _refresh() -> void:
 	_map.queue_redraw()
 	if _big.visible:
 		_big.queue_redraw()
-	var fighting := is_instance_valid(_boss) and _boss.fighter.is_alive() and (_boss.target != null or _boss.fighter.life < _boss.fighter.max_life)
-	_boss_bar.visible = fighting
-	if fighting:
-		_boss_bar.queue_redraw()
 
 
 ## Odsłania okolicę: rozchodzi się po podłodze, więc nie zagląda za ściany.
@@ -224,16 +205,6 @@ func _draw_marks(on: Control, to_screen: Transform2D, size: float, fits: Callabl
 	var here := to_screen * _hero()
 	on.draw_circle(here, size + 2.0, Color.BLACK)
 	on.draw_circle(here, size, Color("ffcf5a"))
-
-
-func _draw_boss() -> void:
-	var width := _boss_bar.size.x
-	var bar := Rect2(0, 32, width, 20)
-	_boss_bar.draw_rect(bar.grow(4), DARK)
-	_boss_bar.draw_rect(Rect2(bar.position, Vector2(width * _boss.fighter.life / float(_boss.fighter.max_life), bar.size.y)), Color("a3161c"))
-	_boss_bar.draw_rect(Rect2(bar.position, Vector2(width, 6)), Color(1, 1, 1, 0.12))
-	_boss_bar.draw_rect(bar.grow(4), GOLD, false, 2.0)
-	_text(_boss_bar, Vector2(width / 2.0, 20), "%s  •  %d" % [_boss.title, _boss.level], 22, Color("ffb09a"))
 
 
 func _text(on: Control, at: Vector2, text: String, font_size: int, color: Color) -> void:

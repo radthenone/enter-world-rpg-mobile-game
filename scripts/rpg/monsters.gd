@@ -5,7 +5,8 @@ extends RefCounted
 const ART := "res://assets/monsters/%s.png"
 
 ## Pola: nazwa, grafika, tagi, mnożniki życia i obrażeń, szybkość, skille (pierwszy to podstawowy atak),
-## promień na ziemi, wysokość środka ciała, mnożnik doświadczenia, odcień.
+## promień na ziemi, wysokość środka ciała, mnożnik doświadczenia, odcień,
+## gęstość arkusza (piksele arkusza na piksel świata, gdy inna niż Monster.DENSITY).
 const ALL := {
 	"wilk": {"name": "Wilk", "art": "wilk", "tags": ["bestia"], "life": 0.8, "damage": 0.9, "speed": 165,
 		"skills": ["mon_bite", "mon_leap"], "radius": 15, "chest": 18, "xp": 0.9},
@@ -24,9 +25,9 @@ const ALL := {
 	"bandyta_lucznik": {"name": "Bandyta łucznik", "art": "bandyta", "tags": ["czlowiek"], "life": 0.8, "damage": 1.0,
 		"speed": 115, "skills": ["mon_arrow"], "radius": 13, "chest": 32, "xp": 1.1, "tint": "b8c8a0"},
 	"golem": {"name": "Golem", "art": "golem", "tags": ["zywiol"], "life": 3.0, "damage": 1.6, "speed": 70,
-		"skills": ["mon_smash", "mon_slam"], "radius": 26, "chest": 44, "xp": 2.6},
+		"skills": ["mon_smash", "mon_slam"], "radius": 26, "chest": 44, "xp": 2.6, "density": 1.4},
 	"demon": {"name": "Demon", "art": "demon", "tags": ["demon"], "life": 2.0, "damage": 1.5, "speed": 125,
-		"skills": ["mon_smash", "mon_volley"], "radius": 22, "chest": 48, "xp": 2.2},
+		"skills": ["mon_smash", "mon_volley"], "radius": 22, "chest": 48, "xp": 2.2, "density": 1.25},
 }
 
 

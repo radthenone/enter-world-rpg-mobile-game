@@ -449,7 +449,6 @@ func _add_boss() -> void:
 	options["zone"] = "loch"
 	var boss := Monster.spawn(self, _run.active["boss_kind"], _run.monster_level(), spot(level.boss), options)
 	Atmosphere.light(boss, Vector2(0, -50), Color(options["tint"]), 0.9, 1.8)
-	_hud.watch_boss(boss)
 	boss.died.connect(_on_boss_died)
 
 
