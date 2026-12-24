@@ -54,16 +54,20 @@ static func load_saved(outfit := "traveler", path := SAVE_PATH) -> Equipment:
 	if saved_bag is Array:
 		for i in mini(saved_bag.size(), BAG_SIZE):
 			var id: Variant = saved_bag[i]
-			if id is String and Items.ALL.has(id) and not seen.has(id) and Items.usable(id, outfit):
+			if id is String and Items.ALL.has(id) and not seen.has(id):
 				result.bag[i] = id
 				seen[id] = true
 	return result
 
 
+func can_wear(id: String) -> bool:
+	return Items.usable(id, _outfit)
+
+
 ## Zakłada przedmiot z kratki plecaka. To, co było na postaci, trafia do tej samej kratki.
 func equip(index: int) -> void:
 	var id := bag[index]
-	if id.is_empty():
+	if id.is_empty() or not Items.usable(id, _outfit):
 		return
 	var slot := Items.slot_of(id)
 	bag[index] = worn.get(slot, "")
@@ -83,6 +87,16 @@ func unequip(slot: String, index := -1) -> int:
 	worn.erase(slot)
 	_commit()
 	return index
+
+
+## Wkłada rzecz do pierwszej wolnej kratki. Zwraca false, gdy plecak jest pełny.
+func add(id: String) -> bool:
+	var index := bag.find("")
+	if index < 0:
+		return false
+	bag[index] = id
+	_commit()
+	return true
 
 
 ## Zamienia miejscami dwie kratki plecaka.

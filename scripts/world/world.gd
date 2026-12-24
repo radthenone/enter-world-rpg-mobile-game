@@ -23,9 +23,13 @@ const SIZE := {
 	"namiot": Vector2(0.65, 0.55), "sieci": Vector2(0.65, 0.08), "lodz": Vector2.ZERO, "molo": Vector2.ZERO,
 	"most_x": Vector2.ZERO, "most_y": Vector2.ZERO, "skala_1": Vector2(0.85, 0.85), "skala_2": Vector2(0.85, 0.85),
 	"skala_3": Vector2(0.55, 0.55), "sosna_snieg": Vector2(0.15, 0.15), "brama_slup": Vector2(0.24, 0.24),
+	"zamek": Vector2(3.95, 3.95), "gildia": Vector2(2.05, 2.05), "stajnia": Vector2(1.9, 1.9), "fontanna": Vector2(1.0, 1.0),
+	"wiatrak": Vector2(1.05, 1.05), "luk_bramy_y": Vector2.ZERO, "kamienica_1": Vector2(1.38, 1.38), "kamienica_2": Vector2(1.38, 1.38),
+	"kamienica_3": Vector2(1.38, 1.38), "kamienica_4": Vector2(1.38, 1.38),
 }
 const SCENES := {
-	"karczma": "buildings", "kuznia": "buildings", "dom_fioletowy": "buildings", "drogowskaz": "props", "latarnia": "props",
+	"karczma": "buildings", "kuznia": "buildings", "dom_fioletowy": "buildings", "dom_czerwony": "buildings",
+	"dom_zielony": "buildings", "dom_niebieski": "buildings", "ratusz": "buildings", "drogowskaz": "props", "latarnia": "props",
 	"studnia": "props", "stragan_niebieski": "props", "stragan_czerwony": "props", "beczki": "props", "beczka": "props",
 	"skrzynie": "props", "siano": "props", "lawka": "props", "plot_x": "props", "plot_y": "props", "sosna": "props",
 	"drzewo_1": "props", "drzewo_2": "props", "drzewo_3": "props", "kamien": "props", "krzak": "props",
@@ -36,13 +40,17 @@ const FLAT := ["molo", "most_x", "most_y"]
 ## Rzeczy, które robią się przezroczyste, gdy zasłaniają postać.
 const FADES := ["karczma", "kuznia", "dom_fioletowy", "stragan_niebieski", "stragan_czerwony", "chata_1", "chata_2",
 	"dom_kamienny_1", "dom_kamienny_2", "warownia", "katedra", "baszta", "mur_x", "mur_y", "luk_bramy", "kopalnia",
-	"krypta", "latarnia_morska", "ruina", "skala_1", "skala_2"]
+	"krypta", "latarnia_morska", "ruina", "skala_1", "skala_2",
+	"dom_czerwony", "dom_zielony", "dom_niebieski", "ratusz", "zamek", "gildia", "stajnia", "wiatrak", "luk_bramy_y",
+	"kamienica_1", "kamienica_2", "kamienica_3", "kamienica_4"]
 ## Światła: [przesunięcie w pikselach, kolor, siła, wielkość, czy migocze].
 const LIGHTS := {
 	"latarnia": [Vector2(0, -98), LAMP, 1.1, 1.5, true], "karczma": [Vector2(0, 40), LAMP, 0.55, 1.5, false],
 	"kuznia": [Vector2(-134, 30), FIRE, 1.5, 1.3, true], "chata_1": [Vector2(0, 40), LAMP, 0.5, 1.4, false],
 	"chata_2": [Vector2(0, 40), LAMP, 0.5, 1.4, false], "dom_kamienny_1": [Vector2(0, 40), LAMP, 0.5, 1.4, false],
 	"dom_kamienny_2": [Vector2(0, 40), LAMP, 0.5, 1.4, false], "dom_fioletowy": [Vector2(0, 40), LAMP, 0.5, 1.4, false],
+	"zamek": [Vector2(-125, 130), LAMP, 1.0, 2.6, false], "gildia": [Vector2(-60, 60), LAMP, 0.7, 1.7, false],
+	"ratusz": [Vector2(-60, 60), LAMP, 0.6, 1.6, false], "stajnia": [Vector2(-60, 60), LAMP, 0.45, 1.3, false],
 	"warownia": [Vector2(-60, 70), LAMP, 0.7, 2.0, false], "katedra": [Vector2(-70, 70), Color(0.75, 0.6, 1.0), 0.9, 2.4, false],
 	"latarnia_morska": [Vector2(0, -235), LAMP, 1.6, 3.4, true], "kopalnia": [Vector2(-20, 20), FIRE, 0.9, 1.2, true],
 	"pomnik": [Vector2(0, 0), FIRE, 0.9, 1.0, true], "ognisko": [Vector2(0, -12), FIRE, 1.6, 1.8, true],
@@ -68,21 +76,29 @@ void fragment() {
 	float water = smoothstep(1.3, 1.9, COLOR.b / max(COLOR.r, 0.01));
 	COLOR.rgb *= 1.0 + water * (0.75 + 0.3 * sin(TIME * 1.3 + cell.x * 2.1 + sin(cell.y * 1.7 + TIME * 0.6)));
 	snow *= 1.0 - water;
-	COLOR.rgb = mix(COLOR.rgb * land.rgb * 2.0, vec3(0.44, 0.5, 0.6) * (0.72 + light * 1.7), snow);
+	// bruk (szary) i ubite drogi (rdzawe) są odśnieżone
+	float warmth = COLOR.r / max(COLOR.b, 0.01);
+	snow *= 1.0 - 0.5 * max(smoothstep(1.12, 1.0, warmth) * (1.0 - water), smoothstep(1.5, 1.8, warmth));
+	// bruk przejmuje kolor krainy tylko trochę
+	vec3 hue = mix(land.rgb, vec3(dot(land.rgb, vec3(0.3333))), 0.65 * smoothstep(1.12, 1.0, warmth) * (1.0 - water));
+	COLOR.rgb = mix(COLOR.rgb * hue * 2.0, vec3(0.44, 0.5, 0.6) * (0.72 + light * 1.7), snow);
 }
 """
 
-## Odległość od postaci w pikselach, w której kawałek mapy powstaje; zapas chroni przed migotaniem.
-const LOAD_RANGE := Vector2(1450, 1080)
+## Kawałek mapy powstaje, gdy jest na ekranie albo tuż za nim. To połowa kawałka i zapas na wysokie budynki.
+const LOAD_MARGIN := Vector2(740, 640)
 const KEEP_EXTRA := Vector2(350, 300)
 
 ## Gotowe opisy rzeczy; zostają w pamięci, więc powrót z wnętrza jest szybki.
 static var _kinds := {}
 static var _lands: ImageTexture
+static var _offsets := {}
 
 var place := ""
 
 var _loaded := {}
+var _tiles: TileSet
+var _ground_look: ShaderMaterial
 var _waiting: Array[Vector2i] = []
 var _last_check := Vector2.INF
 
@@ -92,7 +108,7 @@ var _last_check := Vector2.INF
 func _ready() -> void:
 	y_sort_enabled = true
 	WorldMap.build()
-	_add_ground()
+	_prepare_ground()
 	_add_border()
 	_refresh.call_deferred(true)
 
@@ -119,8 +135,10 @@ func _refresh(all_now: bool) -> void:
 		place = name_here
 		Travel.place = place
 		place_changed.emit(place)
+	var camera: Camera2D = _player.get_node(^"Camera")
+	var reach := get_viewport_rect().size / 2.0 / camera.zoom + LOAD_MARGIN
 	for key: Vector2i in _loaded.keys():
-		if not _near(key, LOAD_RANGE + KEEP_EXTRA):
+		if not _near(key, reach + KEEP_EXTRA):
 			(_loaded[key] as Node).queue_free()
 			_loaded.erase(key)
 	_waiting.clear()
@@ -128,13 +146,17 @@ func _refresh(all_now: bool) -> void:
 	for y in range(middle.y - 4, middle.y + 5):
 		for x in range(middle.x - 4, middle.x + 5):
 			var key := Vector2i(x, y)
-			if WorldMap.chunks.has(key) and not _loaded.has(key) and _near(key, LOAD_RANGE):
+			if _exists(key) and not _loaded.has(key) and _near(key, reach):
 				_waiting.append(key)
 	_waiting.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _distance(a) < _distance(b))
 	if all_now:
 		for key in _waiting:
 			_build(key)
 		_waiting.clear()
+
+
+func _exists(key: Vector2i) -> bool:
+	return Rect2i(key * WorldMap.CHUNK, Vector2i(WorldMap.CHUNK, WorldMap.CHUNK)).intersects(WorldMap.FULL)
 
 
 func _chunk_centre(key: Vector2i) -> Vector2:
@@ -150,34 +172,26 @@ func _near(key: Vector2i, limit: Vector2) -> bool:
 	return away.x < limit.x and away.y < limit.y
 
 
-func _add_ground() -> void:
-	var tiles: TileSet = TILES.duplicate(true)
-	var source: TileSetAtlasSource = tiles.get_source(0)
+func _prepare_ground() -> void:
+	_tiles = TILES.duplicate(true)
+	var source: TileSetAtlasSource = _tiles.get_source(0)
 	# woda pod mostem i pomostem nie zatrzymuje postaci
 	for mask in 16:
 		source.create_alternative_tile(_tile(40 + mask), 1)
+	_ground_look = _ground_material()
+
+
+## Podłoże jednego kawałka mapy.
+func _ground(key: Vector2i) -> TileMapLayer:
 	var ground := TileMapLayer.new()
-	ground.name = "Ground"
-	ground.z_index = -1
+	ground.z_index = -2
 	ground.position = Vector2(-64, 0)
 	ground.scale = Vector2(0.5, 0.5)
-	ground.rendering_quadrant_size = 8
-	ground.tile_set = tiles
-	ground.material = _ground_material()
-	var decks := {}
-	for key: Vector2i in WorldMap.chunks:
-		for item: Array in WorldMap.chunks[key]:
-			match item[0]:
-				"molo":
-					decks[Vector2i(floori(item[1]), floori(item[2]))] = true
-				"most_x", "most_y":
-					var half := Vector2(2, 1) if item[0] == "most_x" else Vector2(1, 2)
-					for x in range(int(item[1] - half.x), int(item[1] + half.x)):
-						for y in range(int(item[2] - half.y), int(item[2] + half.y)):
-							decks[Vector2i(x, y)] = true
-	var full := WorldMap.FULL
-	for y in range(full.position.y, full.end.y):
-		for x in range(full.position.x, full.end.x):
+	ground.tile_set = _tiles
+	ground.material = _ground_look
+	var area := Rect2i(key * WorldMap.CHUNK, Vector2i(WorldMap.CHUNK, WorldMap.CHUNK)).intersection(WorldMap.FULL)
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
 			var cell := Vector2i(x, y)
 			if WorldMap.HOME.has_point(cell):
 				continue
@@ -188,8 +202,8 @@ func _add_ground() -> void:
 				if kind != WorldMap.FIELD:
 					var base: int = {WorldMap.COBBLE: 8, WorldMap.DIRT: 24, WorldMap.WATER: 40}[kind]
 					index = base + _mask(x, y, kind == WorldMap.WATER)
-			ground.set_cell(cell, 0, _tile(index), 1 if kind == WorldMap.WATER and decks.has(cell) else 0)
-	add_child(ground)
+			ground.set_cell(cell, 0, _tile(index), 1 if kind == WorldMap.WATER and WorldMap.decks.has(cell) else 0)
+	return ground
 
 
 static func _tile(index: int) -> Vector2i:
@@ -215,20 +229,21 @@ static func _mask(x: int, y: int, water: bool) -> int:
 func _ground_material() -> ShaderMaterial:
 	var full := WorldMap.FULL
 	if _lands == null:
-		var image := Image.create_empty(full.size.x, full.size.y, false, Image.FORMAT_RGBA8)
+		# jeden piksel na 4 kafelki wystarcza, bo krainy przechodzą w siebie łagodnie
+		var image := Image.create_empty(full.size.x / 4, full.size.y / 4, false, Image.FORMAT_RGBA8)
 		var tint := FastNoiseLite.new()
 		tint.seed = 9
 		tint.frequency = 0.05
-		for y in full.size.y:
-			for x in full.size.x:
-				var cx := x + full.position.x
-				var cy := y + full.position.y
+		for y in image.get_height():
+			for x in image.get_width():
+				var cx := x * 4 + 2 + full.position.x
+				var cy := y * 4 + 2 + full.position.y
 				var shade := 0.5 + tint.get_noise_2d(cx, cy) * 0.12
-				var color := Color(shade, shade, shade).lerp(Color(0.38, 0.47, 0.46), WorldMap.swamp(cx, cy))
+				var color := (Color(shade, shade, shade) * WorldMap.land_tint(cx, cy)).lerp(Color(0.38, 0.47, 0.46), WorldMap.swamp(cx, cy))
 				# wokół Popielnego Rynku podłoże ma zwykły kolor, żeby nie było widać szwu
 				var gap := maxf(maxf(-cx, cx - 21.0), maxf(-cy, cy - 21.0))
-				color = Color(0.5, 0.5, 0.5).lerp(color, clampf(gap / 6.0, 0.0, 1.0))
-				color.a = WorldMap.snow(cx, cy) * (0.5 if WorldMap.at(cx, cy) != WorldMap.SOIL else 0.9)
+				color = Color(0.5, 0.5, 0.5).lerp(color, clampf((gap - 3.0) / 8.0, 0.0, 1.0))
+				color.a = WorldMap.snow(cx, cy) * 0.9
 				image.set_pixel(x, y, color)
 		_lands = ImageTexture.create_from_image(image)
 	var shader := Shader.new()
@@ -262,6 +277,13 @@ static func _collision(points: PackedVector2Array) -> CollisionPolygon2D:
 	return shape
 
 
+## Przesunięcie grafiki z assets/world względem punktu na ziemi.
+static func art_offset(name_: String) -> Vector2:
+	if _offsets.is_empty():
+		_offsets = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/offsets.json"))
+	return Vector2(_offsets[name_][0], _offsets[name_][1])
+
+
 ## Opis rodzaju: tekstura, przesunięcie i kształty kolizji. Wspólny z rzeczami ze scen miasteczka.
 static func _kind(name_: String) -> Dictionary:
 	if _kinds.has(name_):
@@ -279,6 +301,8 @@ static func _kind(name_: String) -> Dictionary:
 		var offsets: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/offsets.json"))
 		result["texture"] = load(ART % name_)
 		result["offset"] = Vector2(offsets[name_][0], offsets[name_][1])
+		if offsets[name_].size() > 2:
+			result["density"] = offsets[name_][2]
 		var half: Vector2 = SIZE[name_]
 		if half != Vector2.ZERO:
 			result["shapes"].append(_box(Vector2.ZERO, half))
@@ -293,15 +317,17 @@ static func _kind(name_: String) -> Dictionary:
 func _build(key: Vector2i) -> void:
 	var chunk := Node2D.new()
 	chunk.y_sort_enabled = true
+	chunk.add_child(_ground(key))
 	var walls := StaticBody2D.new()
-	for item: Array in WorldMap.chunks[key]:
+	for item: Array in WorldMap.items(key):
 		var name_: String = item[0]
 		var kind := _kind(name_)
 		var spot := Travel.iso(item[1], item[2])
 		var sprite := Sprite2D.new()
 		sprite.texture = kind["texture"]
 		sprite.centered = false
-		sprite.scale = Vector2(0.5, 0.5)
+		sprite.scale = Vector2(0.5, 0.5) / float(kind.get("density", 1.0))
+		sprite.modulate = item[3]
 		sprite.offset = kind["offset"]
 		if name_ in FADES:
 			var building := Building.new()

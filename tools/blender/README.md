@@ -9,6 +9,9 @@ uv venv -p 3.13 /tmp/bl && uv pip install -p /tmp/bl/bin/python bpy numpy pillow
 /tmp/bl/bin/python tools/blender/ground.py assets/tiles/podloze.png
 /tmp/bl/bin/python tools/blender/characters.py assets/characters   # warstwy postaci (długo)
 /tmp/bl/bin/python tools/blender/equipment.py assets/equipment    # przedmioty, zawsze po zmianie postaci
+/tmp/bl/bin/python tools/blender/poses.py                         # siedząca poza postaci i przedmiotów, też po zmianie postaci
+/tmp/bl/bin/python tools/blender/camp.py /tmp/camp                # śpiwory, kociołek i kłoda
+/tmp/bl/bin/python tools/blender/npc.py assets/npc                # mieszkańcy, konie i pojazdy (ok. 10 min przy 4 procesach)
 ```
 
 Renderowanie działa na samym procesorze. Kilka procesów naraz (po jednej nazwie) skraca czas.
@@ -27,3 +30,9 @@ Renderowanie działa na samym procesorze. Kilka procesów naraz (po jednej nazwi
 ale arkusze są przycięte do wspólnego prostokąta. Plik `<model>.json` mówi, gdzie wycinek leży w pełnej klatce
 (x, y, szerokość, wysokość). Nowy przedmiot w innych kolorach nie wymaga renderowania, wystarczy wpis w
 `scripts/items/items.gd`.
+
+## Mieszkańcy, konie i pojazdy
+
+`npc.py` używa ciała i strojów z `characters.py`, ale każdy NPC to jeden arkusz z gotowymi kolorami, więc gra
+rysuje go jednym duszkiem. Wygląd ludzi opisuje słownik `PEOPLE`, a konie i pojazdy `OTHERS`.
+Układ klatek opisuje początek pliku. Nowe arkusze importujemy jako lossy (`compress/mode=1`).

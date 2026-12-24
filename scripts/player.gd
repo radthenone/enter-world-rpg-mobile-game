@@ -13,6 +13,17 @@ const VERTICAL_RATIO := 0.7
 const DASH_BOOST := 2.4
 const DASH_TIME := 0.22
 const DASH_COOLDOWN := 1.2
+## Siedzący jest zawsze rysowany przed stołkiem lub kłodą, więc jego węzeł stoi trochę bliżej kamery.
+const SEAT_FRONT := Vector2(0, 13)
+
+signal stood_up
+
+## Siedzi na stołku albo przy ognisku. Ruch joystickiem wstaje.
+var seated := false
+
+var _stand_at := Vector2.ZERO
+## Życie, mana, skille i obrażenia.
+var fighter: HeroFighter
 
 var _dash_left := 0.0
 var _cooldown_left := 0.0
@@ -22,6 +33,9 @@ var _cooldown_left := 0.0
 
 func _ready() -> void:
 	add_to_group(&"player")
+	fighter = HeroFighter.new()
+	fighter.visual = _visual
+	add_child(fighter)
 
 
 func can_dash() -> bool:
@@ -31,16 +45,53 @@ func can_dash() -> bool:
 func dash() -> void:
 	if can_dash():
 		_dash_left = DASH_TIME
-		_cooldown_left = DASH_COOLDOWN
+		_cooldown_left = DASH_COOLDOWN * Adventure.current().cooldown_factor()
+
+
+## Siada w podanym miejscu, zwrócony w stronę direction (0-7, jak w Character).
+func sit(at: Vector2, direction: int) -> void:
+	if not seated:
+		_stand_at = position
+	seated = true
+	velocity = Vector2.ZERO
+	position = at + SEAT_FRONT
+	reset_physics_interpolation()
+	_visual.call(&"set_motion", Vector2.ZERO)
+	_visual.set(&"seated", true)
+	_visual.set(&"direction", direction)
+	_visual.position = seat_offset(direction)
+
+
+func stand() -> void:
+	if not seated:
+		return
+	seated = false
+	_visual.set(&"seated", false)
+	_visual.position = Vector2.ZERO
+	position = _stand_at
+	reset_physics_interpolation()
+	stood_up.emit()
+
+
+## Przesunięcie wyglądu względem SEAT_FRONT: stopy są przed stołkiem, a biodra nad nim.
+static func seat_offset(direction: int) -> Vector2:
+	var angle := direction * TAU / 8.0 + PI / 2.0
+	return Vector2(cos(angle) * 13.0, sin(angle) * 6.5) - SEAT_FRONT
 
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	velocity = input * _speed_towards(input)
+	if seated:
+		if input.length() > 0.4:
+			stand()
+		return
+	velocity = input * _speed_towards(input) * Adventure.current().speed_factor() * Survival.current().speed_factor()
 	if _dash_left > 0.0:
 		velocity *= DASH_BOOST
 	_dash_left -= delta
 	_cooldown_left -= delta
+	fighter.look(input)
+	velocity = fighter.motion(velocity)
 	move_and_slide()
 	_visual.call(&"set_motion", velocity)
 

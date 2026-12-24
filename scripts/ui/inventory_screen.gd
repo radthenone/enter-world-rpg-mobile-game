@@ -247,6 +247,9 @@ func _show_details() -> void:
 	_name.add_theme_color_override("font_color", Items.RARITY_COLORS[data["rarity"]])
 	_kind.text = "%s, jakość %s" % [Items.SLOT_NAMES[data["slot"]], Items.RARITY_NAMES[data["rarity"]]]
 	_action.text = "Załóż" if from_bag else "Zdejmij"
+	if from_bag and not _equipment.can_wear(id):
+		_action.visible = false
+		_kind.text += ". Nie dla tej postaci."
 	var worn: String = _equipment.worn.get(data["slot"], "") if from_bag else ""
 	var worn_stats: Dictionary = Items.ALL[worn]["stats"] if not worn.is_empty() else {}
 	var parts := PackedStringArray()
