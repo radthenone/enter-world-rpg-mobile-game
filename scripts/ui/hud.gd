@@ -29,10 +29,24 @@ func _ready() -> void:
 	look.offset_top = 252.0
 	look.offset_right = -24.0
 	look.offset_bottom = 316.0
+	var gear: Button = $Gear
+	_style(gear, 12)
+	gear.pressed.connect(open_inventory)
 
 
 func _process(_delta: float) -> void:
 	_dash.modulate.a = 1.0 if _player.can_dash() else 0.45
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_I:
+		open_inventory()
+
+
+func open_inventory() -> void:
+	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
+		Input.action_release(action)
+	add_child(InventoryScreen.new())
 
 
 func _toggle_lantern() -> void:
