@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_o6xl0"]
 [ext_resource type="Script" path="res://scripts/town/doors.gd" id="6_tipki"]
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="7_world"]
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_sites.gd" id="9_loch"]
 [ext_resource type="Script" path="res://scripts/npc/crowd.gd" id="8_crowd"]
 [ext_resource type="Script" path="res://scripts/world/wilds.gd" id="9_wilds"]
 [ext_resource type="Script" path="res://scripts/party/gate_watch.gd" id="9_gate"]
@@ -20,6 +21,10 @@ script = ExtResource("7_world")
 
 [node name="Town" type="Node2D" parent="." unique_id=1366911858 instance=ExtResource("1_0wfyh")]
 y_sort_enabled = true
+
+[node name="DungeonSites" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("9_loch")
 
 [node name="Crowd" type="Node2D" parent="."]
 y_sort_enabled = true

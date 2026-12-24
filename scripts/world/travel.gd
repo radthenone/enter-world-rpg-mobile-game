@@ -26,6 +26,11 @@ static func leave(tree: SceneTree) -> void:
 	_change(tree, TOWN)
 
 
+## Przejście do dowolnej innej sceny, np. lochu.
+static func change(tree: SceneTree, scene: String) -> void:
+	_change(tree, scene)
+
+
 ## Z karczmy do wynajętego pokoju i z powrotem.
 static func upstairs(tree: SceneTree) -> void:
 	room = "pokoik"

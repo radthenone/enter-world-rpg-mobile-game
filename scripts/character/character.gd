@@ -95,7 +95,7 @@ func wear(worn: Dictionary) -> void:
 			_gear.erase(slot)
 	var kind := _sheet_kind().trim_suffix("/")
 	for slot: String in worn:
-		var model: String = Items.ALL[worn[slot]]["model"]
+		var model: String = Items.data(worn[slot])["model"]
 		var path := Items.ART + kind + "/" + model + ".png"
 		if not ResourceLoader.exists(path):
 			# np. pierścień, za mały, żeby było go widać, albo broń odłożona przy siadaniu
@@ -126,7 +126,7 @@ func _wear_current() -> void:
 
 
 func _show_hair() -> void:
-	_hair.visible = _has_hair and (_helm.is_empty() or Items.ALL[_helm].has("keeps_hair"))
+	_hair.visible = _has_hair and (_helm.is_empty() or Items.data(_helm).has("keeps_hair"))
 
 
 ## Broń i tarcza są na wierzchu albo pod resztą rzeczy, zależnie od kierunku.

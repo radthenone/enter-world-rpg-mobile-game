@@ -101,9 +101,22 @@ func _draw() -> void:
 		if away.length() > RADIUS - 9.0:
 			at = middle + away.normalized() * (RADIUS - 9.0)
 			_diamond(self, at, 7.0)
+	for site in DungeonRun.current().sites:
+		var at := to_screen * (site["cell"] as Vector2)
+		if at.distance_to(middle) < RADIUS - 12.0:
+			_skull(self, at, 7.0)
 	draw_circle(middle, 7.0, Color.BLACK)
 	draw_circle(middle, 5.0, Color("ffcf5a"))
 	draw_arc(middle, RADIUS, 0, TAU, 64, GOLD, 5.0, true)
+
+
+## Znak wejścia do lochu.
+static func _skull(on: Control, at: Vector2, radius: float) -> void:
+	on.draw_circle(at, radius + 2.5, Color("3a0c0e"))
+	on.draw_circle(at + Vector2(0, -radius * 0.15), radius * 0.8, Color("e6d8c0"))
+	on.draw_rect(Rect2(at + Vector2(-radius * 0.42, radius * 0.3), Vector2(radius * 0.84, radius * 0.6)), Color("e6d8c0"))
+	for side: float in [-1.0, 1.0]:
+		on.draw_circle(at + Vector2(side * radius * 0.33, -radius * 0.05), radius * 0.23, Color("1a0608"))
 
 
 static func _diamond(on: Control, at: Vector2, radius: float) -> void:
@@ -165,6 +178,10 @@ func _draw_big() -> void:
 		var spot := to_screen * (place[1] as Rect2).get_center()
 		_big.draw_circle(spot, 4.0, PARCHMENT)
 		_text(spot + Vector2(0, -9), place[0], 17, Color("b8ab90"))
+	for site in DungeonRun.current().sites:
+		var spot := to_screen * (site["cell"] as Vector2)
+		_skull(_big, spot, 9.0)
+		_text(spot + Vector2(0, 26), "poziom %d" % site["level"], 15, Color("ff9a86"))
 	# cmentarze i pola, na których są potwory
 	for place: Array in WorldMap.WILDS:
 		var spot := to_screen * (place[1] as Rect2).get_center()

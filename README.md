@@ -14,7 +14,8 @@ stroju i dodatków). Wygląd zapisuje się na urządzeniu, a w miasteczku zmieni
 Przycisk **Ekwipunek** (na komputerze klawisz I) otwiera dziesięć miejsc na postaci i plecak na 24 rzeczy.
 Dotknij przedmiotu, żeby zobaczyć statystyki i porównanie, a potem **Załóż** albo **Zdejmij**. Działa też
 drugie dotknięcie i przeciąganie. Rzeczy widać na postaci, a zestaw zapisuje się na urządzeniu.
-Spis przedmiotów jest w `scripts/items/items.gd`. Statystyki liczą się w walce.
+Spis przedmiotów jest w `scripts/items/items.gd`. Statystyki liczą się w walce,
+a rzecz z plecaka można też **rozbić** na złoto.
 
 ## Walka, role i potwory
 
@@ -56,6 +57,20 @@ Ceny, nagrody i zapis postępu są w `scripts/tavern/`.
 
 Kod: `scripts/party/`, `scripts/quests/`, `scripts/camp/`. Siedzące postacie robi `tools/blender/poses.py`,
 rzeczy obozowe `tools/blender/camp.py`.
+
+## Lochy
+
+- Poza miastami, przy drogach, czekają 22 wejścia w losowych miejscach. Na mapie oznacza je czaszka z poziomem potworów.
+  Im dalej od Popielnego Rynku, tym trudniej. Po pokonaniu bossa loch znika, a nowy otwiera się gdzie indziej.
+- Każdy loch ma 11 losowo układanych poziomów i dwa z sześciu wyglądów: krypta, zatopione ruiny, otchłań, jaskinia,
+  lodowa grota, kopalnia. Potwory są silniejsze z każdym poziomem.
+- Poziomy 6 i 10 to strefy spokoju: ogień leczy, można gotować i spać, portal prowadzi na powierzchnię.
+  Po śmierci bohater budzi się w ostatniej z nich, a z mapy można do niej od razu wrócić.
+- Na poziomie 11 jest losowy boss: inny rodzaj, imię i zestaw ataków.
+- Łupy (`scripts/loot/`) to złoto i losowe przedmioty z poziomem i czterema stopniami rzadkości.
+
+Kod: `scripts/dungeon/` (`dungeon_level.gd` układa poziom, `dungeon.gd` go rysuje, `dungeon_run.gd` pamięta wejścia
+i postęp, `dungeon_themes.gd` opisuje wyglądy i bossów). Grafikę robi `tools/blender/dungeon.py`.
 
 ## Sterowanie
 
