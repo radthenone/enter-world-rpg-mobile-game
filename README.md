@@ -4,7 +4,8 @@ Mobilna gra fantasy RPG w widoku 2D izometrycznym, tworzona w Godot.
 
 **Etap 1:** postać, którą można konfigurować, i małe miasteczko. Bez potworów i NPC.
 Jest już miasteczko do zwiedzania (ratusz, karczma, kuźnia, cztery domy, rynek, staw i pole).
-Postać w miasteczku jest na razie **zastępcza**.
+Przy pierwszym uruchomieniu otwiera się **kreator wyglądu** (fryzura, strój, kolory skóry, włosów,
+stroju i dodatków). Wygląd zapisuje się na urządzeniu, a w miasteczku zmienisz go przyciskiem **Wygląd**.
 
 ## Sterowanie
 
@@ -28,7 +29,7 @@ godot --path .            # gra
 
 | Folder | Zawartość |
 | --- | --- |
-| `scenes/` | sceny (`.tscn`), startowa to `main.tscn` |
+| `scenes/` | sceny (`.tscn`), startowa to `boot.tscn`, miasteczko to `main.tscn` |
 | `scripts/` | skrypty GDScript |
 | `assets/characters/` | grafika postaci |
 | `assets/tiles/` | kafelki izometryczne i budynki |
@@ -39,7 +40,9 @@ Pliki `.import` i `.uid` tworzy Godot. Trzeba je commitować razem z plikami, kt
 ## Grafika i licencje
 
 Cała grafika w `assets/` (kafelki, budynki, rekwizyty) powstała na potrzeby tego projektu
-jako pliki SVG, bez cudzych materiałów, i jest objęta tą samą licencją MIT co kod.
+bez cudzych materiałów, i jest objęta tą samą licencją MIT co kod. Kafelki i budynki to pliki SVG,
+a grafikę postaci w `assets/characters/` generuje skrypt opisany w
+[tools/character_renderer](tools/character_renderer/README.md).
 
 ## Ustawienia dla telefonu
 

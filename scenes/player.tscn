@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_g2els"]
-[ext_resource type="Script" path="res://scripts/placeholder_character.gd" id="2_qhqgy"]
+[ext_resource type="PackedScene" path="res://scenes/character/character.tscn" id="2_char"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_dqkch"]
 radius = 18.0
@@ -11,8 +11,7 @@ collision_layer = 2
 motion_mode = 1
 script = ExtResource("1_g2els")
 
-[node name="Visual" type="Node2D" parent="." unique_id=1023511341]
-script = ExtResource("2_qhqgy")
+[node name="Visual" parent="." unique_id=1023511341 instance=ExtResource("2_char")]
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=351167091]
 shape = SubResource("CircleShape2D_dqkch")
