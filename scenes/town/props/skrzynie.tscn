@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/props/skrzynie.svg" id="1_nd6e1"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/skrzynie.png" id="1_nd6e1"]
 
 [node name="Skrzynie" type="StaticBody2D" unique_id=583654935]
 
@@ -8,7 +8,7 @@
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_nd6e1")
 centered = false
-offset = Vector2(-78, -148)
+offset = Vector2(-67, -158)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1232308818]
 polygon = PackedVector2Array(0, -24, 46, 0, 0, 24, -46, 0)

@@ -6,7 +6,7 @@ uniform vec3 color_1 : source_color;
 uniform vec3 color_2 : source_color;
 uniform vec3 color_fixed : source_color;
 
-const vec3 OUTLINE = vec3(0.231, 0.165, 0.149); // #3b2a26
+const vec3 OUTLINE = vec3(0.063, 0.039, 0.055); // #100a0e
 const vec3 SHADE_TINT = vec3(0.62, 0.55, 0.68);
 const vec3 LIT_TINT = vec3(1.10, 1.07, 1.00);
 

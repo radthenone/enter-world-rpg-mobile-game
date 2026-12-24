@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/props/krzak.svg" id="1_pi63t"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/krzak.png" id="1_pi63t"]
 
 [node name="Krzak" type="StaticBody2D" unique_id=1628060253]
 
@@ -8,7 +8,7 @@
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_pi63t")
 centered = false
-offset = Vector2(-82, -90)
+offset = Vector2(-75, -112)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=2056177000]
 polygon = PackedVector2Array(24, 0, 17, 7.8, 0, 11, -17, 7.8, -24, 0, -17, -7.8, 0, -11, 17, -7.8)

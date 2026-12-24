@@ -15,7 +15,9 @@ var _dash: Button
 
 func _ready() -> void:
 	_add_portrait()
-	_add_minimap()
+	if has_node(^"../Town/Buildings"):
+		_add_minimap()
+	_fade_in()
 	_dash = _round_button("Zryw", 150.0, Vector2(-190, -190))
 	_dash.button_down.connect(func() -> void: _player.dash())
 	var lantern := _round_button("Latarnia", 104.0, Vector2(-318, -130))
@@ -69,6 +71,17 @@ func _round_button(text: String, size: float, from_corner: Vector2) -> Button:
 	return button
 
 
+func _fade_in() -> void:
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(black)
+	var tween := black.create_tween()
+	tween.tween_property(black, "color:a", 0.0, 0.5)
+	tween.tween_callback(black.queue_free)
+
+
 func _add_portrait() -> void:
 	var panel := Control.new()
 	panel.position = Vector2(24, 20)
@@ -90,11 +103,11 @@ func _add_portrait() -> void:
 	panel.add_child(clip)
 	var face := Character.new()
 	face.portrait = true
-	face.position = Vector2(40, 118)
-	face.scale = Vector2(0.4, 0.4)
+	face.position = Vector2(40, 156)
+	face.scale = Vector2(0.55, 0.55)
 	clip.add_child(face)
 	var title := Label.new()
-	title.text = "Poziom 1  •  Popielny Rynek"
+	title.text = "Poziom 1  •  " + Travel.place
 	title.position = Vector2(106, 72)
 	title.add_theme_color_override("font_color", PARCHMENT)
 	title.add_theme_color_override("font_outline_color", Color.BLACK)

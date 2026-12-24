@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/props/siano.svg" id="1_buxq0"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/siano.png" id="1_buxq0"]
 
 [node name="Siano" type="StaticBody2D" unique_id=720601975]
 
@@ -8,7 +8,7 @@
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_buxq0")
 centered = false
-offset = Vector2(-88, -128)
+offset = Vector2(-104, -127)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1955025097]
 polygon = PackedVector2Array(-5.12, -21.76, 43.52, 2.56, 5.12, 21.76, -43.52, -2.56)

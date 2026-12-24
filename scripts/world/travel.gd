@@ -1,0 +1,48 @@
+class_name Travel
+extends RefCounted
+## Przechodzenie między miasteczkiem a wnętrzami. Pamięta, gdzie postawić postać.
+
+const TOWN := "res://scenes/main.tscn"
+const INTERIOR := "res://scenes/interior.tscn"
+
+static var room := ""
+static var place := "Popielny Rynek"
+static var return_position := Vector2.INF
+
+
+static func enter(tree: SceneTree, room_name: String, display_name: String, back: Vector2) -> void:
+	room = room_name
+	place = display_name
+	return_position = back
+	_change(tree, INTERIOR)
+
+
+static func leave(tree: SceneTree) -> void:
+	place = "Popielny Rynek"
+	_change(tree, TOWN)
+
+
+static func _change(tree: SceneTree, scene: String) -> void:
+	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
+		Input.action_release(action)
+	tree.change_scene_to_file.call_deferred(scene)
+
+
+## Pozycja na ekranie dla punktu siatki (kafelki).
+static func iso(x: float, y: float) -> Vector2:
+	return Vector2((x - y) * 64.0, (x + y) * 32.0)
+
+
+## Niewidzialne pole, które woła action, gdy postać w nie wejdzie.
+static func trigger(parent: Node, at: Vector2, radius: float, action: Callable) -> void:
+	var area := Area2D.new()
+	area.position = at
+	area.collision_layer = 0
+	area.collision_mask = 2
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = radius
+	shape.shape = circle
+	area.add_child(shape)
+	area.body_entered.connect(func(_body: Node2D) -> void: action.call())
+	parent.add_child(area)

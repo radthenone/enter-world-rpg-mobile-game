@@ -11,7 +11,7 @@ extends StaticBody2D
 const HIDDEN_ALPHA := 0.4
 const FADE_SPEED := 3.0
 ## Słabsze piksele to cień na ziemi, który nie zasłania postaci.
-const SOLID_ALPHA := 0.5
+const SOLID_ALPHA := 0.9
 ## Punkty sylwetki postaci względem jej stóp: kolana, tułów, głowa.
 const BODY_POINTS: Array[Vector2] = [Vector2(0, -20), Vector2(0, -50), Vector2(0, -80)]
 

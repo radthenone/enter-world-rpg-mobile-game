@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/props/lawka.svg" id="1_7rwmc"]
+[ext_resource type="Texture2D" path="res://assets/tiles/props/lawka.png" id="1_7rwmc"]
 
 [node name="Lawka" type="StaticBody2D" unique_id=2060153988]
 
@@ -8,7 +8,7 @@
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_7rwmc")
 centered = false
-offset = Vector2(-78, -86)
+offset = Vector2(-84, -84)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1470726088]
 polygon = PackedVector2Array(-17.92, -17.92, 35.84, 8.96, 17.92, 17.92, -35.84, -8.96)
