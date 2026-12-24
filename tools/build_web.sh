@@ -9,7 +9,16 @@ rm -rf "$out" && mkdir -p "$out"
 "$GODOT" --headless --path . --import
 "$GODOT" --headless --path . --export-release Web "$out/index.html"
 sed "s/PCK_SIZE/$(wc -c <"$out/index.pck")/; s/WASM_SIZE/$(wc -c <"$out/index.wasm")/" web/index.html >"$out/index.html"
-# Strona artefaktu nie podaje plików .pck, więc paczka gry idzie jako base64 w skrypcie.
-printf 'window.PCK_B64="%s";\n' "$(base64 -w0 "$out/index.pck")" >"$out/pck.js"
+# Strona artefaktu nie podaje plików .pck i ma limit 32 MB na plik, więc paczka gry idzie
+# jako base64 w kilku skryptach. Rozmiar części dzieli się przez 3, żeby dały się dekodować osobno.
+split -b 15000000 -d -a 2 "$out/index.pck" "$out/part."
+tags=
+for part in "$out"/part.*; do
+	name="pck${part##*.}.js"
+	printf '(window.PCK_B64 ??= []).push("%s");\n' "$(base64 -w0 "$part")" >"$out/$name"
+	tags="$tags<script src=\"$name\"></script>"
+	rm "$part"
+done
+sed -i "s|<!-- PCK_PARTS -->|$tags|" "$out/index.html"
 rm "$out"/index.pck "$out"/index.png "$out"/index.icon.png "$out"/index.apple-touch-icon.png
 ls -l "$out"
