@@ -730,7 +730,28 @@ def deco_forge(w, d):
             f.box(u, 1.05 + (i % 2) * 0.04, 0.14 if i % 3 else 0.09, 0.09, 0.05, iron(), 0.12)
     wall_torch(n, 6.4); wall_torch(we, 4.6)
 
+def notice_board():
+    """Tablica zleceń gildii."""
+    for x in (-0.55, 0.55): box(P(x, 0, 0.75), (0.08, 0.08, 1.5), wood(), bevel=0.01)
+    box(P(0, 0.02, 0.95), (1.1, 0.05, 0.8), plank("#5a4030"), bevel=0.01)
+    box(P(0, 0.02, 1.42), (1.3, 0.16, 0.07), wood("#3a281d"), bevel=0.015)
+    r = random.Random(17)
+    for i in range(9):
+        x, z = -0.4 + (i % 4) * 0.26 + r.uniform(-.03, .03), 0.75 + (i // 4) * 0.2 + r.uniform(-.03, .03)
+        box(P(x, 0.055, z), (r.uniform(.14, .2), 0.006, r.uniform(.15, .22)), cloth(r.choice(["#c8b88e", "#b8a67c", "#d2c6a4"])), (0, r.uniform(-.12, .12), 0))
+        ball(P(x, 0.065, z + 0.07), 0.014, cloth("#8a1e22"), 1)
+
+def deco_guild(w, d):
+    n, we = walls_of(w, d)
+    for u in (4.5, 5.6): sconce_banner(n, u, 1.7, "#1e3a3a")
+    for u in (2.0, 5.8): sconce_banner(we, u, 1.6, "#1e3a3a")
+    n.box(5.05, 1.75, 0.5, 0.6, 0.05, gold(), 0.07); n.box(5.05, 1.75, 0.38, 0.46, 0.05, cloth("#5a1e22"), 0.09)
+    for u in (2.6, 8.5): wall_torch(n, u)
+    for u in (4.0, 7.4): wall_torch(we, u)
+
 ROOMS = {
+    "pokoj_gildia": lambda: room(9, 8, plaster("#6f6658"), "#3e2a1c", [("w", 0.9), ("w", 4.9)], deco_guild, H=2.9, win=(0.9, 0.5, 1.0)),
+    "pokoj_pokoik": lambda: room(4, 4, plaster("#7d6650"), "#4c3424", [("n", 1.1), ("w", 3.0)]),
     "pokoj_dom": lambda: room(4, 4, plaster("#8a7c68"), "#4c3424", [("n", 3.2), ("w", 2.4)]),
     "pokoj_karczma": lambda: room(9, 8, plaster("#86684c"), "#46301f", [("n", 6.9), ("n", 8.3), ("w", 1.2), ("w", 3.9), ("w", 5.9)], deco_tavern, H=2.7, win=(0.9, 0.46, 0.8)),
     "pokoj_kuznia": lambda: room(7, 6, stone("#514c54"), None, [("w", 3.2)], deco_forge, H=2.5),
@@ -762,7 +783,7 @@ BUILD = {
     "bron": weapons, "kowadlo": lambda: anvil(0, 0), "swiecznik": candelabra,
     "dywan": lambda: rug(1.8, 1.3, "#5a1e22"), "chodnik": lambda: rug(1.1, 3.6, "#4a1a30"),
     "chodnik_dlugi": lambda: rug(1.2, 7.4, "#5a1620"), "filar": lambda: pillar(3.0), "slup": post, "schody": stairs,
-    "oltarz": altar, "lawa": pew, "tron": throne, "zbroja": armor_stand, "koryto": trough, "wegiel": coal, "kuchnia": kitchen,
+    "oltarz": altar, "lawa": pew, "tron": throne, "zbroja": armor_stand, "koryto": trough, "wegiel": coal, "kuchnia": kitchen, "tablica": notice_board,
 }
 BUILD.update(ROOMS)
 
