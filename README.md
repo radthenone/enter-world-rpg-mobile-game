@@ -52,6 +52,10 @@ a grafikę postaci w `assets/characters/` generuje skrypt opisany w
 - Kompresja tekstur ETC2/ASTC, wymagana przy eksporcie na telefony.
 - Mysz udaje dotyk, więc sterowanie można testować na komputerze.
 
+## Wersja w przeglądarce
+
+`GODOT=/ścieżka/do/godot tools/build_web.sh` buduje grę do `build/web`.
+
 ## Testowa wersja na Androida
 
 Gotowy plik do pobrania na telefon: [enter-world-debug.apk](https://github.com/radthenone/enter-world-rpg-mobile-game/releases/download/test-apk/enter-world-debug.apk).

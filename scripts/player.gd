@@ -9,6 +9,13 @@ const SPEED := 190.0
 ## Ruch w pionie ekranu jest wolniejszy, bo w rzucie izometrycznym
 ## ten sam odcinek na ekranie to większa odległość w świecie.
 const VERTICAL_RATIO := 0.7
+## Zryw: krótkie przyspieszenie z przycisku w interfejsie.
+const DASH_BOOST := 2.4
+const DASH_TIME := 0.22
+const DASH_COOLDOWN := 1.2
+
+var _dash_left := 0.0
+var _cooldown_left := 0.0
 
 @onready var _visual: Node2D = $Visual
 
@@ -17,9 +24,23 @@ func _ready() -> void:
 	add_to_group(&"player")
 
 
-func _physics_process(_delta: float) -> void:
+func can_dash() -> bool:
+	return _cooldown_left <= 0.0
+
+
+func dash() -> void:
+	if can_dash():
+		_dash_left = DASH_TIME
+		_cooldown_left = DASH_COOLDOWN
+
+
+func _physics_process(delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	velocity = input * _speed_towards(input)
+	if _dash_left > 0.0:
+		velocity *= DASH_BOOST
+	_dash_left -= delta
+	_cooldown_left -= delta
 	move_and_slide()
 	_visual.call(&"set_motion", velocity)
 

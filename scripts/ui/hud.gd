@@ -1,0 +1,131 @@
+extends CanvasLayer
+## Interfejs w stylu mobilnego ARPG: portret z życiem, mapka i okrągłe przyciski.
+## Życie i mana są na razie ozdobą, bo w grze nie ma jeszcze walki.
+
+const GOLD := Color("c9a45c")
+const DARK := Color(0.06, 0.04, 0.06, 0.82)
+const PARCHMENT := Color("e8dcc0")
+const BLOOD := Color("8f1d22")
+const MANA := Color("24428a")
+
+@onready var _player: Player = $"../Player"
+
+var _dash: Button
+
+
+func _ready() -> void:
+	_add_portrait()
+	_add_minimap()
+	_dash = _round_button("Zryw", 150.0, Vector2(-190, -190))
+	_dash.button_down.connect(func() -> void: _player.dash())
+	var lantern := _round_button("Latarnia", 104.0, Vector2(-318, -130))
+	lantern.pressed.connect(_toggle_lantern)
+	var look: Button = $Wardrobe
+	_style(look, 12)
+	look.offset_left = -204.0
+	look.offset_top = 252.0
+	look.offset_right = -24.0
+	look.offset_bottom = 316.0
+
+
+func _process(_delta: float) -> void:
+	_dash.modulate.a = 1.0 if _player.can_dash() else 0.45
+
+
+func _toggle_lantern() -> void:
+	var light := _player.get_node_or_null(^"HeroLight") as PointLight2D
+	if light:
+		var bright := light.texture_scale < 2.0
+		light.texture_scale = 2.8 if bright else 1.6
+		light.energy = 1.0 if bright else 0.75
+
+
+func _style(button: Button, radius: int) -> void:
+	for state: String in ["normal", "hover", "pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.28, 0.08, 0.08, 0.95) if state == "pressed" else DARK
+		box.border_color = GOLD
+		box.set_border_width_all(4)
+		box.set_corner_radius_all(radius)
+		box.shadow_color = Color(0, 0, 0, 0.6)
+		box.shadow_size = 8
+		button.add_theme_stylebox_override(state, box)
+	for item: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		button.add_theme_color_override(item, PARCHMENT)
+
+
+func _round_button(text: String, size: float, from_corner: Vector2) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 26 if size > 120.0 else 19)
+	_style(button, int(size / 2.0))
+	button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.offset_left = from_corner.x
+	button.offset_top = from_corner.y
+	button.offset_right = from_corner.x + size
+	button.offset_bottom = from_corner.y + size
+	add_child(button)
+	return button
+
+
+func _add_portrait() -> void:
+	var panel := Control.new()
+	panel.position = Vector2(24, 20)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.draw.connect(func() -> void:
+		for bar: Array in [[18.0, 24.0, 260.0, BLOOD], [48.0, 16.0, 210.0, MANA]]:
+			var rect := Rect2(70, bar[0], bar[2], bar[1])
+			panel.draw_rect(rect.grow(3), DARK)
+			panel.draw_rect(rect, bar[3])
+			panel.draw_rect(Rect2(rect.position, Vector2(rect.size.x, rect.size.y * 0.35)), Color(1, 1, 1, 0.16))
+			panel.draw_rect(rect.grow(3), GOLD, false, 2.0)
+		panel.draw_circle(Vector2(48, 48), 48.0, DARK)
+		panel.draw_arc(Vector2(48, 48), 48.0, 0, TAU, 48, GOLD, 5.0, true))
+	add_child(panel)
+	var clip := Control.new()
+	clip.position = Vector2(8, 8)
+	clip.size = Vector2(80, 80)
+	clip.clip_contents = true
+	panel.add_child(clip)
+	var face := Character.new()
+	face.portrait = true
+	face.position = Vector2(40, 118)
+	face.scale = Vector2(0.4, 0.4)
+	clip.add_child(face)
+	var title := Label.new()
+	title.text = "Poziom 1  •  Popielny Rynek"
+	title.position = Vector2(106, 72)
+	title.add_theme_color_override("font_color", PARCHMENT)
+	title.add_theme_color_override("font_outline_color", Color.BLACK)
+	title.add_theme_constant_override("outline_size", 6)
+	title.add_theme_font_size_override("font_size", 20)
+	panel.add_child(title)
+
+
+func _add_minimap() -> void:
+	var map := Control.new()
+	map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	map.offset_left = -224.0
+	map.offset_top = 20.0
+	map.offset_right = -24.0
+	map.offset_bottom = 232.0
+	map.clip_contents = true
+	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var buildings := $"../Town/Buildings".get_children()
+	map.draw.connect(func() -> void:
+		var centre := map.size / 2.0
+		var scale_down := 0.085
+		map.draw_circle(centre, 100.0, DARK)
+		for building: Node2D in buildings:
+			var at := centre + (building.global_position - _player.global_position) * scale_down
+			if at.distance_to(centre) < 88.0:
+				map.draw_rect(Rect2(at - Vector2(9, 6), Vector2(18, 12)), Color("77675c"))
+		map.draw_circle(centre, 5.0, Color("ffcf5a"))
+		map.draw_arc(centre, 100.0, 0, TAU, 64, GOLD, 5.0, true))
+	add_child(map)
+	var timer := Timer.new()
+	timer.wait_time = 0.1
+	timer.autostart = true
+	timer.timeout.connect(map.queue_redraw)
+	add_child(timer)
