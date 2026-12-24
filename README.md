@@ -106,6 +106,7 @@ godot --path .            # gra
 | `assets/tiles/` | kafelki izometryczne i budynki |
 | `assets/interiors/` | pokoje i meble |
 | `assets/ui/` | grafika interfejsu |
+| `assets/3d/` | modele i tekstury wersji 3D |
 
 Pliki `.import` i `.uid` tworzy Godot. Trzeba je commitować razem z plikami, których dotyczą.
 
@@ -123,9 +124,32 @@ MakeHuman na licencji CC0 (`tools/blender/makehuman/LICENSE.md`); stroje i włos
 - Kompresja tekstur ETC2/ASTC, wymagana przy eksporcie na telefony.
 - Mysz udaje dotyk, więc sterowanie można testować na komputerze.
 
-## Próbka 3D
+## Wersja 3D
 
-W `proto3d/` jest osobny projekt: ta sama gra w prawdziwym 3D z modelami z Blendera, do porównania (`proto3d/README.md`).
+Gra przechodzi etapami na 3D z modelami z Blendera. Logika (ruch, walka, skille, łupy, interfejs) jest wspólna
+i dalej liczy wszystko w pikselach rzutu izometrycznego, a `scripts/view3d/` pokazuje to jako scenę 3D z takim samym
+kadrem kamery. Dopóki 3D nie dorówna wersji 2D, są to dwa osobne eksporty.
+
+- Uruchomienie na komputerze: `godot --path . -- --3d`. Paczka przeglądarkowa: `tools/build_web.sh 3d` (do `build/web3d`).
+- `scenes/view3d/town.tscn` i `scripts/view3d/stage.gd`: scena główna. Każdy węzeł 2D z logiki dostaje kukiełkę
+  (`hero_puppet.gd`, `monster_puppet.gd`, `shot_puppet.gd`, `loot_puppet.gd`), a efekty `Fx` trafiają do `spells.gd`.
+- `scripts/view3d/iso.gd` przelicza piksele świata na metry i z powrotem.
+- `scripts/view3d/camps.gd`: gdzie i jakie potwory stoją.
+- Etap 1 (gotowy): rynek z karczmą, cmentarz i las za bramą, Wojownik, osiem potworów, wszystkie skille.
+  Następne etapy: pozostałe role, ekwipunek na postaci, mieszkańcy, duża mapa i miasta, wnętrza, towarzysze i lochy.
+
+Modele i tekstury powstają w `tools/blender3d/` (moduł `bpy` 5.x oraz numpy, scipy i Pillow). Kolejność:
+
+```
+python tools/blender3d/textures.py assets/3d/textures
+python tools/blender3d/hero.py assets/3d/models            # ok. 4 min
+python tools/blender3d/monsters.py assets/3d/models/monsters  # ok. 10 min
+python tools/blender3d/nature.py assets/3d/models assets/3d/textures
+python tools/blender3d/town.py assets/3d/models 64         # ok. 8 min, używa posągu z hero.py
+```
+
+Światło lamp i nieba jest wypalone w kolorach wierzchołków `town.glb` i w `ground_light.png`, więc po zmianie układu
+trzeba puścić `town.py` jeszcze raz. Księżyc świeci na żywo i rzuca ruchome cienie.
 
 ## Wersja w przeglądarce
 

@@ -32,7 +32,7 @@ static func make(castle_town: String, at: Vector2) -> CastleGate:
 func _ready() -> void:
 	# tuż za łukiem bramy, żeby łuk zasłaniał górę kraty
 	position = Travel.iso(spot.x, spot.y) - Vector2(0, 3)
-	_grate.texture = preload("res://assets/world/krata.png")
+	_grate.texture = load("res://assets/world/krata.png")
 	_grate.centered = false
 	_grate.offset = GRATE_OFFSET
 	_grate.scale = Vector2(0.5, 0.5)

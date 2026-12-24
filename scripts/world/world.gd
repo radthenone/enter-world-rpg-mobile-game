@@ -5,7 +5,7 @@ extends Node2D
 
 signal place_changed(place: String)
 
-const TILES := preload("res://assets/tiles/podloze.tres")
+const TILES := "res://assets/tiles/podloze.tres"  # wczytywane przy budowie świata, bo wersja 3D nie ma tego pliku w paczce
 const ART := "res://assets/world/%s.png"
 const FIRE := Color(1.0, 0.55, 0.22)
 const LAMP := Color(1.0, 0.7, 0.38)
@@ -173,7 +173,7 @@ func _near(key: Vector2i, limit: Vector2) -> bool:
 
 
 func _prepare_ground() -> void:
-	_tiles = TILES.duplicate(true)
+	_tiles = (load(TILES) as TileSet).duplicate(true)
 	var source: TileSetAtlasSource = _tiles.get_source(0)
 	# woda pod mostem i pomostem nie zatrzymuje postaci
 	for mask in 16:
