@@ -85,6 +85,16 @@ func unequip(slot: String, index := -1) -> int:
 	return index
 
 
+## Wkłada rzecz do pierwszej wolnej kratki. Zwraca false, gdy plecak jest pełny.
+func add(id: String) -> bool:
+	var index := bag.find("")
+	if index < 0:
+		return false
+	bag[index] = id
+	_commit()
+	return true
+
+
 ## Zamienia miejscami dwie kratki plecaka.
 func move(from: int, to: int) -> void:
 	var id := bag[from]

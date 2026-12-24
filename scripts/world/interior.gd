@@ -127,13 +127,16 @@ func _ready() -> void:
 func _people(room_name: String) -> void:
 	var seats: Array = SEATS.get(room_name, []).duplicate()
 	seats.shuffle()
-	for i in mini(seats.size(), 5 if room_name == "karczma" else 2):
+	var guests := mini(seats.size(), 4 if room_name == "karczma" else 2)
+	for i in guests:
 		var seat: Array = seats[i]
 		var guest := Resident.make("gosc_%d" % (1 + i % 3))
 		guest.seated = true
 		guest.position = Travel.iso(seat[0], seat[1]) + Vector2(0, 0.5)
 		guest.face(NpcSheet.towards(Travel.iso(seat[2] - seat[0], seat[3] - seat[1])))
 		add_child(guest)
+	if room_name == "karczma":
+		_fill_free_seats(seats.slice(guests))
 	match room_name:
 		"karczma":
 			_host("karczmarz", Vector2(2.6, 1.55))
@@ -145,6 +148,50 @@ func _people(room_name: String) -> void:
 			_spot("Zlecenia", Vector2(7.3, 0.7), GuildMenu.open)
 		"pokoik":
 			_spot("Śpij", Vector2(1.15, 1.2), _sleep)
+
+
+## Towarzysze, którzy akurat nie są na misji, siedzą w karczmie. Jedno miejsce zostaje dla gracza.
+func _fill_free_seats(seats: Array) -> void:
+	var team := Roster.current()
+	var here: Array[Companion] = []
+	if team.state != Roster.COMING:
+		here = team.chosen()
+	here.append_array(team.resting())
+	for someone in here:
+		if seats.size() < 3:
+			break
+		var seat: Array = seats.pop_back()
+		var direction := _seat_direction(seat)
+		var figure := Character.new()
+		figure.load_on_ready = false
+		figure.position = Travel.iso(seat[0], seat[1]) + Player.seat_offset(direction)
+		add_child(figure)
+		figure.apply(someone.appearance())
+		figure.wear(Companion.GEAR[someone.progress.class_id])
+		figure.seated = true
+		figure.direction = direction
+		var spot := TalkSpot.make(someone.name, TeamScreen.open.bind(someone.id))
+		spot.position = figure.position
+		add_child(spot)
+	for seat: Array in seats:
+		var spot := TalkSpot.make("Usiądź", Callable())
+		spot.action = _sit.bind(seat, spot)
+		spot.position = Travel.iso(seat[0], seat[1])
+		add_child(spot)
+
+
+func _seat_direction(seat: Array) -> int:
+	return NpcSheet.towards(Travel.iso(seat[2] - seat[0], seat[3] - seat[1]))
+
+
+## Pierwsze dotknięcie siada, następne zamawia coś do stołu.
+func _sit(hud: TalkHud, seat: Array, spot: TalkSpot) -> void:
+	if hud.player.seated:
+		TavernMenu.open(hud)
+		return
+	hud.player.sit(Travel.iso(seat[0], seat[1]), _seat_direction(seat))
+	spot.label = "Zamów"
+	hud.player.stood_up.connect(func() -> void: spot.label = "Usiądź", CONNECT_ONE_SHOT)
 
 
 func _host(look: String, at: Vector2) -> void:
@@ -173,7 +220,9 @@ func _sleep(hud: TalkHud) -> void:
 		return
 	hud.blink(func() -> void:
 		Adventure.current().sleep(Travel.place)
-		hud.say("Poranek", "Wypoczęty! Przez 15 minut Zryw odnawia się dwa razy szybciej."))
+		hud.player.fighter.revive()
+		SavePoint.save("karczma", Travel.return_position)
+		hud.say("Poranek", "Wypoczęty i zdrowy! Przez 15 minut Zryw odnawia się dwa razy szybciej. Gra zapisana."))
 
 
 func _sprite(key: String, path: String) -> Sprite2D:

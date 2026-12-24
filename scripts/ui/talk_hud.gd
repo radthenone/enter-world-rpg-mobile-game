@@ -23,6 +23,7 @@ var _unsaved := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(&"talk_hud")
 	button.visible = false
 	button.pressed.connect(use)
 	_status.position = Vector2(26, 124)
@@ -31,6 +32,10 @@ func _ready() -> void:
 	_status.add_theme_color_override("font_outline_color", Color.BLACK)
 	_status.add_theme_constant_override("outline_size", 6)
 	add_child(_status)
+	var party := PartyHud.new()
+	party.talk = self
+	party.above = _status
+	add_child(party)
 	_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -143,3 +148,4 @@ func _show_status() -> void:
 			text += " (%d z %d)" % [_state.job["progress"], Adventure.NEWS_NEEDED]
 		lines.append(text)
 	_status.text = "\n".join(lines)
+	_status.reset_size()
