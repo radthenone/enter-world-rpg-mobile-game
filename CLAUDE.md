@@ -31,6 +31,7 @@ Kod, komentarze, dokumentacja i odpowiedzi są po polsku.
 
 ## W skrócie
 
+- Szukaj przez `rg -n -M 200 wzór .` (albo `git grep`), nie `grep -r`: generowane pliki mają linie po 200 KB.
 - Start: `godot --path .` (wersja 3D: `godot --path . -- --3d`).
 - Logika (ruch, walka, skille, łupy, interfejs) jest jedna dla 2D i 3D. `scripts/view3d/` tylko ją pokazuje.
 - Pliki `.import` i `.uid` commituj razem z plikami, których dotyczą.
