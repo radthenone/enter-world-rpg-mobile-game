@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import scenery
 from scenery import (P, Face, anvil, barrel, chimney, cloth, crate, glass, gold, iron, plank, plaster, quoins, rock,
-                     roof, stone, walls, wood)
+                     roof, stone, timber, walls, wood)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -397,7 +397,152 @@ def snow_pine():
     try: scenery.pine()
     finally: scenery.material = old
 
+# ---------- duże miasta ----------
+def castle():
+    st = stone("#5d5b65"); top = rock("#6a6871"); h = 3.3
+    l, r = walls(-h, -h, h, h, 0, 2.3, st)
+    for f in (l, r):
+        f.box(f.L / 2, 0.18, f.L + 0.1, 0.36, 0.14, rock("#4d4a52")); f.box(f.L / 2, 2.28, f.L + 0.14, 0.13, 0.16, rock())
+    for u in (1.35, 2.1, 4.5, 5.25):
+        r.window(u, 1.05, 0.22, 0.6, False)
+    crenels(-h, -h, h, h, 2.34, top, 0.4)
+    box(P(0, 0, 2.24), (2 * h - 0.1, 2 * h - 0.1, 0.06), rock("#46454f"))
+    # wieże narożne
+    for x, y in ((-h, -h), (h, -h), (-h, h), (h, h)):
+        a = walls(x - 0.72, y - 0.72, x + 0.72, y + 0.72, 0, 3.9, stone("#63616b"))
+        for f in a:
+            f.window(0.72, 2.7, 0.28, 0.6, False); f.window(0.72, 1.3, 0.2, 0.5, False, lit=False); f.box(0.72, 3.88, 1.6, 0.14, 0.14, rock())
+        crenels(x - 0.72, y - 0.72, x + 0.72, y + 0.72, 3.95, top, 0.36); spire(x, y, 0.62, 4.0, 1.9, "#39455a")
+    # dom bramny
+    g = walls(-1.15, h - 0.5, 1.15, h + 0.45, 0, 3.0, stone("#66646e"))[0]
+    g.arch(1.15, 0, 1.3, 1.95, rock("#85808a"), 0.012); g.door(1.15, 1.05, 1.65)
+    for u in (0.3, 2.0):
+        g.box(u, 1.5, 0.34, 1.35, 0.03, cloth("#6e1a20"), 0.12); g.box(u, 2.2, 0.44, 0.05, 0.05, iron(), 0.13); g.box(u, 1.62, 0.14, 0.14, 0.02, gold(), 0.15)
+    g.window(1.15, 2.15, 0.34, 0.56, False)
+    crenels(-1.15, h - 0.5, 1.15, h + 0.45, 3.0, top, 0.38)
+    # wielki stołp z wieżyczkami i najwyższą wieżą
+    K = walls(-1.95, -1.95, 1.75, 1.45, 2.2, 5.1, stone("#6a6872"))
+    for f in K:
+        for u in (0.75, f.L / 2, f.L - 0.75): f.window(u, 3.0, 0.3, 0.72, False); f.window(u, 4.15, 0.26, 0.52, False)
+        f.box(f.L / 2, 5.08, f.L + 0.16, 0.14, 0.16, rock())
+    crenels(-1.95, -1.95, 1.75, 1.45, 5.15, top, 0.38)
+    roof(-1.55, -1.55, 1.35, 1.05, 5.15, 1.3, "x", "#39455a", 0.1, 5, stone("#6a6872"), 0.14)
+    for x, y in ((1.75, 1.45), (-1.95, 1.45), (1.75, -1.95)):
+        walls(x - 0.34, y - 0.34, x + 0.34, y + 0.34, 2.2, 5.9, stone("#63616b")); spire(x, y, 0.42, 5.9, 1.3, "#39455a")
+    T = walls(-2.2, -2.2, -0.9, -0.9, 5.0, 8.0, stone("#706e78"))
+    for f in T: f.window(0.65, 6.9, 0.3, 0.6, False); f.box(0.65, 7.98, 1.46, 0.14, 0.14, rock())
+    crenels(-2.2, -2.2, -0.9, -0.9, 8.05, top, 0.33); spire(-1.55, -1.55, 0.55, 8.05, 1.9, "#39455a")
+    apex = P(-1.55, -1.55, 9.9)
+    mesh([apex, apex + Vector((0.7, 0, -0.12)), apex + Vector((0.55, 0, -0.27)), apex + Vector((0.7, 0, -0.42)), apex + Vector((0, 0, -0.5))], [(0, 1, 2, 3, 4)], cloth("#7a1c22"))
+
+def guild():
+    x0 = y0 = -2; x1 = y1 = 2
+    l, r = walls(x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05, 0, 1.45, stone("#5f5c64")); quoins(x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05, 0, 1.45, 6)
+    U = walls(x0, y0, x1, y1, 1.45, 2.75, plaster("#7d7264"))
+    for f in U:
+        for i in range(10): f.box(0.12 + (f.L - 0.24) * i / 9, 1.41, 0.09, 0.1, 0.18, wood("#2c1d14"), 0.0)
+        timber(f, 1.45, 2.75, 5, 4)
+        for u in (0.85, 2.0, 3.15): f.window(u, 1.78, 0.4, 0.68)
+    l.door(2.0, 1.0, 1.5)
+    for u in (0.75, 3.25): l.window(u, 0.5, 0.36, 0.66, False)
+    for u in (0.8, 2.0, 3.2): r.window(u, 0.5, 0.36, 0.66, False)
+    roof(x0, y0, x1, y1, 2.75, 1.75, "y", "#2c4238", 0.28, 15, plaster("#7d7264"), 0.12)
+    g = Face("l", x0, y0, x1, y1)
+    # herb gildii: tarcza i skrzyżowane miecze
+    g.box(2.0, 3.3, 0.72, 0.8, 0.08, iron(), 0.06, 0.03); g.box(2.0, 3.3, 0.6, 0.68, 0.1, cloth("#1f5a45"), 0.07, 0.03)
+    for a, b in (((1.62, 2.95), (2.38, 3.68)), ((2.38, 2.95), (1.62, 3.68))): g.beam(a, b, 0.07, material("#b8bcc8", 0.35, 0.1, 20, 0.1, metal=0.9), 0.17)
+    ball(g.p(2.0, 3.31, 0.19), 0.09, gold())
+    for u in (1.2, 2.8):
+        l.box(u, 1.02, 0.3, 1.0, 0.03, cloth("#1f5a45"), 0.14); l.box(u, 1.54, 0.4, 0.05, 0.05, iron(), 0.15); l.box(u, 1.14, 0.12, 0.12, 0.02, gold(), 0.17)
+    # wieżyczka na rogu
+    tube(P(x0, y1, 0), P(x0, y1, 3.5), 0.55, 0.55, stone("#66636c"), 20, smooth=False)
+    tube(P(x0, y1, 3.5), P(x0, y1, 3.62), 0.64, 0.64, rock(), 20, smooth=False)
+    tube(P(x0, y1, 3.62), P(x0, y1, 5.0), 0.66, 0.01, material("#2c4238", 0.7, 0.3, 14, 0.5), 20, smooth=False)
+    tube(P(x0, y1, 4.95), P(x0, y1, 5.4), 0.022, 0.005, iron())
+    for z in (1.0, 2.5):
+        box(P(x0 + 0.02, y1 + 0.56, z), (0.2, 0.05, 0.5), glass()); box(P(x0 + 0.02, y1 + 0.57, z), (0.03, 0.06, 0.5), iron())
+    chimney(1.2, -1.0, 3.0, 4.7, 0.4)
+
+def townhouse(axis, side, plaster_color, roof_color, seed):
+    k = 1.35
+    l, r = walls(-k + 0.08, -k + 0.08, k - 0.08, k - 0.08, 0, 1.2, stone("#625f64")); quoins(-k + 0.08, -k + 0.08, k - 0.08, k - 0.08, 0, 1.2, seed)
+    front, other = (l, r) if side == "l" else (r, l)
+    front.door(front.L * 0.32, 0.62, 1.1); front.window(front.L * 0.74, 0.36, 0.62, 0.62, False)
+    for u in (0.7, other.L - 0.7): other.window(u, 0.38, 0.32, 0.5, False, lit=u > 1)
+    for z0, z1, g in ((1.2, 2.15, 0.0), (2.15, 3.05, 0.08)):
+        U = walls(-k - g, -k - g, k + g, k + g, z0, z1, plaster(plaster_color))
+        for f in U:
+            for i in range(7): f.box(0.1 + (f.L - 0.2) * i / 6, z0 - 0.03, 0.09, 0.1, 0.16, wood("#2c1d14"), 0.0)
+            timber(f, z0, z1, 4, seed)
+            for u in (f.L * 0.27, f.L * 0.73): f.window(u, z0 + 0.24, 0.32, 0.46, True, lit=(int(u * 9) + seed + int(z0)) % 3 != 0)
+    g = k + 0.08
+    roof(-g, -g, g, g, 3.05, 1.7, axis, roof_color, 0.2, seed, plaster(plaster_color), 0.12)
+    f = Face("r" if axis == "x" else "l", -g, -g, g, g)
+    f.window(f.L / 2, 3.35, 0.28, 0.46, False); f.beam((0.4, 3.28), (f.L - 0.4, 3.28), 0.07, wood("#3a281d"))
+    if axis == "x": chimney(-0.7, 0.4, 3.3, 5.0, 0.32)
+    else: chimney(0.4, -0.7, 3.3, 5.0, 0.32)
+
+def stable():
+    x0 = y0 = -1.9; x1 = y1 = 1.9
+    faces = walls(x0, y0, x1, y1, 0, 1.6, wood("#4c4238")); r = random.Random(12)
+    for f in faces:
+        n = 22
+        for i in range(n): f.box(f.L * (i + 0.5) / n, 0.8, f.L / n - 0.012, 1.6, 0.03, plank(r.choice(["#5b4533", "#4b3a2c", "#65503a"])), 0.012, 0.004)
+        for u in (0.06, f.L / 2, f.L - 0.06): f.box(u, 0.8, 0.14, 1.6, 0.12, wood("#33291f"), 0.02)
+    l, rr = faces
+    for u in (0.98, 2.82):    # boksy z otwartymi wrotami
+        l.box(u, 0.66, 1.2, 1.32, 0.02, material("#0d0a09", 0.95, 0.1), 0.045); l.box(u, 0.34, 1.2, 0.1, 0.06, wood("#5a4330"), 0.07); l.box(u, 0.68, 1.2, 0.1, 0.06, wood("#5a4330"), 0.07)
+        l.box(u, 1.36, 1.36, 0.1, 0.1, wood("#33291f"), 0.05)
+        ball(l.p(u, 0.0, 0.3), 0.3, material("#8a7038", 0.95, 0.4, 24, 0.7), 2, 0.12, (1.2, 0.7, 0.6), r)
+    for u in (0.95, 2.85): rr.window(u, 0.7, 0.34, 0.42, True, lit=u < 2)
+    roof(x0, y0, x1, y1, 1.6, 1.5, "x", "#4a3a2a", 0.3, 17, plank("#4b3a2c"), 0.14)
+    g = Face("r", x0, y0, x1, y1); g.box(1.9, 2.15, 0.7, 0.72, 0.04, material("#0d0a09", 0.95, 0.1), 0.02); g.box(1.9, 2.0, 0.6, 0.34, 0.12, material("#8a7038", 0.95, 0.4, 24, 0.7), 0.04)
+    # podkowa
+    for i in range(9):
+        a = math.pi * (i / 9 * 1.5 - 0.25); b = math.pi * ((i + 1) / 9 * 1.5 - 0.25)
+        tube(l.p(1.9 + math.cos(a) * 0.17, 1.52 - math.sin(a) * -0.17, 0.14), l.p(1.9 + math.cos(b) * 0.17, 1.52 - math.sin(b) * -0.17, 0.14), 0.035, 0.035, gold(), 6)
+
+def fountain():
+    water = material("#2f6076", 0.12, 0.25, 7, 0.2)
+    tube(P(0, 0, 0), P(0, 0, 0.12), 1.25, 1.22, rock("#5b5960"), 8, smooth=False)
+    tube(P(0, 0, 0.12), P(0, 0, 0.46), 1.02, 1.05, stone("#6d6a72"), 24, smooth=False); tube(P(0, 0, 0.46), P(0, 0, 0.54), 1.12, 1.12, rock(), 24, smooth=False)
+    tube(P(0, 0, 0.5), P(0, 0, 0.55), 0.93, 0.93, water, 24, smooth=False)
+    tube(P(0, 0, 0.5), P(0, 0, 1.15), 0.17, 0.13, rock("#85828c"), 12); tube(P(0, 0, 1.1), P(0, 0, 1.24), 0.2, 0.5, rock("#77747e"), 18)
+    tube(P(0, 0, 1.21), P(0, 0, 1.25), 0.44, 0.44, water, 18, smooth=False)
+    tube(P(0, 0, 1.2), P(0, 0, 1.62), 0.1, 0.08, rock("#85828c"), 10); ball(P(0, 0, 1.75), 0.17, rock("#908d97"), 3)
+    for i in range(8):
+        a = math.tau * i / 8 + 0.2; c, s_ = math.cos(a), math.sin(a)
+        for t0, t1, z0, z1 in ((0.46, 0.58, 1.24, 1.08), (0.58, 0.66, 1.08, 0.56)): tube(P(c * t0, s_ * t0, z0), P(c * t1, s_ * t1, z1), 0.022, 0.028, emission("#7fb4cc", 0.5), 5)
+
+def windmill():
+    n = 8
+    for i in range(n):
+        tube(P(0, 0, i * 0.4), P(0, 0, i * 0.4 + 0.4), 1.15 - 0.06 * i, 1.09 - 0.06 * i, stone("#77716c") if i < 3 else plaster("#8f8370"), 20, smooth=False)
+    tube(P(0, 0, 3.2), P(0, 0, 4.2), 0.82, 0.02, material("#3d3230", 0.8, 0.3, 14, 0.5), 20, smooth=False)
+    f = Face("l", -0.9, -0.9, 0.9, 1.08); f.box(0.9, 0.55, 0.8, 1.1, 0.24, stone("#77716c"), -0.06); f.door(0.9, 0.56, 1.0)
+    f2 = Face("l", -0.8, -0.8, 0.8, 0.86); f2.window(0.8, 1.9, 0.26, 0.42, False)
+    hub = P(0, 1.12, 3.05); tube(P(0, 0.5, 3.05), hub, 0.09, 0.08, wood(), 10)
+    for k in range(4):
+        a = math.radians(28 + 90 * k); d = Vector((math.cos(a), 0, math.sin(a))); q = Vector((-math.sin(a), 0, math.cos(a)))
+        beam(hub, hub + d * 1.9, 0.07, wood("#4a3626"))
+        for t in range(9): beam(hub + d * (0.45 + t * 0.18), hub + d * (0.45 + t * 0.18) + q * 0.42, 0.025, wood("#5a4330"))
+        beam(hub + d * 0.45 + q * 0.42, hub + d * 1.9 + q * 0.42, 0.03, wood("#5a4330"))
+        mesh([hub + d * 0.5 + q * 0.04, hub + d * 1.86 + q * 0.04, hub + d * 1.86 + q * 0.39, hub + d * 0.5 + q * 0.39], [(0, 1, 2, 3)], cloth("#9c9078"))
+
+def gate_arch_y():
+    """Łuk bramy w murze wzdłuż osi y (przejście wzdłuż x)."""
+    m = stone("#5d5b65")
+    box(P(0, 0, 2.05), (0.6, 2.0, 0.7), m); box(P(0, 0, 2.42), (0.72, 2.0, 0.1), rock())
+    for i in range(5): box(P(0.26, -0.8 + i * 0.4, 2.57), (0.18, 0.22, 0.22), rock("#6a6871"), bevel=0.015)
+    for i in range(9):
+        y = -0.88 + i * 0.22; beam(P(0.1, y, 1.42), P(0.1, y, 1.75), 0.05, iron()); tube(P(0.1, y, 1.42), P(0.1, y, 1.3), 0.03, 0.002, iron(), 4)
+    beam(P(0.1, -1, 1.6), P(0.1, 1, 1.6), 0.05, iron())
+    box(P(0.32, 0, 2.05), (0.03, 0.5, 0.6), cloth("#1f3350")); box(P(0.34, 0, 2.1), (0.02, 0.16, 0.16), gold())
+
 BUILD = {
+    "zamek": castle, "gildia": guild, "stajnia": stable, "fontanna": fountain, "wiatrak": windmill, "luk_bramy_y": gate_arch_y,
+    "kamienica_1": lambda: townhouse("x", "l", "#94866f", "#4a2c2a", 51), "kamienica_2": lambda: townhouse("y", "r", "#8a8580", "#333c4c", 52),
+    "kamienica_3": lambda: townhouse("y", "l", "#8f7a66", "#3f3044", 53), "kamienica_4": lambda: townhouse("x", "r", "#7f8478", "#38423a", 54),
     "chata_1": lambda: hut("x", "l", "#3f4238", 31), "chata_2": lambda: hut("y", "r", "#3a3f46", 32),
     "latarnia_morska": lighthouse, "molo": pier, "lodz": boat, "sieci": nets,
     "dom_kamienny_1": lambda: stone_house("x", "l", 41), "dom_kamienny_2": lambda: stone_house("y", "r", 42),
@@ -426,8 +571,13 @@ def install(src):
     for meta in sorted(glob.glob(os.path.join(src, "*.json"))):
         name = os.path.basename(meta)[:-5]
         ox, oy = json.load(open(meta))["origin"]
-        soften(clean(os.path.join(src, name + ".png"))).save(os.path.join(out, name + ".png"))
+        img = soften(clean(os.path.join(src, name + ".png")))
         offsets[name] = [round(-ox), round(-oy)]
+        if img.width > 1400:    # największe budynki w mniejszej gęstości, żeby oszczędzać pamięć telefonu
+            k = 0.65
+            img = img.resize((round(img.width * k), round(img.height * k)))
+            offsets[name] = [round(-ox * k), round(-oy * k), k]
+        img.save(os.path.join(out, name + ".png"))
     json.dump(offsets, open(os.path.join(out, "offsets.json"), "w"), indent=1)
 
 if __name__ == "__main__":
