@@ -4,6 +4,8 @@
 uv venv -p 3.13 /tmp/bl && uv pip install -p /tmp/bl/bin/python bpy numpy pillow
 /tmp/bl/bin/python tools/blender/scenery.py /tmp/sc        # budynki, rekwizyty, meble, pokoje
 /tmp/bl/bin/python tools/blender/install.py /tmp/sc        # kopiuje do assets/ i ustawia sceny
+/tmp/bl/bin/python tools/blender/world.py /tmp/wr           # miasta i rekwizyty dużej mapy
+/tmp/bl/bin/python tools/blender/world.py --install /tmp/wr # kopiuje je do assets/world
 /tmp/bl/bin/python tools/blender/ground.py assets/tiles/podloze.png
 /tmp/bl/bin/python tools/blender/characters.py assets/characters   # warstwy postaci (długo)
 ```

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Enter World</title>
-<meta name="claude:search" content="Enter World to grywalna w przeglądarce wczesna wersja mobilnego fantasy RPG w widoku izometrycznym. Gracz tworzy wygląd postaci i chodzi po małym miasteczku, sterując joystickiem dotykowym, myszą lub klawiaturą.">
+<meta name="claude:search" content="Enter World to grywalna w przeglądarce wczesna wersja mobilnego fantasy RPG w widoku izometrycznym. Gracz tworzy wygląd postaci i zwiedza dużą mroczną mapę z czterema miastami, sterując joystickiem dotykowym, myszą lub klawiaturą.">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0d0b10;touch-action:none;color:#e8dcc0;font:16px/1.4 system-ui,sans-serif}
@@ -20,12 +20,12 @@ progress{width:min(60%,320px);accent-color:#b08d57}
 <div id="load" class="over"><strong>Enter World</strong><progress id="bar" max="1"></progress><span id="msg">Wczytuję grę…</span></div>
 <div id="turn" class="over" hidden><span>Obróć telefon poziomo.</span><button id="anyway">Graj pionowo</button></div>
 <button id="full" hidden>Pełny ekran</button>
-<script src="pck.js"></script>
+<!-- PCK_PARTS -->
 <script>
-// Paczka gry jest w pck.js jako base64, bo strona artefaktu nie podaje plików .pck.
+// Paczka gry jest w plikach pckNN.js jako base64, bo strona artefaktu nie podaje plików .pck.
 const realFetch = window.fetch.bind(window);
 window.fetch = (input, init) => String(input?.url ?? input).endsWith('index.pck')
-  ? Promise.resolve(new Response(Uint8Array.from(atob(window.PCK_B64), c => c.charCodeAt(0))))
+  ? Promise.resolve(new Response(new Blob(window.PCK_B64.map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0))))))
   : realFetch(input, init);
 </script>
 <script src="index.js"></script>
