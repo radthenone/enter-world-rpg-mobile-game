@@ -3,6 +3,7 @@ shader_type spatial;
 // Alfa wierzchołka mówi, co to jest: 0 zwykłe, 0.25 twarz, 0.35 oczy, 0.6 świecące, 1 metal.
 render_mode unshaded, cull_back, shadows_disabled;
 #include "toon.gdshaderinc"
+#include "dye.gdshaderinc"
 
 uniform sampler2D atlas : source_color, filter_linear_mipmap, hint_default_white;
 uniform vec3 tint = vec3(1.0);
@@ -24,6 +25,8 @@ void vertex() {
 	wnormal = mat3(MODEL_MATRIX) * NORMAL;
 	local = VERTEX;
 	kind = COLOR.a;
+	dyed = pick_dye(UV2.x);
+	UV = pick_uv(UV2.x, UV);
 }
 
 void fragment() {
@@ -40,7 +43,7 @@ void fragment() {
 		discard;
 	}
 	bool face = kind > 0.15 && kind < 0.45;
-	vec3 base = t.rgb * (linear_colors ? pow(COLOR.rgb, vec3(0.4545)) : COLOR.rgb) * tint;
+	vec3 base = t.rgb * (linear_colors ? pow(COLOR.rgb, vec3(0.4545)) : COLOR.rgb) * tint * dyed;
 	base = mix(base, vec3(0.45, 0.68, 0.95), frost * 0.55);
 	vec3 n = normalize(wnormal);
 	float d = dot(n, SUN);

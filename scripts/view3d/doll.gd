@@ -1,6 +1,7 @@
 extends Node3D
 ## Postać anime złożona z części: ciało w stroju roli, twarz, fryzura i to, co trzyma w dłoniach.
-## Wszystkie części są sklejone w jedną siatkę z kolorami w wierzchołkach, więc postać to dwa wywołania rysowania.
+## Wszystkie części są sklejone w jedną siatkę, więc postać to dwa wywołania rysowania. Kolory z kreatora to parametry
+## materiału, dlatego ich zmiana nic nie kosztuje; od nowa skleja się tylko przy innej części albo sylwetce.
 ## Modele robi tools/blender3d/people.py.
 
 const CREATURE := preload("creature.gdshader")
@@ -17,6 +18,9 @@ const HELD := {"sword_wood": "sword_wood", "knife": "knife", "stick": "stick", "
 	"sword": "sword_wood", "axe": "sword_wood", "staff": "stick", "shield_round": "shield_wood", "shield_kite": "shield_wood", "bow": "bow_simple"}
 ## Którym zestawem animacji rusza się postać z tą bronią.
 const STYLES := {"stick": "staff_", "bow_simple": "bow_"}
+
+## Grupa barwienia z modelu -> numer w dye.gdshaderinc.
+const DYES := {"cloth": 1, "skin": 2, "hair": 3, "iris": 4}
 
 static var _library := {}
 static var _made := {}
@@ -41,29 +45,37 @@ func _init() -> void:
 	skin.shader = CREATURE
 	line.shader = OUTLINE
 	skin.next_pass = line
-	var atlas: Texture2D = load(DIR + "heads.png")
-	skin.set_shader_parameter(&"atlas", atlas)
-	skin.set_shader_parameter(&"linear_colors", false)
-	line.set_shader_parameter(&"linear_colors", false)
-	line.set_shader_parameter(&"atlas", atlas)
+	paint(&"atlas", load(DIR + "heads.png"))
+	paint(&"linear_colors", false)
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mesh.extra_cull_margin = 1.5
 	_mesh.material_override = skin
 
 
+## Ustawia parametr postaci i jej konturu.
+func paint(id: StringName, value: Variant) -> void:
+	skin.set_shader_parameter(id, value)
+	line.set_shader_parameter(id, value)
+
+
 ## Ubiera postać. look to CharacterAppearance.values, worn: miejsce -> id przedmiotu.
-func dress(look: Dictionary, worn: Dictionary) -> void:
+## only_head zostawia samą głowę, na miniaturki w kreatorze.
+func dress(look: Dictionary, worn: Dictionary, only_head := false) -> void:
 	_take_rig("f" if look["sex"] == 0 else "m")
 	var role: String = CharacterAppearance.OUTFITS[look["outfit"]]
-	var colors := {
-		"cloth": lively(CharacterAppearance.PRIMARY_COLORS[look["primary"]]),
-		"skin": CharacterAppearance.SKIN_TONES[look["skin"]],
-		"hair": CharacterAppearance.HAIR_TONES[look["hair_color"]],
-		"iris": CharacterAppearance.EYE_COLORS[look["eye_color"]],
+	var dyes := {
+		&"dye_cloth": lively(CharacterAppearance.PRIMARY_COLORS[look["primary"]]), &"dye_skin": CharacterAppearance.SKIN_TONES[look["skin"]],
+		&"dye_hair": CharacterAppearance.HAIR_TONES[look["hair_color"]], &"dye_iris": CharacterAppearance.EYE_COLORS[look["eye_color"]],
 	}
+	for id: StringName in dyes:
+		var color: Color = dyes[id]
+		paint(id, Vector3(color.r, color.g, color.b))
 	var shift: Array = info["iris"][look["eyes"]]
-	var parts := [role, "face_%d" % look["face"]]
+	paint(&"iris_shift", Vector2(shift[0], shift[1]))
+	var parts := ["face_%d" % look["face"]]
 	parts.append_array(HAIR[CharacterAppearance.HAIR_STYLES[look["hair"]]])
+	if not only_head:
+		parts.append(role)
 	style = ""
 	weapon = ""
 	for slot: String in ["weapon", "shield"]:
@@ -74,9 +86,12 @@ func dress(look: Dictionary, worn: Dictionary) -> void:
 			if slot == "weapon":
 				weapon = part
 				style = STYLES.get(part, "")
-	skin.set_shader_parameter(&"ember", EMBER[role])
-	var size := {"build": (look["build"] - 2) / 2.0, "bust": (look["bust"] - 2) / (2.0 if look["bust"] > 2 else 2.8)}
-	_mesh.mesh = _join(parts, colors, size, Vector2(shift[0], shift[1]))
+	paint(&"ember", EMBER[role])
+	var bust: int = look["bust"] - 2
+	var sliders := {"build": (look["build"] - 2) / 2.0, "bust": bust / (2.0 if bust > 0 else 2.8)}
+	if look["mouth"] > 0:
+		sliders["mouth_%d" % look["mouth"]] = 1.0
+	_mesh.mesh = _join(parts, sliders)
 
 
 ## Kolory z kreatora są zrobione pod mroczną wersję 2D. Tu dostają jasność i nasycenie jak w rysunku.
@@ -97,7 +112,10 @@ func _take_rig(sex: String) -> void:
 	anim = _rig.find_children("*", "AnimationPlayer", true, false)[0]
 	if not _info.has(sex):
 		_info[sex] = JSON.parse_string(FileAccess.get_file_as_string(DIR + sex + ".json"))
-		_library[sex] = _read_parts(_rig)
+		_library[sex] = _read_parts(_rig, skeleton)
+		for id: String in anim.get_animation_list():
+			if id.get_slice("_", id.get_slice_count("_") - 1) in ["idle", "walk", "run"]:
+				anim.get_animation(id).loop_mode = Animation.LOOP_LINEAR
 	info = _info[sex]
 	for part: Node in _rig.find_children("*", "MeshInstance3D", true, false):
 		part.free()
@@ -105,13 +123,13 @@ func _take_rig(sex: String) -> void:
 	_mesh.skeleton = NodePath("..")
 
 
-## Część -> [nazwy kości, [[grupa barwienia, tablice siatki, przesunięcia dla suwaków]]].
-static func _read_parts(rig: Node) -> Dictionary:
+## Część -> [[tablice siatki gotowe do sklejania, przesunięcia dla suwaków]].
+static func _read_parts(rig: Node, bones: Skeleton3D) -> Dictionary:
 	var parts := {}
 	for node: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
-		var names := PackedStringArray()
+		var map := PackedInt32Array()
 		for i in node.skin.get_bind_count():
-			names.append(node.skin.get_bind_name(i))
+			map.append(bones.find_bone(node.skin.get_bind_name(i)))
 		var mesh: ArrayMesh = node.mesh
 		var pieces := []
 		for i in mesh.get_surface_count():
@@ -125,79 +143,85 @@ static func _read_parts(rig: Node) -> Dictionary:
 					for v in moved.size():
 						moved[v] -= rest[v]
 				sliders[String(mesh.get_blend_shape_name(k))] = moved
-			pieces.append([mesh.surface_get_material(i).resource_name.trim_prefix("="), arrays, sliders])
-		parts[String(node.name)] = [names, pieces]
+			_prepare(arrays, mesh.surface_get_material(i).resource_name.trim_prefix("="), map)
+			pieces.append([arrays, sliders])
+		parts[String(node.name)] = pieces
 	return parts
 
 
-func _join(parts: Array, colors: Dictionary, size: Dictionary, iris: Vector2) -> ArrayMesh:
-	var key := var_to_str([_sex, parts, colors, size, iris])
+static func _prepare(arrays: Array, group: String, map: PackedInt32Array) -> void:
+	var tints: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	for i in tints.size():
+		var color := tints[i].linear_to_srgb()
+		if group == "ember":
+			color.a = 0.6
+		elif color.a > 0.15 and color.a < 0.3 and group != "skin":
+			color.a = 0.35
+		tints[i] = color
+	arrays[Mesh.ARRAY_COLOR] = tints
+	var ids: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	for i in ids.size():
+		ids[i] = map[ids[i]]
+	arrays[Mesh.ARRAY_BONES] = ids
+	var groups := PackedVector2Array()
+	groups.resize(tints.size())
+	groups.fill(Vector2(DYES.get(group, 0), 0.0))
+	arrays[Mesh.ARRAY_TEX_UV2] = groups
+	if arrays[Mesh.ARRAY_TEX_UV] == null:
+		var blank := PackedVector2Array()
+		blank.resize(tints.size())
+		blank.fill(Vector2.ONE * 0.002)       # biały róg tekstury
+		arrays[Mesh.ARRAY_TEX_UV] = blank
+
+
+func _join(parts: Array, size: Dictionary) -> ArrayMesh:
+	var key := var_to_str([_sex, parts, size])
 	if _made.has(key):
 		return _made[key]
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var tints := PackedColorArray()
 	var uvs := PackedVector2Array()
+	var groups := PackedVector2Array()
 	var bones := PackedInt32Array()
 	var weights := PackedFloat32Array()
 	var order := PackedInt32Array()
 	for id: String in parts:
-		if not _library[_sex].has(id):
-			continue
-		var part: Array = _library[_sex][id]
-		var map := PackedInt32Array()
-		for bone: String in part[0]:
-			map.append(skeleton.find_bone(bone))
-		for piece: Array in part[1]:
-			var group: String = piece[0]
-			var from: Array = piece[1]
-			var color := (colors.get(group, Color.WHITE) as Color)
+		for piece: Array in _library[_sex].get(id, []):
+			var from: Array = piece[0]
 			var start := points.size()
-			var spots: PackedVector3Array = from[Mesh.ARRAY_VERTEX].duplicate()
-			for slider: String in piece[2]:
-				var by: float = size[slider]
+			var spots: PackedVector3Array = from[Mesh.ARRAY_VERTEX]
+			for slider: String in piece[1]:
+				var by: float = size.get(slider, 0.0)
 				if by != 0.0:
-					var moved: PackedVector3Array = piece[2][slider]
+					spots = spots.duplicate()
+					var moved: PackedVector3Array = piece[1][slider]
 					for v in spots.size():
 						spots[v] += moved[v] * by
 			points.append_array(spots)
 			normals.append_array(from[Mesh.ARRAY_NORMAL])
-			for c: Color in from[Mesh.ARRAY_COLOR]:
-				var kind := c.a
-				if group == "ember":
-					kind = 0.6
-				elif kind > 0.15 and kind < 0.3 and group != "skin":
-					kind = 0.35
-				var plain := c.linear_to_srgb()
-				tints.append(Color(plain.r * color.r, plain.g * color.g, plain.b * color.b, kind))
-			if from[Mesh.ARRAY_TEX_UV] != null:
-				var given: PackedVector2Array = from[Mesh.ARRAY_TEX_UV].duplicate()
-				if group == "iris":
-					for v in given.size():
-						given[v] += iris
-				uvs.append_array(given)
-			else:
-				var blank := PackedVector2Array()
-				blank.resize(spots.size())
-				blank.fill(Vector2.ONE * 0.002)       # biały róg tekstury
-				uvs.append_array(blank)
-			for bone: int in from[Mesh.ARRAY_BONES]:
-				bones.append(map[bone])
+			tints.append_array(from[Mesh.ARRAY_COLOR])
+			uvs.append_array(from[Mesh.ARRAY_TEX_UV])
+			groups.append_array(from[Mesh.ARRAY_TEX_UV2])
+			bones.append_array(from[Mesh.ARRAY_BONES])
 			weights.append_array(from[Mesh.ARRAY_WEIGHTS])
-			for index: int in from[Mesh.ARRAY_INDEX]:
-				order.append(index + start)
+			var begin := order.size()
+			order.append_array(from[Mesh.ARRAY_INDEX])
+			for i in range(begin, order.size()):
+				order[i] += start
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = tints
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = groups
 	arrays[Mesh.ARRAY_BONES] = bones
 	arrays[Mesh.ARRAY_WEIGHTS] = weights
 	arrays[Mesh.ARRAY_INDEX] = order
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	if _made.size() > 24:
-		_made.clear()       # w kreatorze każde kliknięcie to nowa siatka
+	if _made.size() > 40:
+		_made.clear()       # w kreatorze każda nowa kombinacja to nowa siatka
 	_made[key] = mesh
 	return mesh

@@ -119,7 +119,7 @@ func _open(screen: CanvasLayer) -> void:
 func _open_creator() -> void:
 	if has_node(^"../World"):
 		Travel.return_position = _player.position
-	get_tree().change_scene_to_file("res://scenes/creator/character_creator.tscn")
+	get_tree().change_scene_to_file(Travel.CREATOR)
 
 
 func _add_pad() -> void:
@@ -316,11 +316,7 @@ func _add_portrait() -> void:
 	clip.size = Vector2(80, 80)
 	clip.clip_contents = true
 	panel.add_child(clip)
-	var face := Character.new()
-	face.portrait = true
-	face.position = Vector2(40, 156)
-	face.scale = Vector2(0.55, 0.55)
-	clip.add_child(face)
+	clip.add_child(_face())
 	var title := Label.new()
 	title.position = Vector2(106, 74)
 	title.add_theme_color_override("font_color", PARCHMENT)
@@ -329,6 +325,22 @@ func _add_portrait() -> void:
 	title.add_theme_font_size_override("font_size", 20)
 	panel.add_child(title)
 	_title = title
+
+
+func _face() -> CanvasItem:
+	if Travel.is_3d():
+		# load, bo wersja 2D nie ma skryptów 3D
+		var view: Control = (load("res://scripts/view3d/doll_view.gd") as GDScript).new(true)
+		view.set(&"only_head", true)
+		view.size = Vector2(80, 80)
+		view.set(&"frame", [1.55, 0.44, 3.0])
+		view.call(&"apply", CharacterAppearance.load_saved())
+		return view
+	var face := Character.new()
+	face.portrait = true
+	face.position = Vector2(40, 156)
+	face.scale = Vector2(0.55, 0.55)
+	return face
 
 
 func _add_minimap() -> void:

@@ -97,6 +97,8 @@ EYES = ["FaceMouth", "EyeWhite", "EyeIris", "EyeHighlight", "FaceEyeline", "Face
 FACES = dict(
     f=[["a", {}, (1, 1, 1)], ["b", dict(BRW_ANGRY=.35, MTH_FUN=.45), (.97, 1, 1)], ["v", dict(MTH_FUN=.35), (.97, .94, 1)], ["a", dict(BRW_ANGRY=.55, EYE_ANGRY=.35), (.93, .92, 1)], ["b", dict(BRW_SORROW=.4, EYE_SORROW=.4), (1.02, 1.05, 1)]],
     m=[["c", {}, (1, 1, 1)], ["c", dict(BRW_FUN=.6, MTH_FUN=.6), (.97, 1.22, 1)], ["c", dict(BRW_ANGRY=.7, MTH_DOWN=.4), (1.09, .95, 1)], ["c", dict(BRW_SORROW=.45, MTH_UP=.3), (.93, 1.30, 1)], ["c", dict(EYE_FUN=.25, MTH_FUN=.9, BRW_ANGRY=.25), (1.03, 1.05, 1)]])
+## Usta z kreatora, jako klucze kształtu mouth_1…: [mina z modelu, ile jej, strona (0 obie), szerokość, wygięcie kącików w metrach]. Numer 0 to usta twarzy.
+MOUTHS = [["FUN", .95, 0, 1.05, 0], ["JOY", .5, 0, 1, 0], ["FUN", 1.3, 1, 1, 0], ["FUN", .15, 0, .62, 0], ["FUN", .2, 0, 1.38, 0], ["FUN", 0, 0, 1.12, -.0012], ["FUN", 0, 0, .95, -.0036]]
 ## Fryzura z modelu: [model, fragmenty nazw materiałów, ile siatki zostaje]
 HAIRS = dict(hair_short=["c", ["_HAIR"], .7], hair_fluffy=["v", ["HAIR_01", "HAIR_02", "HairBack"], .6], hair_bob=["a", ["_HAIR"], .7], hair_long=["p", ["HAIR"], .4], hair_tails=["b", ["HAIR_01", "HAIR_02", "HAIR_05"], .55])
 IRISES = "abcv"          # wzory tęczówki mają ten sam układ uv, więc gra tylko przesuwa uv o kafelek
@@ -133,7 +135,7 @@ def atlas(out):
             if n: area = np.bincount(blobs.ravel())[1:]; c[..., 3] *= np.isin(blobs, 1 + np.nonzero(area > area.max() * .12)[0])
         elif "EyeWhite" in name: c[..., :3] = 1 - (1 - np.clip(c[..., :3].mean(2, keepdims=True) * (.98, .98, 1.0), 0, 1)) * .55
         elif "Highlight" in name: c[..., :3] = 1
-        if "SKIN" in name: c[..., :3] = 1 - (1 - c[..., :3]) * np.where(yy < .42, 1, .6)
+        if "SKIN" in name: c[..., :3] = 1 - (1 - c[..., :3]) * np.where(yy < .42, 1, .6); line = (yy > .70) & (yy < .80) & (np.arange(x0, x1)[None, :, None] / w > .38) & (np.arange(x0, x1)[None, :, None] / w < .62) & (c[..., :3].mean(2, keepdims=True) < .93); c[..., :3] = np.where(line, np.array([.62, .36, .36]), c[..., :3])
         c = bleed(c); big = (400 if "HAIR" in name else 480 if "SKIN" in name else 360 if iris else 380) / w
         if "HAIR" in name: big = 176 / w if w <= 512 else 340 / w
         pw, ph = max(8, round((x1 - x0) * big)), max(8, round((y1 - y0) * big)); im = np.asarray(Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).resize((pw, ph), Image.LANCZOS), np.float32) / 255; tiles.append((ph, pw, key, im, np.array([x0, y0]), np.array([w, h]), (np.array([pw / (x1 - x0), ph / (y1 - y0)]))))
@@ -169,20 +171,27 @@ def heads(sex, head, out):
         skin = next(q for n, q in m["mats"].items() if "Face_00_SKIN" in n); Q = put(skin["P"]); r = rim(skin["P"], skin["tri"]); r = r[Q[r][:, 1] > lo0[1] + .03]; near = np.array([edge0[np.argmin(((edge0 - q) ** 2).sum(1))] - q for q in Q[r]]) if k != base else None
         for name, q in m["mats"].items():
             if not ("Face_00_SKIN" in name or any(e in name for e in EYES)): continue
-            P = q["P"].copy()
-            for key, w in mix.items():
-                d = q["keys"].get("Fcl_" + key)
-                if d is None: print("brak miny", k, key)
-                else: P += d * w
-            P = put(P)
-            z = (P[:, 2] - lo0[2]) / hgt; P[:, 0] *= 1 + (jaw - 1) * np.clip((.42 - z) / .25, 0, 1) * np.clip((lo0[1] + .10 - P[:, 1]) / .05, 0, 1)
-            for s in (-1, 1):
-                w = soft(P[:, 0] - s * ex, .040) * soft(P[:, 2] - mid, .030) * (P[:, 1] < lo0[1] + .08); P[:, 2] += (P[:, 2] - mid) * (tall - 1) * w
-            if near is not None:                   # brzeg twarzy musi trafić w szyję ciała
-                d2 = ((P[:, None] - Q[r][None]) ** 2).sum(2); w = np.exp(-d2 / .012 ** 2); P += (w[..., None] * near[None]).sum(1) / np.maximum(1, w.sum(1))[:, None]
+            def pose(mouth=None):
+                P = q["P"].copy()
+                for key, w in mix.items():
+                    d = q["keys"].get("Fcl_" + key)
+                    if d is None: print("brak miny", k, key)
+                    else: P += d * w * (0 if mouth and key in ("MTH_FUN", "MTH_JOY") else 1)
+                if mouth:
+                    key, w, side, wide, bend = mouth; joy = q["keys"].get("Fcl_MTH_JOY"); d = q["keys"].get("Fcl_MTH_" + key)
+                    if d is not None: P += d * w * (np.clip(.5 + side * P[:, :1] / .012, 0, 1) if side else 1)
+                    if joy is not None: on = np.clip(np.linalg.norm(joy, axis=1) / .006, 0, 1); P[:, 2] += on * bend * np.clip(np.abs(P[:, 0]) / .013, 0, 1.4) ** 2; P[:, 0] *= 1 + (wide - 1) * on
+                P = put(P)
+                z = (P[:, 2] - lo0[2]) / hgt; P[:, 0] *= 1 + (jaw - 1) * np.clip((.42 - z) / .25, 0, 1) * np.clip((lo0[1] + .10 - P[:, 1]) / .05, 0, 1)
+                for s in (-1, 1):
+                    w = soft(P[:, 0] - s * ex, .040) * soft(P[:, 2] - mid, .030) * (P[:, 1] < lo0[1] + .08); P[:, 2] += (P[:, 2] - mid) * (tall - 1) * w
+                if near is not None:                   # brzeg twarzy musi trafić w szyję ciała
+                    d2 = ((P[:, None] - Q[r][None]) ** 2).sum(2); w = np.exp(-d2 / .012 ** 2); P += (w[..., None] * near[None]).sum(1) / np.maximum(1, w.sum(1))[:, None]
+                return P
+            P = pose(); moved = np.stack([finish(pose(m)) - finish(P) for m in MOUTHS], 1)
             tri = q["tri"]; src = (k, name) if "Face_00_SKIN" not in name else ("a" if k != "c" else "c", next(n for n in model("a" if k != "c" else "c")["mats"] if "Face_00_SKIN" in n)); uv = where[src](q["uv"]) if "Iris" not in name else where[(k, name)](q["uv"]) - shift[k]
             group = "skin" if "SKIN" in name else "iris" if "Iris" in name else "hair" if "Brow" in name else "main"
-            made.setdefault(part, []).append((finish(P)[tri], q["N"], uv, group, None, 1))
+            made.setdefault(part, []).append((finish(P)[tri], q["N"], uv, group, moved[tri], 1))
     for part, (k, names, keep) in HAIRS.items():
         put = place(k)
         for name, q in model(k)["mats"].items():
@@ -210,6 +219,9 @@ def objects(made, rig, names):
             d = float(drop[i])
             for n, x in (("head", 1 - d), ("neck_01", d * .4), ("spine_03", d * .6)):
                 if x > .004: vg[n].add([i], x, "REPLACE")
+        if not hair:
+            o.shape_key_add(name="Basis"); D = np.concatenate([j[4] for j in jobs]).reshape(-1, len(MOUTHS), 3)[first]
+            for m in range(len(MOUTHS)): kb = o.shape_key_add(name="mouth_%d" % (m + 1)); kb.data.foreach_set("co", (V + D[:, m]).ravel()); kb.value = 0
         if keep < 1: d = o.modifiers.new("d", "DECIMATE"); d.ratio = keep; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="d"); me = o.data
         lp = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", lp); co = np.array([v.co for v in me.vertices])[lp]; tone = np.ones((len(lp), 4), np.float32); tone[:, 3] = 0 if hair else .25
         if not hair: lo, hi = co.min(0), co.max(0); tone[(co[:, 1] < lo[1] + .055) & (co[:, 2] > lo[2] + .1 * (hi[2] - lo[2])) & (np.abs(co[:, 0]) < .075), 3] = .35       # środek twarzy bez konturu

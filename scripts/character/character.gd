@@ -76,8 +76,9 @@ func _ready() -> void:
 func apply(appearance: CharacterAppearance) -> void:
 	var v := appearance.values
 	var skin: Color = CharacterAppearance.SKIN_COLORS[v["skin"]]
-	var hair_color: Color = CharacterAppearance.HAIR_COLORS[v["hair_color"]]
+	var hair_color: Color = CharacterAppearance.HAIR_COLORS[CharacterAppearance.FLAT_HAIR_COLOR.get(v["hair_color"], v["hair_color"])]
 	var hair: String = CharacterAppearance.HAIR_STYLES[v["hair"]]
+	hair = CharacterAppearance.FLAT_HAIR.get(hair, hair)
 	_dress(_body, "body", skin, skin, LINEN)
 	_dress(_outfit, "outfit_" + CharacterAppearance.OUTFITS[v["outfit"]],
 			CharacterAppearance.PRIMARY_COLORS[v["primary"]],

@@ -19,15 +19,15 @@ const STAT_NAMES := {"damage": "Obrażenia", "armor": "Pancerz", "life": "Życie
 ## Pola: nazwa, miejsce, model, rzadkość, kolory (główny, ozdoby, stały), statystyki.
 const ALL := {
 	"sword_wood": {"classes": ["knight"], "name": "Drewniany miecz", "slot": "weapon", "model": "sword", "model3d": "sword_wood", "rarity": 0,
-		"colors": ["a87a4a", "7a5430", "4a3020"], "stats": {"damage": 5}},
+		"colors": ["a87a4a", "7a5430", "4a3020"], "stats": {"damage": 9}},
 	"knife_old": {"classes": ["traveler"], "name": "Stary nóż", "slot": "weapon", "model": "sword", "model3d": "knife", "rarity": 0,
-		"colors": ["85807c", "5a3f2a", "4a3020"], "stats": {"damage": 5}},
-	"stick": {"classes": ["mage"], "name": "Kawałek patyka", "slot": "weapon", "model": "staff", "model3d": "stick", "rarity": 0,
-		"colors": ["6b4a30", "8a6a48", "8fd8ff"], "stats": {"damage": 4, "mana": 10}},
+		"colors": ["85807c", "5a3f2a", "4a3020"], "stats": {"damage": 10}},
+	"stick": {"classes": ["mage"], "name": "Kawał patyka", "slot": "weapon", "model": "staff", "model3d": "stick", "rarity": 0,
+		"colors": ["6b4a30", "8a6a48", "8fd8ff"], "stats": {"damage": 11, "mana": 20}},
 	"bow_plain": {"classes": ["ranger"], "name": "Prosty łuk", "slot": "weapon", "model": "bow", "model3d": "bow_simple", "rarity": 0,
-		"colors": ["7a5534", "6b4a30", "d8cdb0"], "stats": {"damage": 5}},
+		"colors": ["7a5534", "6b4a30", "d8cdb0"], "stats": {"damage": 9}},
 	"shield_plank": {"classes": ["traveler", "knight"], "name": "Tarcza z desek", "slot": "shield", "model": "shield_round", "model3d": "shield_wood", "rarity": 0,
-		"colors": ["8a6238", "5e5a58", "4a3020"], "stats": {"armor": 3}},
+		"colors": ["8a6238", "5e5a58", "4a3020"], "stats": {"armor": 6}},
 	"sword_guard": {"classes": ["traveler", "knight"], "name": "Miecz strażnika", "slot": "weapon", "model": "sword", "rarity": 0,
 		"colors": ["9a9ea8", "8a6a34", "4a3020"], "stats": {"damage": 12}},
 	"sword_black": {"classes": ["traveler", "knight"], "name": "Ostrze Czarnej Straży", "slot": "weapon", "model": "sword", "rarity": 3,
@@ -80,13 +80,12 @@ const ALL := {
 		"colors": ["6a6874", "6a3ab0", "4a3020"], "stats": {"mana": 30, "damage": 2}},
 }
 
-## Zestaw początkowy każdej postaci z kreatora (klucze jak w CharacterAppearance.OUTFITS).
+## Skromny zestaw początkowy każdej postaci z kreatora (klucze jak w CharacterAppearance.OUTFITS).
 const STARTING := {
-	"traveler": {"weapon": "sword_guard", "chest": "chest_leather", "belt": "belt_travel", "boots": "boots_leather"},
-	"mage": {"weapon": "staff_ash", "amulet": "amulet_silver", "cloak": "cloak_wool", "belt": "belt_travel"},
-	"knight": {"weapon": "sword_guard", "shield": "shield_order", "chest": "chest_plate", "gloves": "gloves_plate",
-		"boots": "boots_plate"},
-	"ranger": {"weapon": "bow_hunter", "gloves": "gloves_leather", "belt": "belt_travel", "boots": "boots_leather"},
+	"traveler": {"weapon": "knife_old", "belt": "belt_travel", "boots": "boots_leather"},
+	"mage": {"weapon": "stick", "belt": "belt_travel", "boots": "boots_leather"},
+	"knight": {"weapon": "sword_wood", "shield": "shield_plank", "belt": "belt_travel", "boots": "boots_leather"},
+	"ranger": {"weapon": "bow_plain", "belt": "belt_travel", "boots": "boots_leather"},
 }
 
 
