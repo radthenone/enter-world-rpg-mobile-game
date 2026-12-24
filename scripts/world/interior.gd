@@ -170,7 +170,7 @@ func _fill_free_seats(seats: Array) -> void:
 		holder.add_child(figure)
 		add_child(holder)
 		figure.apply(someone.appearance())
-		figure.wear(Companion.GEAR[someone.progress.class_id])
+		figure.wear(someone.gear())
 		figure.seated = true
 		figure.direction = direction
 		var spot := TalkSpot.make(someone.name, TeamScreen.open.bind(someone.id))

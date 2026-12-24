@@ -23,7 +23,7 @@ const PATHS := {
 const OUTFITS := {"traveler": 0, "mage": 1, "knight": 2, "ranger": 3}
 const GEAR := {
 	"knight": {"weapon": "sword_guard", "shield": "shield_wood", "helm": "helm_iron"},
-	"mage": {"weapon": "staff_ash"}, "ranger": {"weapon": "bow_hunter"}, "traveler": {"weapon": "sword_guard"},
+	"mage": {"weapon": "staff_ash"}, "ranger": {"weapon": "bow_hunter", "cloak": "cloak_wool"}, "traveler": {"weapon": "sword_guard"},
 }
 const NAMES: Array[String] = ["Bran", "Olgierd", "Jaro", "Zbyr", "Miron", "Dobek", "Gniew", "Radost", "Siemko", "Wit",
 	"Kostek", "Lutek", "Borzym", "Mścibor", "Ziemowit", "Jarogniew", "Wszebor", "Krzesim", "Sulik", "Przemko"]
@@ -92,6 +92,15 @@ func _begin() -> void:
 func appearance() -> CharacterAppearance:
 	var result := CharacterAppearance.new()
 	result.values.merge(look, true)
+	return result
+
+
+## Strój bojowy klasy: miejsce na postaci -> przedmiot. Pomija rzeczy, których nie ma w spisie.
+func gear() -> Dictionary:
+	var result := {}
+	for slot: String in GEAR[progress.class_id]:
+		if Items.ALL.has(GEAR[progress.class_id][slot]):
+			result[slot] = GEAR[progress.class_id][slot]
 	return result
 
 

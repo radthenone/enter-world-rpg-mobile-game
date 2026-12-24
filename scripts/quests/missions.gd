@@ -52,6 +52,9 @@ static func offers(town: String) -> Array[Dictionary]:
 		var about: Array = KINDS[kind]
 		if state.rank() < int(about[4]):
 			continue
+		# wyprawy do lochów pojawią się na tablicy razem z lochami
+		if kind in ["loch", "boss"] and not ResourceLoader.exists("res://scenes/dungeon.tscn"):
+			continue
 		var harder := 0 if kind == "boss" else state.rank()
 		result.append({"kind": kind, "to": town, "from": town, "progress": 0, "need": int(about[2]) + harder,
 				"pay": int(about[3]) * (4 + state.rank()) / 4})

@@ -139,7 +139,7 @@ func _show_hero(someone: Companion) -> void:
 	_hero.position = Vector2(125, 290)
 	_stage.add_child(_hero)
 	_hero.apply(someone.appearance())
-	_hero.wear(Companion.GEAR[someone.progress.class_id])
+	_hero.wear(someone.gear())
 
 
 func _show_details(someone: Companion) -> void:

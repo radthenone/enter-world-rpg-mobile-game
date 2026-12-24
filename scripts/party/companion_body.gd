@@ -41,7 +41,7 @@ func _ready() -> void:
 	visual.load_on_ready = false
 	add_child(visual)
 	visual.apply(companion.appearance())
-	visual.wear(Companion.GEAR[companion.progress.class_id])
+	visual.wear(companion.gear())
 	fighter.name = "Fighter"
 	fighter.team = Fighter.HEROES
 	fighter.visual = visual
