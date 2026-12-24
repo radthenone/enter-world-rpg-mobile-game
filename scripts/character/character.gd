@@ -8,10 +8,10 @@ const ART := "res://assets/characters/"
 const SHADER := preload("character.gdshader")
 const DIRECTIONS := 8
 const IDLE_FRAMES := 4
-const WALK_FRAMES := 8
+const WALK_FRAMES := 12
 const IDLE_FPS := 4.0
 ## Tyle pikseli świata przechodzi postać w jednym cyklu kroku.
-const PIXELS_PER_CYCLE := 90.0
+const PIXELS_PER_CYCLE := 100.0
 const LINEN := Color("efe2c8")
 const LEATHER := Color("6e4a34")
 ## Środek klatki leży tyle pikseli świata nad stopami.
@@ -63,6 +63,8 @@ func _ready() -> void:
 		_add_layer(sprite)
 	if not portrait:
 		scale = Vector2(WORLD_SCALE, WORLD_SCALE)
+		# mała postać z dużego arkusza: bez mipmap migotałaby w ruchu
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	apply(CharacterAppearance.load_saved() if load_on_ready else CharacterAppearance.new())
 	if load_on_ready:
 		Equipment.current().changed.connect(_wear_current)
