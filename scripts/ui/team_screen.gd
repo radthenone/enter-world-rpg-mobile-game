@@ -29,6 +29,7 @@ static func open(hud: TalkHud, id := "") -> void:
 func _ready() -> void:
 	layer = 10
 	process_mode = PROCESS_MODE_ALWAYS
+	add_to_group(&"modal")
 	get_tree().paused = true
 	var shade := ColorRect.new()
 	shade.color = Color(0.03, 0.02, 0.03, 0.85)
@@ -74,7 +75,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	get_tree().paused = false
+	# następne okno mogło się już otworzyć i trzymać pauzę
+	get_tree().paused = get_tree().get_nodes_in_group(&"modal").any(func(other: Node) -> bool: return other != self)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -94,8 +96,7 @@ func _open_food() -> void:
 	panel.title = "Prowiant"
 	panel.note = "Towarzysze sami sięgają po chleb i mięso, gdy zgłodnieją. Gulasz ugotujesz przy ognisku."
 	panel.rows = func() -> Array: return CampMenu.food_rows(panel)
-	# stary ekran zdejmuje pauzę przy znikaniu, więc nowy otwieramy po nim
-	talk.open_panel.call_deferred(panel)
+	talk.open_panel(panel)
 
 
 func _refresh() -> void:
