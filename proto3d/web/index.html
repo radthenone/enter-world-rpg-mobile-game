@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Enter World 3D</title>
+<meta name="claude:search" content="Enter World 3D to grywalna w przeglądarce próbka mrocznego fantasy RPG w prawdziwym 3D. Gracz steruje rycerzem w zbroi z czerwoną peleryną, chodzi nocą po brukowanym rynku z kościołem i cmentarzem, wchodzi do karczmy, atakuje mieczem i robi zryw. Sterowanie joystickiem dotykowym albo klawiaturą, kamera z góry pod kątem.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0b10;touch-action:none;color:#e8dcc0;font:16px/1.4 system-ui,sans-serif}
+#canvas{display:block;width:100%;height:100%;outline:none}
+.over{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0d0b10}
+.over[hidden]{display:none}
+button{font:inherit;color:#e8dcc0;background:#3a1f1c;border:1px solid #b08d57;border-radius:8px;padding:10px 18px}
+progress{width:min(60%,320px);accent-color:#b08d57}
+#full{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;opacity:.7;padding:6px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="load" class="over"><strong>Enter World 3D</strong><progress id="bar" max="1"></progress><span id="msg">Wczytuję grę…</span></div>
+<div id="turn" class="over" hidden><span>Obróć telefon poziomo.</span><button id="anyway">Graj pionowo</button></div>
+<button id="full" hidden>Pełny ekran</button>
+<!-- PCK_PARTS -->
+<script>
+// Paczka gry jest w plikach pckNN.js jako base64, bo strona artefaktu nie podaje plików .pck.
+const realFetch = window.fetch.bind(window);
+window.fetch = (input, init) => String(input?.url ?? input).endsWith('index.pck')
+  ? Promise.resolve(new Response(new Blob(window.PCK_B64.map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0))))))
+  : realFetch(input, init);
+</script>
+<script src="index.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
+let forced = false;
+const turn = () => { $('turn').hidden = forced || !portrait.matches || !$('load').hidden; };
+portrait.addEventListener('change', turn);
+$('anyway').onclick = () => { forced = true; turn(); };
+$('full').onclick = () => { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
+const fail = e => { $('msg').textContent = 'Nie udało się uruchomić gry: ' + (e?.message || e); $('bar').hidden = true; };
+try {
+  const engine = new Engine({executable: 'index', canvas: $('canvas'), canvasResizePolicy: 2, focusCanvas: true,
+    args: [], experimentalVK: false, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false,
+    fileSizes: {'index.pck': PCK_SIZE, 'index.wasm': WASM_SIZE}});
+  engine.startGame({onProgress: (c, t) => { if (t > 0) $('bar').value = c / t; }})
+    .then(() => { $('load').hidden = true; $('full').hidden = !document.fullscreenEnabled; turn(); }, fail);
+} catch (e) { fail(e); }
+</script>
+</body>
+</html>

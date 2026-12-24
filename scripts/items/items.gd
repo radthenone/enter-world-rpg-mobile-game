@@ -82,20 +82,103 @@ const STARTING := {
 
 ## Czy ta postać może nosić przedmiot. Bez listy „classes” może każda.
 static func usable(id: String, outfit: String) -> bool:
-	return not ALL[id].has("classes") or outfit in ALL[id]["classes"]
+	var item := data(id)
+	return not item.has("classes") or outfit in item["classes"]
+
+
+## Nazwy losowych przedmiotów z łupów, według modelu.
+const NOUNS := {
+	"sword": "Miecz", "axe": "Topór", "staff": "Kostur", "bow": "Łuk", "shield_round": "Puklerz", "shield_kite": "Tarcza",
+	"helm_iron": "Szyszak", "helm_horned": "Rogaty hełm", "helm_crown": "Korona", "chest_leather": "Kaftan", "chest_plate": "Zbroja",
+	"gloves_leather": "Rękawice", "gloves_plate": "Pancerne rękawice", "boots_leather": "Buty", "boots_plate": "Nagolenniki",
+	"belt_heavy": "Pas", "cloak_long": "Płaszcz", "cloak_fur": "Futro", "amulet": "Amulet", "ring_band": "Pierścień",
+}
+const ENDS: Array[String] = ["kruka", "wilka", "popiołów", "głodu", "zimy", "burzy", "krwi", "cieni", "grobów", "żaru", "mgły", "wartownika"]
+const LEGENDS: Array[String] = ["Zguba Królów", "Ostatni Świt", "Szept Otchłani", "Żelazna Przysięga", "Łza Nocy", "Gniew Zmierzchu",
+	"Kościany Sen", "Serce Popiołu"]
+## Udział miejsca na postaci w pancerzu zestawu.
+const ARMOR_SHARE := {"chest": 1.0, "shield": 0.75, "helm": 0.5, "boots": 0.35, "gloves": 0.3, "cloak": 0.25, "belt": 0.2}
+
+static var _rolled := {}
+
+
+## Opis przedmiotu o takich polach jak w ALL. Losowy przedmiot ma id „wzór~poziom~rzadkość~ziarno”,
+## z którego zawsze wychodzą te same statystyki, więc zapis gry trzyma tylko napis.
+static func data(id: String) -> Dictionary:
+	if ALL.has(id):
+		return ALL[id]
+	if not _rolled.has(id):
+		_rolled[id] = _roll_from(id)
+	return _rolled[id]
+
+
+static func exists(id: String) -> bool:
+	return ALL.has(id) or not data(id).is_empty()
+
+
+## Nowy losowy przedmiot z łupu.
+static func roll(level: int, rarity: int, outfit := "") -> String:
+	# łup zawsze pasuje do postaci, którą gracz gra
+	if outfit.is_empty():
+		var look := CharacterAppearance.load_saved()
+		outfit = CharacterAppearance.OUTFITS[look.values["outfit"]]
+	var bases := ALL.keys().filter(func(base: String) -> bool: return usable(base, outfit))
+	return "%s~%d~%d~%d" % [bases[randi() % bases.size()], maxi(1, level), clampi(rarity, 0, 3), randi()]
+
+
+## Ile złota jest wart przedmiot.
+static func price(id: String) -> int:
+	var item := data(id)
+	return roundi((4.0 + 2.0 * int(item.get("level", 1))) * [1.0, 2.0, 4.0, 9.0][item["rarity"]])
+
+
+static func _roll_from(id: String) -> Dictionary:
+	var parts := id.split("~")
+	if parts.size() != 4 or not ALL.has(parts[0]):
+		return {}
+	var level := maxi(1, int(parts[1]))
+	var rarity := clampi(int(parts[2]), 0, 3)
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(id)
+	var result: Dictionary = ALL[parts[0]].duplicate()
+	var slot: String = result["slot"]
+	var better := (1.0 + 0.22 * rarity) * random.randf_range(0.9, 1.1)
+	var stats := {}
+	if slot == "weapon":
+		stats["damage"] = roundi((9.0 + 2.6 * level) * better)
+	elif ARMOR_SHARE.has(slot):
+		stats["armor"] = maxi(1, roundi(ARMOR_SHARE[slot] * (8.0 + 2.2 * level) * better))
+	else:
+		stats["mana"] = roundi((8.0 + 1.6 * level) * better)
+	# każdy stopień rzadkości dodaje jedną premię
+	var bonus := {"damage": 1.5 + 0.5 * level, "armor": 2.0 + 0.8 * level, "life": 9.0 + 3.0 * level, "mana": 7.0 + 1.8 * level}
+	for i in rarity:
+		var stat: String = STATS[random.randi() % STATS.size()]
+		stats[stat] = int(stats.get(stat, 0)) + roundi(bonus[stat] * random.randf_range(0.75, 1.25))
+	var noun: String = NOUNS[result["model"]]
+	if rarity == 3:
+		result["name"] = "%s „%s”" % [noun, LEGENDS[random.randi() % LEGENDS.size()]]
+	elif rarity > 0:
+		result["name"] = "%s %s" % [noun, ENDS[random.randi() % ENDS.size()]]
+	else:
+		result["name"] = noun
+	result["rarity"] = rarity
+	result["stats"] = stats
+	result["level"] = level
+	return result
 
 
 static func slot_of(id: String) -> String:
-	return ALL[id]["slot"]
+	return data(id)["slot"]
 
 
 static func icon(id: String) -> Texture2D:
-	return load(ART + "icons/%s.png" % ALL[id]["model"])
+	return load(ART + "icons/%s.png" % data(id)["model"])
 
 
 ## Barwi grafikę przedmiotu jego kolorami. Działa dla ikon i warstw postaci.
 static func tint(material: ShaderMaterial, id: String) -> void:
-	var colors: Array = ALL[id]["colors"]
+	var colors: Array = data(id)["colors"]
 	material.set_shader_parameter("color_1", Color(colors[0]))
 	material.set_shader_parameter("color_2", Color(colors[1]))
 	material.set_shader_parameter("color_fixed", Color(colors[2]))

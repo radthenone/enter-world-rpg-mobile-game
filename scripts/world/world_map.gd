@@ -36,6 +36,19 @@ const PLACES := [
 	["Krąg Zorzy", Rect2(150, -118, 10, 10)],
 	["Kapitańskie Ruiny", Rect2(214, 150, 10, 10)],
 ]
+## Cmentarze i pola za miastami, na których czekają potwory: nazwa, lewy górny róg. Rozmiar: GRAVEYARD_SIZE i FARM_SIZE.
+const GRAVEYARDS := [
+	["Cmentarz Wisielców", 24, 14], ["Wronie Mogiły", -64, -3], ["Pole Skały", 144, -22], ["Zmarznięte Groby", 106, -55],
+	["Topielisko", 50, 107], ["Popielne Kurhany", -60, -59], ["Żółty Cmentarz", -54, 128], ["Krwawe Mogiły", 149, 102],
+	["Groby Górników", 180, -60], ["Mnisie Kurhany", 94, 20],
+]
+const FARMS := [
+	["Zdziczałe Pole", -31, 6], ["Wilcze Łany", -107, 35], ["Królewskie Łany", 153, 37], ["Nadmorskie Zagony", 31, 108],
+	["Spalone Pole", -44, -82], ["Bursztynowe Łany", -105, 93], ["Rdzawe Zagony", 208, 93], ["Mgliste Pole", 113, 85],
+	["Dębowe Zagony", -27, 105],
+]
+const GRAVEYARD_SIZE := Vector2i(9, 8)
+const FARM_SIZE := Vector2i(12, 8)
 ## Duże miasta z murem i zamkiem: nazwa, środek, styl (zob. STYLES).
 const CITY_PLANS := [
 	["Królewska Skała", 170, 10, "stolica"],
@@ -185,6 +198,8 @@ static var BUILDINGS: Array = []
 static var CITIES: Array[String] = []
 ## Bramy miast i zamków: [x, y, kierunek na zewnątrz]. Punkt to środek przejazdu.
 static var GATES: Array = []
+## Miejsca z potworami poza lasem: [nazwa, obszar, "cmentarz" albo "pole"].
+static var WILDS: Array = []
 ## Rynki: nazwa miasta -> obszar w kafelkach.
 static var SQUARES := {}
 ## Kafelki wody pod mostami i pomostami, po których można chodzić.
@@ -229,7 +244,7 @@ static func land_tint(x: float, y: float) -> Color:
 
 
 static func place_name(cell: Vector2) -> String:
-	for zone: Array in TOWNS + PLACES:
+	for zone: Array in TOWNS + PLACES + WILDS:
 		if (zone[1] as Rect2).has_point(cell):
 			return zone[0]
 	if snow(cell.x, cell.y) > 0.5:
@@ -261,6 +276,7 @@ static func build() -> void:
 		_village(plan[0], plan[1], plan[2], STYLES[plan[3]])
 	_tint = Color.WHITE
 	_objects()
+	_wilds()
 	_ponds()
 
 
@@ -411,6 +427,43 @@ static func _objects() -> void:
 		for i in 9:
 			var angle := TAU * i / 9.0
 			_add("menhir_%d" % (1 + i % 2), ring.x + cos(angle) * 3.4, ring.y + sin(angle) * 3.4)
+
+
+## Cmentarze i pola. Ogrodzenia mają wejścia z dwóch stron, żeby nie dało się w nich utknąć.
+static func _wilds() -> void:
+	WILDS = []
+	for place: Array in GRAVEYARDS:
+		var o := Vector2i(place[1], place[2])
+		var size := GRAVEYARD_SIZE
+		WILDS.append([place[0], Rect2(o, size), "cmentarz"])
+		_reserve(Rect2(o, size).grow(0.5))
+		var random := RandomNumberGenerator.new()
+		random.seed = hash(place[0])
+		_fill(o.x + 4, o.y + 3, o.x + 5, o.y + size.y, DIRT)
+		_add("krypta", o.x + 4.5, o.y + 1.6)
+		for i in size.x:
+			_add("plot_x", o.x + i + 0.5, o.y)
+			if i < 3 or i > 5:
+				_add("plot_x", o.x + i + 0.5, o.y + size.y)
+		for i in size.y:
+			if i < 3 or i > 5:
+				_add("plot_y", o.x, o.y + i + 0.5)
+			_add("plot_y", o.x + size.x, o.y + i + 0.5)
+		for row in 3:
+			for x: float in [1.2, 2.7, 6.3, 7.8]:
+				if random.randf() < 0.85:
+					_add("nagrobek_%d" % (1 + random.randi() % 3), o.x + x + random.randf_range(-0.2, 0.2), o.y + 3.0 + row * 1.7)
+		_add("drzewo_2", o.x + 1.2, o.y + 1.2)
+	for place: Array in FARMS:
+		var o := Vector2i(place[1], place[2])
+		var size := FARM_SIZE
+		WILDS.append([place[0], Rect2(o, size), "pole"])
+		_reserve(Rect2(o, size).grow(0.5))
+		_fill(o.x + 1, o.y + 1, o.x + size.x - 1, o.y + size.y - 1, FIELD)
+		_scatter(o, {"siano": [0.7, 0.9, 11.2, 7.2, 10.4, 7.6], "woz": [2.2, 7.6], "skrzynie": [11.4, 0.8]})
+		for i in size.x:
+			if i < 4 or i > 7:
+				_add("plot_x", o.x + i + 0.5, o.y)
 
 
 ## Dodaje budynek z wejściem.

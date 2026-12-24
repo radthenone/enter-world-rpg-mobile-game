@@ -99,7 +99,7 @@ func appearance() -> CharacterAppearance:
 func gear() -> Dictionary:
 	var result := {}
 	for slot: String in GEAR[progress.class_id]:
-		if Items.ALL.has(GEAR[progress.class_id][slot]):
+		if Items.exists(GEAR[progress.class_id][slot]):
 			result[slot] = GEAR[progress.class_id][slot]
 	return result
 

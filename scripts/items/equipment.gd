@@ -47,14 +47,14 @@ static func load_saved(outfit := "traveler", path := SAVE_PATH) -> Equipment:
 	if saved_worn is Dictionary:
 		for slot: Variant in saved_worn:
 			var id: Variant = saved_worn[slot]
-			if id is String and Items.ALL.has(id) and Items.slot_of(id) == slot and Items.usable(id, outfit):
+			if id is String and Items.exists(id) and Items.slot_of(id) == slot and Items.usable(id, outfit):
 				result.worn[slot] = id
 				seen[id] = true
 	var saved_bag: Variant = file.get_value(SECTION + outfit, "bag", [])
 	if saved_bag is Array:
 		for i in mini(saved_bag.size(), BAG_SIZE):
 			var id: Variant = saved_bag[i]
-			if id is String and Items.ALL.has(id) and not seen.has(id):
+			if id is String and Items.exists(id) and not seen.has(id):
 				result.bag[i] = id
 				seen[id] = true
 	return result
@@ -107,10 +107,16 @@ func move(from: int, to: int) -> void:
 	_commit()
 
 
+## Usuwa przedmiot z kratki plecaka.
+func remove(index: int) -> void:
+	bag[index] = ""
+	_commit()
+
+
 func total(stat: String) -> int:
 	var sum := 0
 	for id: String in worn.values():
-		sum += int(Items.ALL[id]["stats"].get(stat, 0))
+		sum += int(Items.data(id)["stats"].get(stat, 0))
 	return sum
 
 

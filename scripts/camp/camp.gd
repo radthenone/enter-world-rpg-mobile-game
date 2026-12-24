@@ -52,6 +52,8 @@ static func _dry(at: Vector2) -> bool:
 
 ## Powód, dla którego nie można tu obozować, albo pusty napis.
 static func refusal(player_: Player) -> String:
+	if player_.get_parent() is Dungeon:
+		return "W lochu odpoczniesz tylko przy ognisku w strefie spokoju: na poziomie 6 i 10."
 	if not Routes.town_at(WorldMap.cell_of(player_.position), 2.0).is_empty():
 		return "W mieście nie rozbijemy obozu. Lepiej poszukać karczmy."
 	if Fighter.nearest(Fighter.MONSTERS, player_.global_position, 420.0) != null:
