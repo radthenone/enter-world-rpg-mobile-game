@@ -15,13 +15,21 @@ const SOLID_ALPHA := 0.9
 ## Punkty sylwetki postaci względem jej stóp: kolana, tułów, głowa.
 const BODY_POINTS: Array[Vector2] = [Vector2(0, -20), Vector2(0, -50), Vector2(0, -80)]
 
-var _solid := BitMap.new()
+## Maski pikseli wspólne dla budynków z tą samą grafiką, bo ich liczenie jest wolne.
+static var _masks := {}
+
+var _solid: BitMap
 
 @onready var _sprite: Sprite2D = $Sprite
 
 
 func _ready() -> void:
-	_solid.create_from_image_alpha(_sprite.texture.get_image(), SOLID_ALPHA)
+	var key := _sprite.texture.resource_path
+	if not _masks.has(key):
+		var mask := BitMap.new()
+		mask.create_from_image_alpha(_sprite.texture.get_image(), SOLID_ALPHA)
+		_masks[key] = mask
+	_solid = _masks[key]
 
 
 func _process(delta: float) -> void:

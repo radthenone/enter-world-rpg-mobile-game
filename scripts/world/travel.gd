@@ -1,6 +1,6 @@
 class_name Travel
 extends RefCounted
-## Przechodzenie między miasteczkiem a wnętrzami. Pamięta, gdzie postawić postać.
+## Przechodzenie między światem a wnętrzami. Pamięta, gdzie postawić postać.
 
 const TOWN := "res://scenes/main.tscn"
 const INTERIOR := "res://scenes/interior.tscn"
@@ -18,7 +18,6 @@ static func enter(tree: SceneTree, room_name: String, display_name: String, back
 
 
 static func leave(tree: SceneTree) -> void:
-	place = "Popielny Rynek"
 	_change(tree, TOWN)
 
 
