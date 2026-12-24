@@ -35,6 +35,13 @@ var direction := 0:
 		_sort_gear()
 		_update_frame()
 
+## Siedząca poza z osobnych arkuszy (tools/blender/poses.py). Broń i tarcza są wtedy odłożone.
+var seated := false:
+	set(value):
+		if value != seated:
+			seated = value
+			_swap_sheets()
+
 var _walking := false
 var _speed := 0.0
 var _phase := 0.0
@@ -43,6 +50,7 @@ var _outfit := Sprite2D.new()
 var _hair := Sprite2D.new()
 var _has_hair := true
 var _helm := ""
+var _worn := {}
 ## Miejsce na postaci -> warstwa założonego przedmiotu.
 var _gear := {}
 
@@ -77,23 +85,29 @@ func apply(appearance: CharacterAppearance) -> void:
 
 ## Pokazuje założone przedmioty: miejsce na postaci -> id przedmiotu.
 func wear(worn: Dictionary) -> void:
+	_worn = worn
 	for slot: String in _gear.keys():
 		if not worn.has(slot):
 			(_gear[slot] as Sprite2D).queue_free()
 			_gear.erase(slot)
-	var kind := "portrait" if portrait else "world"
+	var kind := _sheet_kind().trim_suffix("/")
 	for slot: String in worn:
 		var model: String = Items.ALL[worn[slot]]["model"]
 		var path := Items.ART + kind + "/" + model + ".png"
 		if not ResourceLoader.exists(path):
-			continue   # np. pierścień, za mały, żeby było go widać
+			# np. pierścień, za mały, żeby było go widać, albo broń odłożona przy siadaniu
+			if _gear.has(slot):
+				(_gear[slot] as Sprite2D).queue_free()
+				_gear.erase(slot)
+			continue
 		if not _gear.has(slot):
 			_gear[slot] = Sprite2D.new()
 			_add_layer(_gear[slot])
 		var sprite: Sprite2D = _gear[slot]
 		sprite.texture = load(path)
-		# Arkusz jest przycięty: box to położenie wycinka w pełnej klatce.
-		var box: Array = JSON.parse_string(FileAccess.get_file_as_string(Items.ART + model + ".json"))[kind]
+		_split(sprite)
+		# Arkusz jest przycięty: box to położenie wycinka w pełnej klatce. Arkusze siedzące są pełne.
+		var box: Array = [0, 0] if seated else JSON.parse_string(FileAccess.get_file_as_string(Items.ART + model + ".json"))[kind]
 		var frame := Vector2(480, 600) if portrait else Vector2(192, 240)
 		sprite.centered = false
 		sprite.offset = Vector2(box[0], box[1]) - frame / 2.0
@@ -153,7 +167,7 @@ func _update_frame() -> void:
 	if not is_node_ready():
 		return
 	var coords := Vector2i(direction % 4, direction / 4)
-	if not portrait:
+	if not portrait and not seated:
 		var frame := IDLE_FRAMES + int(_phase * WALK_FRAMES) if _walking else int(_phase * IDLE_FRAMES)
 		coords = Vector2i(frame, direction)
 	for sprite: Sprite2D in [_body, _outfit, _hair] + _gear.values():
@@ -161,8 +175,7 @@ func _update_frame() -> void:
 
 
 func _add_layer(sprite: Sprite2D) -> void:
-	sprite.hframes = 4 if portrait else IDLE_FRAMES + WALK_FRAMES
-	sprite.vframes = 2 if portrait else DIRECTIONS
+	_split(sprite)
 	if not portrait:
 		sprite.scale = Vector2(0.5, 0.5)
 		sprite.position.y = -CENTER_HEIGHT
@@ -172,8 +185,30 @@ func _add_layer(sprite: Sprite2D) -> void:
 	add_child(sprite)
 
 
+func _split(sprite: Sprite2D) -> void:
+	sprite.frame = 0
+	var one_pose := portrait or seated
+	sprite.hframes = 4 if one_pose else IDLE_FRAMES + WALK_FRAMES
+	sprite.vframes = 2 if one_pose else DIRECTIONS
+
+
+func _sheet_kind() -> String:
+	return "portrait/" if portrait else "sit/" if seated else "world/"
+
+
+## Zmiana pozy: te same warstwy i kolory, inne arkusze.
+func _swap_sheets() -> void:
+	if not is_node_ready():
+		return
+	for sprite: Sprite2D in [_body, _outfit, _hair]:
+		if sprite.texture:
+			sprite.texture = load(ART + _sheet_kind() + sprite.texture.resource_path.get_file())
+		_split(sprite)
+	wear(_worn)
+
+
 func _dress(sprite: Sprite2D, layer: String, color_1: Color, color_2: Color, fixed: Color) -> void:
-	sprite.texture = load(ART + ("portrait/" if portrait else "world/") + layer + ".png")
+	sprite.texture = load(ART + _sheet_kind() + layer + ".png")
 	var material := sprite.material as ShaderMaterial
 	material.set_shader_parameter("color_1", color_1)
 	material.set_shader_parameter("color_2", color_2)

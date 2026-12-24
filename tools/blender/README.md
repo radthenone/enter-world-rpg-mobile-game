@@ -9,6 +9,8 @@ uv venv -p 3.13 /tmp/bl && uv pip install -p /tmp/bl/bin/python bpy numpy pillow
 /tmp/bl/bin/python tools/blender/ground.py assets/tiles/podloze.png
 /tmp/bl/bin/python tools/blender/characters.py assets/characters   # warstwy postaci (długo)
 /tmp/bl/bin/python tools/blender/equipment.py assets/equipment    # przedmioty, zawsze po zmianie postaci
+/tmp/bl/bin/python tools/blender/poses.py                         # siedząca poza postaci i przedmiotów, też po zmianie postaci
+/tmp/bl/bin/python tools/blender/camp.py /tmp/camp                # śpiwory, kociołek i kłoda
 /tmp/bl/bin/python tools/blender/npc.py assets/npc                # mieszkańcy, konie i pojazdy (ok. 10 min przy 4 procesach)
 ```
 

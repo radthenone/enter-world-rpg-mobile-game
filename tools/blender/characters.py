@@ -565,6 +565,7 @@ def render(layer, out):
                 walk = None if f < IDLE else (f - IDLE) / WALK
                 sheet.paste(frame(d, walk, f / IDLE, 192, 240, 3), (f * 192, d * 240))
         sheet.save(os.path.join(out, "world", layer + ".png"))
+    if only == "world": return
     setup(480, 600, 4.7, 12)
     sheet = Image.new("RGBA", (480 * 4, 600 * 2))
     for d in range(1 if only == "test" else DIRECTIONS):

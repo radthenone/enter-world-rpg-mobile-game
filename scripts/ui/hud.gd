@@ -12,6 +12,7 @@ const MANA := Color("24428a")
 
 var _dash: Button
 var _title: Label
+var _menu_buttons := 0
 
 
 func _ready() -> void:
@@ -28,6 +29,9 @@ func _ready() -> void:
 	talk.button = _round_button("Rozmawiaj", 118.0, Vector2.ZERO)
 	talk.button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_KEEP_SIZE, 20)
 	add_child(talk)
+	add_menu_button("Drużyna", func() -> void: TeamScreen.open(talk))
+	if has_node(^"../World"):
+		add_menu_button("Obóz", func() -> void: CampMenu.start(talk))
 	var look: Button = $Wardrobe
 	_style(look, 12)
 	look.offset_left = -204.0
@@ -52,6 +56,24 @@ func open_inventory() -> void:
 	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
 		Input.action_release(action)
 	add_child(InventoryScreen.new())
+
+
+## Przycisk w prawej kolumnie menu, na lewo od „Wygląd” i „Ekwipunek”.
+func add_menu_button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 24)
+	_style(button, 12)
+	button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	button.offset_left = -364.0
+	button.offset_right = -218.0
+	button.offset_top = 252.0 + 76.0 * _menu_buttons
+	button.offset_bottom = button.offset_top + 64.0
+	button.pressed.connect(action)
+	add_child(button)
+	_menu_buttons += 1
+	return button
 
 
 func _toggle_lantern() -> void:
