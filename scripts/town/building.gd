@@ -13,7 +13,7 @@ const FADE_SPEED := 3.0
 ## Słabsze piksele to cień na ziemi, który nie zasłania postaci.
 const SOLID_ALPHA := 0.9
 ## Punkty sylwetki postaci względem jej stóp: kolana, tułów, głowa.
-const BODY_POINTS: Array[Vector2] = [Vector2(0, -20), Vector2(0, -50), Vector2(0, -80)]
+const BODY_POINTS: Array[Vector2] = [Vector2(0, -13), Vector2(0, -32), Vector2(0, -52)]
 
 ## Maski pikseli wspólne dla budynków z tą samą grafiką, bo ich liczenie jest wolne.
 static var _masks := {}

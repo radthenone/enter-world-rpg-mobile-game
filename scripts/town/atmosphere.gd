@@ -33,7 +33,7 @@ func _ready() -> void:
 				1.5 if forge else 0.55, 1.3 if forge else 1.5)
 		if forge:
 			glow.add_to_group(&"flame")
-	var hero := light(null, Vector2(0, -40), Color(0.85, 0.8, 1.0), 0.55, 1.6)
+	var hero := light(null, Vector2(0, -28), Color(0.85, 0.8, 1.0), 0.55, 1.6)
 	hero.name = "HeroLight"
 	$"../Player".add_child.call_deferred(hero)
 	_add_embers.call_deferred()

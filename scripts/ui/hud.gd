@@ -23,6 +23,11 @@ func _ready() -> void:
 	_dash.button_down.connect(func() -> void: _player.dash())
 	var lantern := _round_button("Latarnia", 104.0, Vector2(-318, -130))
 	lantern.pressed.connect(_toggle_lantern)
+	var talk := TalkHud.new()
+	talk.player = _player
+	talk.button = _round_button("Rozmawiaj", 118.0, Vector2.ZERO)
+	talk.button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_KEEP_SIZE, 20)
+	add_child(talk)
 	var look: Button = $Wardrobe
 	_style(look, 12)
 	look.offset_left = -204.0

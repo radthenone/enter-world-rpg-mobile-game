@@ -4,7 +4,6 @@ extends Node2D
 
 const PLAYER := preload("res://scenes/player.tscn")
 const HUD := preload("res://scenes/hud.tscn")
-const LOOT := "res://scripts/loot/loot.gd"
 ## Podłoga to płat 8x8 kafelków, który się powtarza. Rysujemy ją kawałkami tej wielkości.
 const PATCH := 8
 ## Wysokości ścian w pikselach grafiki i zapas wokół rysunku, jak w tools/blender/dungeon.py.
@@ -331,7 +330,7 @@ func _add_stairs() -> void:
 		hole.add_child(World._collision(World._box(side.position, side.size)))
 	Atmosphere.light(hole, Vector2(20, 0), Color(1.0, 0.45, 0.25), 0.8, 1.0)
 	add_child(hole)
-	Travel.trigger(self, Travel.iso(down.x - 0.3, down.y), 16.0, _go_down)
+	Travel.trigger(self, Travel.iso(down.x - 0.5, down.y), 26.0, _go_down)
 
 
 func _go_up() -> void:
@@ -362,12 +361,7 @@ func _add_chest(index: int) -> void:
 		glow.queue_free()
 		(chest.get_node(^"Sprite") as Sprite2D).replace_by(DungeonArt.sprite("skrzynia_otwarta"))
 		Fx.ring(chest, at, 60, Color("ffd75a"))
-		_drop(at + Travel.iso(0.3, 1.0), false))
-
-
-func _drop(at: Vector2, rich: bool) -> void:
-	if ResourceLoader.exists(LOOT):
-		load(LOOT).call(&"drop", self, at, _run.monster_level(), rich)
+		Loot.chest(self, at + Travel.iso(0.0, 0.9), _run.monster_level()))
 
 
 # ---------- strefa spokoju ----------
@@ -454,12 +448,10 @@ func _add_boss() -> void:
 	boss.died.connect(_on_boss_died)
 
 
-func _on_boss_died(boss: Monster) -> void:
+func _on_boss_died(_boss: Monster) -> void:
 	_run.active["beaten"] = true
 	_run.finish()
 	_hud.announce("Zwycięstwo", "%s nie żyje" % _run.active["boss"])
-	for side: float in [-1.0, 1.0]:
-		_drop(boss.position + Vector2(side * 70.0, 20), true)
 	_add_portal.call_deferred()
 
 

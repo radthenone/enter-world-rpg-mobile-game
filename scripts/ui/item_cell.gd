@@ -54,7 +54,7 @@ func _draw() -> void:
 	var edge := EDGE
 	draw_rect(rect, Color(0.045, 0.03, 0.045, 0.95))
 	if not item.is_empty():
-		edge = Items.RARITY_COLORS[Items.ALL[item]["rarity"]]
+		edge = Items.RARITY_COLORS[Items.data(item)["rarity"]]
 		for ring in 5:
 			draw_rect(rect.grow(-ring * 5.0), Color(edge, 0.05))
 	draw_rect(rect.grow(-1.5), edge.darkened(0.15), false, 3.0)

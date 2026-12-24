@@ -16,6 +16,8 @@ const LINEN := Color("efe2c8")
 const LEATHER := Color("6e4a34")
 ## Środek klatki leży tyle pikseli świata nad stopami.
 const CENTER_HEIGHT := 46.0
+## Wielkość w świecie względem budynków: arkusz ma ok. 100 px wzrostu, a drzwi domu ok. 90 px.
+const WORLD_SCALE := 0.64
 ## Kolejność rysowania od spodu. Puste miejsce to włosy.
 const GEAR_ORDER: Array[String] = ["boots", "chest", "amulet", "belt", "gloves", "cloak", "", "helm"]
 ## Kierunki, w których ręka z przedmiotem jest po drugiej stronie ciała.
@@ -48,6 +50,8 @@ var _gear := {}
 func _ready() -> void:
 	for sprite: Sprite2D in [_body, _outfit, _hair]:
 		_add_layer(sprite)
+	if not portrait:
+		scale = Vector2(WORLD_SCALE, WORLD_SCALE)
 	apply(CharacterAppearance.load_saved() if load_on_ready else CharacterAppearance.new())
 	if load_on_ready:
 		Equipment.current().changed.connect(_wear_current)
@@ -79,7 +83,7 @@ func wear(worn: Dictionary) -> void:
 			_gear.erase(slot)
 	var kind := "portrait" if portrait else "world"
 	for slot: String in worn:
-		var model: String = Items.ALL[worn[slot]]["model"]
+		var model: String = Items.data(worn[slot])["model"]
 		var path := Items.ART + kind + "/" + model + ".png"
 		if not ResourceLoader.exists(path):
 			continue   # np. pierścień, za mały, żeby było go widać
@@ -105,7 +109,7 @@ func _wear_current() -> void:
 
 
 func _show_hair() -> void:
-	_hair.visible = _has_hair and (_helm.is_empty() or Items.ALL[_helm].has("keeps_hair"))
+	_hair.visible = _has_hair and (_helm.is_empty() or Items.data(_helm).has("keeps_hair"))
 
 
 ## Broń i tarcza są na wierzchu albo pod resztą rzeczy, zależnie od kierunku.

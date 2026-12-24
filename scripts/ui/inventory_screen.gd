@@ -27,6 +27,7 @@ var _name := Label.new()
 var _kind := Label.new()
 var _stats := RichTextLabel.new()
 var _action := Button.new()
+var _sell := Button.new()
 var _turn := 0.0
 
 
@@ -159,6 +160,12 @@ func _make_bag_panel() -> Control:
 	_action.custom_minimum_size = Vector2(160, 84)
 	_action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_action.pressed.connect(func() -> void: _use(_chosen))
+	_sell.focus_mode = Control.FOCUS_NONE
+	_sell.custom_minimum_size = Vector2(130, 84)
+	_sell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_sell.add_theme_font_size_override("font_size", 20)
+	_sell.pressed.connect(_break_up)
+	details.add_child(_sell)
 	details.add_child(_action)
 	return panel
 
@@ -187,6 +194,16 @@ func _use(cell: ItemCell) -> void:
 		_equipment.equip(cell.index)
 	else:
 		_take_off(cell, -1)
+
+
+## Rozbija przedmiot z plecaka na złoto.
+func _break_up() -> void:
+	if _chosen == null or _chosen.item.is_empty() or not _chosen.slot.is_empty():
+		return
+	Adventure.current().earn(Items.price(_chosen.item))
+	var index := _chosen.index
+	_chosen = null
+	_equipment.remove(index)
 
 
 func _take_off(cell: ItemCell, index: int) -> void:
@@ -236,19 +253,23 @@ func _refresh() -> void:
 func _show_details() -> void:
 	var id := _chosen.item if _chosen != null else ""
 	_action.visible = not id.is_empty()
+	_sell.visible = _action.visible and _chosen.slot.is_empty()
 	if id.is_empty():
 		_name.text = ""
 		_kind.text = "Dotknij przedmiotu, żeby go obejrzeć."
 		_stats.text = ""
 		return
-	var data: Dictionary = Items.ALL[id]
+	var data: Dictionary = Items.data(id)
 	var from_bag := _chosen.slot.is_empty()
 	_name.text = data["name"]
 	_name.add_theme_color_override("font_color", Items.RARITY_COLORS[data["rarity"]])
 	_kind.text = "%s, jakość %s" % [Items.SLOT_NAMES[data["slot"]], Items.RARITY_NAMES[data["rarity"]]]
+	if data.has("level"):
+		_kind.text += ", poziom %d" % data["level"]
 	_action.text = "Załóż" if from_bag else "Zdejmij"
+	_sell.text = "Rozbij\n+%d złota" % Items.price(id)
 	var worn: String = _equipment.worn.get(data["slot"], "") if from_bag else ""
-	var worn_stats: Dictionary = Items.ALL[worn]["stats"] if not worn.is_empty() else {}
+	var worn_stats: Dictionary = Items.data(worn)["stats"] if not worn.is_empty() else {}
 	var parts := PackedStringArray()
 	for stat in Items.STATS:
 		var value: int = data["stats"].get(stat, 0)

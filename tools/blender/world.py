@@ -198,6 +198,15 @@ def gate_arch():
     for i in range(9): tube(P(-0.88 + i * 0.22, 0.1, 1.42), P(-0.88 + i * 0.22, 0.1, 1.3), 0.03, 0.002, iron(), 4)
     box(P(0, 0.32, 2.05), (0.5, 0.03, 0.6), cloth("#1f3350")); box(P(0, 0.34, 2.1), (0.16, 0.02, 0.16), gold())
 
+def portcullis():
+    """Opuszczona krata w bramie zamku (mur wzdłuż osi x). Gra podnosi ją po wpuszczeniu gracza."""
+    for i in range(9):
+        x = -0.96 + i * 0.24
+        beam(P(x, 0, 0.1), P(x, 0, 1.75), 0.055, iron()); tube(P(x, 0, 0.12), P(x, 0, 0), 0.035, 0.002, iron(), 4)
+    for z in (0.3, 0.72, 1.14, 1.56): beam(P(-1.05, 0.02, z), P(1.05, 0.02, z), 0.06, iron())
+    for i in range(1, 9, 2):
+        for z in (0.3, 0.72, 1.14, 1.56): ball(P(-0.96 + i * 0.24, 0.05, z), 0.04, gold())
+
 def gate_post():
     """Słup bramy miejskiej z otwartym skrzydłem; brama to dwa takie słupy."""
     box(P(0, 0, 0.8), (0.42, 0.42, 1.6), stone("#605d66"), bevel=0.02)
@@ -546,7 +555,7 @@ BUILD = {
     "chata_1": lambda: hut("x", "l", "#3f4238", 31), "chata_2": lambda: hut("y", "r", "#3a3f46", 32),
     "latarnia_morska": lighthouse, "molo": pier, "lodz": boat, "sieci": nets,
     "dom_kamienny_1": lambda: stone_house("x", "l", 41), "dom_kamienny_2": lambda: stone_house("y", "r", 42),
-    "warownia": keep, "baszta": tower, "mur_x": lambda: wall("x"), "mur_y": lambda: wall("y"), "luk_bramy": gate_arch, "kopalnia": mine, "brama_slup": gate_post,
+    "warownia": keep, "baszta": tower, "mur_x": lambda: wall("x"), "mur_y": lambda: wall("y"), "luk_bramy": gate_arch, "krata": portcullis, "kopalnia": mine, "brama_slup": gate_post,
     "katedra": cathedral, "krypta": crypt, "nagrobek_1": lambda: grave(0), "nagrobek_2": lambda: grave(1), "nagrobek_3": lambda: grave(2),
     "pomnik": monument, "ruina": ruin, "menhir_1": lambda: menhir(1), "menhir_2": lambda: menhir(2), "ognisko": campfire,
     "woz": wagon, "namiot": tent, "most_x": lambda: bridge("x"), "most_y": lambda: bridge("y"),
