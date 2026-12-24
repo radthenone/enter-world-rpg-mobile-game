@@ -112,7 +112,7 @@ func _ready() -> void:
 		_sprite.texture = load(path)
 		_sprite.hframes = COLUMNS
 		_sprite.vframes = ROWS
-		_sprite.scale = Vector2(_size, _size) / DENSITY
+		_sprite.scale = Vector2(_size, _size) / float(Monsters.ALL[kind].get("density", DENSITY))
 		_sprite.offset.y = FEET - _sprite.texture.get_height() / float(ROWS) / 2.0
 	add_child(_sprite)
 	_bar.material = Fx.unshaded(false)
@@ -309,7 +309,9 @@ func _on_died(from: Fighter) -> void:
 	# doświadczenie tylko za potwory pokonane przez gracza lub drużynę
 	if from == null or from.team == Fighter.HEROES:
 		var worth: float = Monsters.ALL[kind]["xp"] * options.get("xp", 1.0) * (8.0 if boss else 1.0)
-		Combat.award_xp(Combat.xp_for(fighter.level, Hero.current().progress.level, worth))
+		var xp := Combat.xp_for(fighter.level, Hero.current().progress.level, worth)
+		Combat.award_xp(xp)
+		Fx.number(self, fighter.centre() + Vector2(0, -58), "+%d dośw." % xp, Color("e0c070"), 16)
 		if options.get("loot", true) and ResourceLoader.exists("res://scripts/loot/loot.gd"):
 			load("res://scripts/loot/loot.gd").call(&"drop", get_parent(), position, fighter.level, boss)
 	died.emit(self)

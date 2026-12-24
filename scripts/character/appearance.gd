@@ -7,8 +7,9 @@ const SECTION := "appearance"
 
 const HAIR_STYLES: Array[String] = ["short", "long", "ponytail", "bun", "curly", "mohawk", "none"]
 const HAIR_NAMES: Array[String] = ["Krótkie", "Długie", "Kucyk", "Kok", "Loki", "Irokez", "Brak"]
+## Strój to zarazem rola postaci (zob. Classes.ALL).
 const OUTFITS: Array[String] = ["traveler", "mage", "knight", "ranger"]
-const OUTFIT_NAMES: Array[String] = ["Podróżnik", "Mag", "Rycerz", "Łowca"]
+const OUTFIT_NAMES: Array[String] = ["Łotrzyk", "Mag", "Rycerz", "Łowca"]
 
 const SKIN_COLORS: Array[Color] = [
 	Color("e8c3a8"), Color("cf9d7c"), Color("b37e5c"), Color("956747"), Color("754c33"), Color("4e3325"),
