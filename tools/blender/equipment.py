@@ -228,6 +228,13 @@ def chest_leather(k):
         t = 2 * math.pi * i / 14
         k.put(box((math.cos(t) * rx, cy + math.sin(t) * ry, k.waist - 0.085), (0.075, 0.014, 0.15), m, (0.12 * -math.sin(t), 0, t + math.pi / 2), 0.004), "pelvis")
 
+    for s, bone in ((1, "upperarm_l"), (-1, "upperarm_r")):
+        c = k.hd[bone]
+        for n, (dx, dz, r) in enumerate(((0.015, 0.04, 0.112), (0.05, -0.02, 0.1), (0.082, -0.078, 0.088))):
+            at = (c[0] + s * dx, c[1] + 0.005, c[2] + dz)
+            k.put(ball(at, r, m if n % 2 else dark, 3, scale=(1.05, 1.1, 0.68)), bone)
+            k.put(ball((at[0] + s * 0.02, at[1] - r * 1.05, at[2] - 0.012), 0.011, stud, 1), bone)
+
 def chest_plate(k):
     m, trim, dark = steel(), steel("c2", 0.8), mat("fix", 0.4, 0.45, 0.6, 0.8, 80)
     k.shell(lambda i, p: k.has(i, *TORSO, "upperarm") and k.waist - 0.05 < p[2] < k.neck - 0.03, 0.034, dark)
@@ -269,20 +276,20 @@ def gloves_plate(k):
 
 def boots_leather(k):
     m, trim = leather(), steel("c2", 0.75)
-    k.shell(lambda i, p: k.has(i, "calf", *FEET) and p[2] < k.knee - 0.06, 0.034, m)
-    k.shell(lambda i, p: k.has(i, "calf") and k.knee - 0.13 < p[2] < k.knee - 0.05, 0.046, m, noise=0.006)
-    k.shell(lambda i, p: k.has(i, "calf", "foot") and 0.12 < p[2] < 0.155, 0.043, trim)
+    k.shell(lambda i, p: k.has(i, "calf", *FEET) and p[2] < k.knee - 0.06, 0.047, m, relax=4)
+    k.shell(lambda i, p: k.has(i, "calf") and k.knee - 0.13 < p[2] < k.knee - 0.05, 0.058, m, noise=0.006)
+    k.shell(lambda i, p: k.has(i, "calf", "foot") and 0.12 < p[2] < 0.155, 0.055, trim)
 
 def boots_plate(k):
     m, trim = steel(), steel("c2", 0.8)
-    k.shell(lambda i, p: k.has(i, "calf", *FEET) and p[2] < k.knee - 0.02, 0.036, m)
-    k.shell(lambda i, p: k.has(i, "calf", "foot") and 0.1 < p[2] < 0.15, 0.046, m)
+    k.shell(lambda i, p: k.has(i, "calf", *FEET) and p[2] < k.knee - 0.02, 0.047, m, relax=4)
+    k.shell(lambda i, p: k.has(i, "calf", "foot") and 0.1 < p[2] < 0.15, 0.056, m)
     for s, e in ((1, "l"), (-1, "r")):
         c = k.hd["calf_" + e]
         k.put(ball((c[0], c[1] - 0.05, c[2] + 0.005), 0.076, m, 3, scale=(0.95, 0.85, 1.1)), "calf_" + e)
         k.put(tube((c[0], c[1] - 0.1, c[2] + 0.01), (c[0], c[1] - 0.165, c[2] + 0.045), 0.022, 0.002, trim, 6), "calf_" + e)
         f = k.hd["foot_" + e]
-        k.put(tube((c[0], c[1] - 0.09, c[2] - 0.05), (f[0], f[1] - 0.075, f[2] + 0.06), 0.012, 0.01, trim, 6), "calf_" + e)
+        k.put(tube((c[0], c[1] - 0.1, c[2] - 0.05), (f[0], f[1] - 0.087, f[2] + 0.06), 0.012, 0.01, trim, 6), "calf_" + e)
 
 def belt_heavy(k):
     m, metal, pouch = leather(), steel("c2", 0.85), leather("fix", 0.45)
