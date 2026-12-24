@@ -114,21 +114,11 @@ func _look() -> String:
 
 
 func _add_traveller(closest: float) -> void:
-	var options: Array = []
-	for line in Routes.roads():
-		var starts := Traveller.measure(line)
-		var at := 1.0
-		while at < starts[starts.size() - 1] - 1.0:
-			var spot := Traveller.point(line, starts, at)
-			var away := _away(Travel.iso(spot.x, spot.y))
-			if away > closest and away < FAR - 100.0:
-				options.append([line, at])
-			at += 2.0
-	if options.is_empty():
+	var spot := Routes.road_spot(_player.position, closest, FAR - 100.0)
+	if spot == Vector2.INF:
 		return
-	var choice: Array = options.pick_random()
 	var rider := Traveller.make(TRAFFIC.pick_random())
-	rider.drive(choice[0], choice[1], [1, -1].pick_random())
+	rider.drive(Routes.roads()[int(spot.x)], spot.y, [1, -1].pick_random())
 	for other in _travellers:
 		if other.position.distance_to(rider.position) < 260.0:
 			rider.free()
@@ -139,7 +129,7 @@ func _add_traveller(closest: float) -> void:
 
 ## Straż po obu stronach bramy i dorożka na postoju przed nią.
 func _man_posts() -> void:
-	var gates := Routes.gates()
+	var gates := WorldMap.GATES
 	for i in gates.size():
 		var spot := Vector2(gates[i][0], gates[i][1])
 		var away := _away(Travel.iso(spot.x, spot.y))

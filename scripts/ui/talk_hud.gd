@@ -70,6 +70,9 @@ func _process(delta: float) -> void:
 	if _tick > 0.0:
 		return
 	_tick = 0.15
+	if get_parent().get_parent().has_node(^"World"):
+		var here := Routes.town_at(WorldMap.cell_of(player.position), 8.0)
+		Travel.town = "" if here.is_empty() else here[0]
 	_find_near()
 	_show_status()
 
@@ -90,6 +93,20 @@ func say(who: String, text: String) -> void:
 	_box.reset_size()
 	_box.visible = true
 	_box_left = 3.5 + text.length() * 0.05
+
+
+## Ściemnia ekran, woła działanie i rozjaśnia.
+func blink(action: Callable) -> void:
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(black)
+	var tween := black.create_tween()
+	tween.tween_property(black, "color:a", 1.0, 0.7)
+	tween.tween_callback(action)
+	tween.tween_interval(0.8)
+	tween.tween_property(black, "color:a", 0.0, 0.9)
+	tween.tween_callback(black.queue_free)
 
 
 func open_panel(panel: MenuPanel) -> void:

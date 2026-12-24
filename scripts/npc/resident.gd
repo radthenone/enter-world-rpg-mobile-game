@@ -6,6 +6,8 @@ extends Node2D
 var look := ""
 var speed := 42.0
 var grid: AStarGrid2D
+## Gość na stołku nie odwraca się podczas rozmowy.
+var seated := false
 
 var _sheet: NpcSheet
 var _path := PackedVector2Array()
@@ -52,7 +54,8 @@ func talk_label() -> String:
 
 func talk(hud: TalkHud) -> void:
 	_wait = 5.0
-	_look_at_player()
+	if not seated:
+		_look_at_player()
 	var text := Adventure.current().heard(look)
 	hud.say(NpcLines.TITLES[look], text if text != "" else NpcLines.pick(look))
 

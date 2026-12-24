@@ -2,17 +2,14 @@ class_name Routes
 extends RefCounted
 ## Gdzie NPC mogą chodzić i jeździć. Wszystko wynika z WorldMap, więc nowe miasta działają same.
 
-## Popielny Rynek jest osobną sceną, więc jego bramę i drzwi podajemy tutaj.
+## Popielny Rynek jest osobną sceną, więc jego karczmę podajemy tutaj.
 const HOME_NAME := "Popielny Rynek"
-const HOME_GATE := [22.6, 11.0, Vector2(1, 0)]
-const HOME_DOORS := {"Karczma Pod Krukiem": Vector2(5, 10), "Ratusz": Vector2(11, 5)}
+const HOME_TAVERN := "Karczma Pod Krukiem"
 
 static var _roads: Array[PackedVector2Array] = []
-
-
-## Środek przejazdu i kierunek na zewnątrz każdej strzeżonej bramy.
-static func gates() -> Array:
-	return [HOME_GATE] + WorldMap.GATES
+## Punkty dróg co dwa kafelki: miejsce w pikselach oraz numer drogi i odległość od jej początku.
+static var _spots := PackedVector2Array()
+static var _spot_roads: Array[Vector2] = []
 
 
 static func town_at(cell: Vector2, margin := 0.0) -> Array:
@@ -31,7 +28,7 @@ static func town_named(title: String) -> Array:
 
 ## Miasto, w którym stoi budynek o tej nazwie.
 static func town_of_place(place: String) -> String:
-	if HOME_DOORS.has(place):
+	if place == HOME_TAVERN:
 		return HOME_NAME
 	for item: Array in WorldMap.BUILDINGS:
 		if item[4] == place:
@@ -64,9 +61,9 @@ static func distance(from: String, to: String) -> float:
 static func arrival(title: String) -> Vector2:
 	var town := town_named(title)
 	var area: Rect2 = town[1]
-	for gate: Array in gates():
+	for gate: Array in WorldMap.GATES:
 		var spot := Vector2(gate[0], gate[1])
-		if area.grow(2.0).has_point(spot):
+		if area.grow(2.0).has_point(spot) and not area.grow(-6.0).has_point(spot):
 			return spot + (gate[2] as Vector2) * 2.0
 	var best := area.get_center()
 	var closest := INF
@@ -87,7 +84,32 @@ static func roads() -> Array[PackedVector2Array]:
 			for i in range(2, road.size(), 2):
 				line.append(Vector2(road[i], road[i + 1]))
 			_roads.append(line)
+		# ulica z Popielnego Rynku i główne ulice dużych miast, od bramy do bramy
+		_roads.append(PackedVector2Array([Vector2(23, 11), Vector2(32, 11), Vector2(41, 11)]))
+		for west: Array in WorldMap.GATES:
+			for east: Array in WorldMap.GATES:
+				if west[2] == Vector2(-1, 0) and east[2] == Vector2(1, 0) and west[1] == east[1] and east[0] - west[0] == 48:
+					_roads.append(PackedVector2Array([Vector2(west[0], west[1]), Vector2(west[0] + 24, west[1]), Vector2(east[0], east[1])]))
+		for i in _roads.size():
+			var starts := Traveller.measure(_roads[i])
+			var at := 1.0
+			while at < starts[starts.size() - 1] - 1.0:
+				var cell := Traveller.point(_roads[i], starts, at)
+				_spots.append(Travel.iso(cell.x, cell.y))
+				_spot_roads.append(Vector2(i, at))
+				at += 2.0
 	return _roads
+
+
+## Losowe miejsce na drodze w podanej odległości: (numer drogi, odległość od początku) albo Vector2.INF.
+static func road_spot(around: Vector2, closest: float, furthest: float) -> Vector2:
+	roads()
+	var options: Array[Vector2] = []
+	for i in _spots.size():
+		var away := _spots[i].distance_squared_to(around)
+		if away > closest * closest and away < furthest * furthest:
+			options.append(_spot_roads[i])
+	return Vector2.INF if options.is_empty() else options.pick_random()
 
 
 ## Siatka chodzenia po ulicach miasta: bruk i ścieżki bez budynków i rekwizytów.
