@@ -123,6 +123,10 @@ MakeHuman na licencji CC0 (`tools/blender/makehuman/LICENSE.md`); stroje i włos
 - Kompresja tekstur ETC2/ASTC, wymagana przy eksporcie na telefony.
 - Mysz udaje dotyk, więc sterowanie można testować na komputerze.
 
+## Próbka 3D
+
+W `proto3d/` jest osobny projekt: ta sama gra w prawdziwym 3D z modelami z Blendera, do porównania (`proto3d/README.md`).
+
 ## Wersja w przeglądarce
 
 `GODOT=/ścieżka/do/godot tools/build_web.sh` buduje grę do `build/web`.
