@@ -43,6 +43,7 @@ var _pinch := 1.0
 var _touches := {}
 ## Światło z przycisku „Latarnia”: interfejs zmienia ten węzeł, a widok 3D odczytuje jego zasięg.
 var _lantern := PointLight2D.new()
+var _lantern_power := 0.45
 
 
 func _enter_tree() -> void:
@@ -60,7 +61,6 @@ func _ready() -> void:
 	Travel.town = "Popielny Rynek"
 	Travel.return_position = Vector2.INF
 	get_viewport().msaa_3d = Viewport.MSAA_2X
-	RenderingServer.directional_shadow_atlas_set_size(2048, true)
 	_view.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_view)
 	_view.add_child(_town)
@@ -103,18 +103,6 @@ func _build_camera() -> void:
 	_view.add_child(_camera)
 	_camera.make_current()
 	_look = Iso.ground(player.position)
-	# lekkie przyciemnienie brzegów, pod interfejsem
-	var layer := CanvasLayer.new()
-	layer.layer = -1
-	var shade := ColorRect.new()
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = "shader_type canvas_item; void fragment() { vec2 p = UV * 2.0 - 1.0; COLOR = vec4(0.01, 0.01, 0.03, smoothstep(0.55, 1.75, dot(p, p)) * 0.8); }"
-	shade.material = m
-	layer.add_child(shade)
-	add_child(layer)
 
 
 func _build_walls() -> void:
@@ -162,8 +150,8 @@ func _process(delta: float) -> void:
 	player.fighter.untouchable = inside
 	_name_place(p, inside)
 	var bright := _lantern.texture_scale > 2.0
-	_hero.lamp.light_energy = lerpf(_hero.lamp.light_energy, 2.2 if bright else 1.0, 1.0 - exp(-6.0 * delta))
-	_hero.lamp.omni_range = lerpf(_hero.lamp.omni_range, 9.0 if bright else 5.5, 1.0 - exp(-6.0 * delta))
+	_lantern_power = lerpf(_lantern_power, 1.0 if bright else 0.45, 1.0 - exp(-6.0 * delta))
+	RenderingServer.global_shader_parameter_set(&"lantern", _lantern_power)
 	var flat := Vector3(_hero.position.x, 0.0, _hero.position.z)
 	_look = _look.lerp(flat, 1.0 - exp(-12.0 * delta))
 	var zoom := lerpf(ZOOM, ZOOM_INSIDE, smooth) * _pinch

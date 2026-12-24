@@ -25,6 +25,7 @@ const DYES := {"cloth": 1, "skin": 2, "hair": 3, "iris": 4}
 static var _library := {}
 static var _made := {}
 static var _info := {}
+static var _rigs := {}
 
 var skeleton: Skeleton3D
 var anim: AnimationPlayer
@@ -35,6 +36,9 @@ var style := ""
 var weapon := ""
 ## Punkty broni z modelu: „blade”, „staff”, „string”.
 var info := {}
+
+## W grze postać jest mała, więc bierze rzadsze siatki („_lo”). Kreator i portret pokazują gęste.
+var fine := true
 
 var _mesh := MeshInstance3D.new()
 var _rig: Node
@@ -106,21 +110,31 @@ func _take_rig(sex: String) -> void:
 	if _rig:
 		_mesh.get_parent().remove_child(_mesh)
 		_rig.free()
-	_rig = (load(DIR + sex + ".glb") as PackedScene).instantiate()
+	if not _rigs.has(sex):
+		_prepare_rig(sex)
+	_rig = (_rigs[sex] as PackedScene).instantiate()
 	add_child(_rig)
 	skeleton = _rig.find_children("*", "Skeleton3D", true, false)[0]
 	anim = _rig.find_children("*", "AnimationPlayer", true, false)[0]
-	if not _info.has(sex):
-		_info[sex] = JSON.parse_string(FileAccess.get_file_as_string(DIR + sex + ".json"))
-		_library[sex] = _read_parts(_rig, skeleton)
-		for id: String in anim.get_animation_list():
-			if id.get_slice("_", id.get_slice_count("_") - 1) in ["idle", "walk", "run"]:
-				anim.get_animation(id).loop_mode = Animation.LOOP_LINEAR
 	info = _info[sex]
-	for part: Node in _rig.find_children("*", "MeshInstance3D", true, false):
-		part.free()
 	skeleton.add_child(_mesh)
 	_mesh.skeleton = NodePath("..")
+
+
+## Raz na płeć: części modelu trafiają do biblioteki, a zostaje sam szkielet z animacjami.
+static func _prepare_rig(sex: String) -> void:
+	_info[sex] = JSON.parse_string(FileAccess.get_file_as_string(DIR + sex + ".json"))
+	var rig := (load(DIR + sex + ".glb") as PackedScene).instantiate()
+	_library[sex] = _read_parts(rig, rig.find_children("*", "Skeleton3D", true, false)[0])
+	for part: Node in rig.find_children("*", "MeshInstance3D", true, false):
+		part.free()
+	var player: AnimationPlayer = rig.find_children("*", "AnimationPlayer", true, false)[0]
+	for id: String in player.get_animation_list():
+		if id.get_slice("_", id.get_slice_count("_") - 1) in ["idle", "walk", "run"]:
+			player.get_animation(id).loop_mode = Animation.LOOP_LINEAR
+	_rigs[sex] = PackedScene.new()
+	(_rigs[sex] as PackedScene).pack(rig)
+	rig.free()
 
 
 ## Część -> [[tablice siatki gotowe do sklejania, przesunięcia dla suwaków]].
@@ -175,7 +189,7 @@ static func _prepare(arrays: Array, group: String, map: PackedInt32Array) -> voi
 
 
 func _join(parts: Array, size: Dictionary) -> ArrayMesh:
-	var key := var_to_str([_sex, parts, size])
+	var key := var_to_str([_sex, parts, size, fine])
 	if _made.has(key):
 		return _made[key]
 	var points := PackedVector3Array()
@@ -187,7 +201,10 @@ func _join(parts: Array, size: Dictionary) -> ArrayMesh:
 	var weights := PackedFloat32Array()
 	var order := PackedInt32Array()
 	for id: String in parts:
-		for piece: Array in _library[_sex].get(id, []):
+		var pieces: Array = _library[_sex].get(id, [])
+		if not fine:
+			pieces = _library[_sex].get(id + "_lo", pieces)
+		for piece: Array in pieces:
 			var from: Array = piece[0]
 			var start := points.size()
 			var spots: PackedVector3Array = from[Mesh.ARRAY_VERTEX]

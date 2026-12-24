@@ -10,6 +10,7 @@ uniform vec3 tint = vec3(1.0);
 uniform vec3 ember : source_color = vec3(1.0, 0.45, 0.12);
 // modele z Blendera mają kolory liniowe; bohater jest już przeliczony przy sklejaniu
 uniform bool linear_colors = true;
+uniform bool painted = false;     // potwory: kolor z tekstury, bez opisu w wierzchołkach
 uniform bool in_hand = false;     // podgląd w interfejsie: bez światła okolicy
 uniform float flash = 0.0;
 uniform float frost = 0.0;
@@ -24,7 +25,7 @@ void vertex() {
 	land = in_hand ? vec4(1.0, 1.0, 0.0, 0.0) : ground_light(MODEL_MATRIX[3].xyz);
 	wnormal = mat3(MODEL_MATRIX) * NORMAL;
 	local = VERTEX;
-	kind = COLOR.a;
+	kind = painted ? 0.0 : COLOR.a;
 	dyed = pick_dye(UV2.x);
 	UV = pick_uv(UV2.x, UV);
 }
@@ -51,7 +52,7 @@ void fragment() {
 	float lit = sun * (face ? smoothstep(-0.42, -0.34, d) : smoothstep(0.0, 0.07, d));
 	vec3 light = toon_light(lit, 1.0, land.b, land.a);
 	// w mroku postać ma być czytelna
-	light = max(light, vec3(0.60, 0.63, 0.80));
+	light = max(light, vec3(0.72, 0.74, 0.88));
 	vec3 c = base * light;
 	if (kind > 0.85) {
 		vec3 h = normalize(SUN + normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz));

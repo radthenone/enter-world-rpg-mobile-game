@@ -14,16 +14,19 @@ global uniform float inn_open;
 
 varying vec3 wpos;
 varying float facing;
-varying float gloom;
+varying vec2 lamp_gloom;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	facing = dot(n, SUN);
-	gloom = ground_light(wpos).a;
+	lamp_gloom = vec2(COLOR.b, textureLod(light_tex, wpos.xz / ground_size + 0.5, 0.0).a);
+	carry_light(wpos, lamp_gloom.x, lamp_gloom.y);
 }
 
 void fragment() {
+	float lamp = lamp_gloom.x;
+	float gloom = lamp_gloom.y;
 	float d = bayer(FRAGCOORD.xy);
 	if (part == 1 && wpos.y > mix(3.4, 0.95, inn_open)) {
 		discard;
@@ -34,11 +37,13 @@ void fragment() {
 			discard;
 		}
 	}
+	vec3 base = texture(albedo_tex, UV).rgb * tint * (0.72 + 0.5 * COLOR.a);
 	if (FRONT_FACING) {
-		vec3 base = texture(albedo_tex, UV).rgb * tint * (0.72 + 0.5 * COLOR.a);
 		float lit = smoothstep(0.0, 0.10, facing) * smoothstep(0.30, 0.62, COLOR.r) * (0.80 + 0.20 * smoothstep(0.3, 0.75, facing));
-		ALBEDO = base * toon_light(lit, COLOR.g, COLOR.b, gloom) + base * shine * smoothstep(0.7, 0.8, facing) * lit;
+		ALBEDO = base * toon_light(lit, COLOR.g, lamp, gloom) + base * shine * smoothstep(0.7, 0.8, facing) * lit;
 		ALBEDO = mix(ALBEDO, base, clamp(glow, 0.0, 1.0)) + base * max(glow - 1.0, 0.0) * mix(0.35, 1.0, gloom) * flicker;
+	} else if (part == 0) {
+		ALBEDO = base * vec3(0.42, 0.36, 0.46);   // wnętrze rzeczy, np. worka
 	} else {
 		ALBEDO = vec3(0.05, 0.035, 0.05);   // przekrój ściany
 	}

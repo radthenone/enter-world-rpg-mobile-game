@@ -36,7 +36,7 @@ void fragment() {
 	vec3 stone = texture(stone_tex, p / 3.4).rgb * mix(0.90, 1.05, vnoise(p * 0.3 + 7.0));
 	base = mix(stone, base, smoothstep(-0.04, 0.04, paved));
 	base *= mix(0.78, 1.0, smoothstep(0.0, 0.18, abs(paved)));           // kreska wokół bruku
-	vec4 l = texture(light_tex, wpos.xz / ground_size + 0.5);
+	vec4 l = ground_light(wpos);
 	if (p.x > inn.x && p.x < inn.y && p.y > inn.z + 0.4 && p.y < inn.w) {
 		base = vec3(0.02);
 	}

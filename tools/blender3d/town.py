@@ -176,7 +176,7 @@ def lamp_post(x, y, a=0.0):
     lantern((x + dx, y + dy, 2.8), 95); col((x, y, 1), (0.4, 0.4, 2))
 
 def barrel(x, y, z=0.0, s=1.0, rot=(0, 0, 0), solid=True):
-    P = [(0.30, 0), (0.35, 0.22), (0.375, 0.45), (0.35, 0.68), (0.30, 0.9)]
+    P = [(0.30, 0), (0.35, 0.22), (0.375, 0.45), (0.35, 0.68), (0.30, 0.9), (0.27, 0.9), (0.27, 0.86)]
     G.lathe((x, y, z), [(r * s, h * s) for r, h in P], "plank", 16, sharp=False, rot=rot, tint=rng.uniform(.35, .65)); R = R3(rot)
     for h, r in ((0.1, 0.335), (0.3, 0.372), (0.6, 0.372), (0.8, 0.335)):
         G.lathe((x, y, z), [(r * s, (h - 0.03) * s), ((r + 0.004) * s, (h + 0.03) * s)], "iron", 16, rot=rot)
@@ -196,7 +196,7 @@ def crate(x, y, z=0.0, s=0.8, rz=0.0, solid=True):
     if solid: col((x, y, 0.5), (s, s, 1), rz)
 
 def sack(x, y, z=0.0, r=0.32):
-    G.ball((x, y, z + r * 0.75), r, "cloth.sack", 12, (1, 0.85, 0.95), 0.08); G.lathe((x, y, z + r * 1.5), [(r * .3, 0), (r * .2, .06), (r * .38, .16)], "cloth.sack", 8)
+    G.ball((x, y, z + r * 0.75), r, "cloth.sack", 12, (1, 0.85, 0.95), 0.08); G.lathe((x, y, z + r * 1.5), [(r * .3, 0), (r * .2, .06), (r * .38, .16), (0, .12)], "cloth.sack", 8)
 
 def candle(x, y, z, h=0.14, e=5):
     G.lathe((x, y, z), [(0.035, 0), (0.03, h), (0, h)], "wax", 7)
@@ -560,7 +560,7 @@ def tent(x, y, rz):
     keep = (G.M, G.T); G.place((x, y, 0), rz)
     def side(s, inner=0.0): return lambda u, v: (s * (1.35 * (1 - v) + .03 + .07 * math.sin(math.pi * v) * (-1)) - s * inner, -1.7 + 3.4 * u, 1.95 * v + .1 * math.sin(math.pi * u) * -(v ** 2) - inner * .5)
     for s in (-1, 1):
-        G.grid(side(s), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .4, flip=s < 0); G.grid(side(s, .03), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .2, flip=s > 0)
+        G.grid(side(s), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .4, flip=s < 0); G.grid(side(s, .012), 8, 6, "cloth.sack", lambda u, v: (u * 3.4, v * 2.3), .2, flip=s > 0)
         for q in (-1.75, 1.75): G.beam((s * 1.45, q, 0), (-s * .18, q, 2.25), .07, "beam")
     G.beam((0, -1.9, 1.98), (0, 1.9, 1.98), .07, "beam"); G.poly([(-1.3, 1.68, .02), (1.3, 1.68, .02), (0, 1.68, 1.9)][::-1], "cloth.sack", tint=.3); G.ball((0, .3, .06), .5, "hay", 12, (1.1, 2.0, .25), .1)
     col((0, 0, 1), (2.5, 3.4, 2)); G.M, G.T = keep

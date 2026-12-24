@@ -258,10 +258,11 @@ def build():
     for fn in (mage, knight, ranger, traveler): fn()
     simple_sword("sword_wood", .72, .036, "wood", "woodd", "leather"); simple_sword("knife", .30, .021, "rust", "dkbrown", "leather", .35); stick(); plank_shield(); simple_bow(); extra_hair(); tails()
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS; me = bpy.data.meshes.new("x"); ob = bpy.data.objects.new("x", me); P_V[:] = [np.concatenate(P_V)]; WW = np.concatenate(P_W); WW = np.where(WW > .004, WW, 0); WW /= WW.sum(1, keepdims=True)
-    ro = armature(); made = split(ob, WW, ro, lambda name: .85 if name == "mage" else .55)
+    # druga, rzadsza wersja każdej części („_lo”) jest do gry, gdzie postać ma ok. 150 pikseli; gęsta do kreatora
+    ro = armature(); made = split(ob, WW, ro, lambda name: .85 if name == "mage" else .55, last=False) + split(ob, WW, ro, lambda name: .34 if name == "mage" else .20, "_lo")
     for o in made:
-        if o.name in ("mage", "knight", "ranger", "traveler"): keys(o)
-    vroid.objects(hd, ro, NAMES); animate(ro); o, g, _, _ = grip(); f = lambda q: [round(float(v), 4) for v in (q[0], q[2], -q[1])]
+        if o.name.removesuffix("_lo") in ("mage", "knight", "ranger", "traveler"): keys(o)
+    vroid.objects(hd, ro, NAMES); vroid.objects({k: v for k, v in hd.items() if k.startswith("hair")}, ro, NAMES, .36, "_lo"); animate(ro); o, g, _, _ = grip(); f = lambda q: [round(float(v), 4) for v in (q[0], q[2], -q[1])]
     json.dump(dict(blade=[f(o + g * .15), f(o + g * .82)], staff=f(o + g * .62), string=f(HD["string"]), iris=shifts), open(os.path.join(OUT, SEX + ".json"), "w")); export(SEX)
 
 build()

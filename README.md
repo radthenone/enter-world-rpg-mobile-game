@@ -114,7 +114,8 @@ Pliki `.import` i `.uid` tworzy Godot. Trzeba je commitować razem z plikami, kt
 
 Budynki, rekwizyty, wnętrza i podłoże powstają z własnych modeli renderowanych skryptami
 w `tools/blender/` (licencja MIT jak kod). Postacie zbudowane są na modelu człowieka
-MakeHuman na licencji CC0 (`tools/blender/makehuman/LICENSE.md`); stroje i włosy są własne.
+MakeHuman na licencji CC0 (`tools/blender/makehuman/LICENSE.md`); stroje i włosy są własne. Postacie 3D powstały z przykładowych
+modeli VRoid Studio (pixiv Inc.) na ich własnej licencji (`assets/3d/models/hero/LICENSE.md`).
 
 ## Ustawienia dla telefonu
 
@@ -131,25 +132,9 @@ i dalej liczy wszystko w pikselach rzutu izometrycznego, a `scripts/view3d/` pok
 kadrem kamery. Dopóki 3D nie dorówna wersji 2D, są to dwa osobne eksporty.
 
 - Uruchomienie na komputerze: `godot --path . -- --3d`. Paczka przeglądarkowa: `tools/build_web.sh 3d` (do `build/web3d`).
-- `scenes/view3d/town.tscn` i `scripts/view3d/stage.gd`: scena główna. Każdy węzeł 2D z logiki dostaje kukiełkę
-  (`hero_puppet.gd`, `monster_puppet.gd`, `shot_puppet.gd`, `loot_puppet.gd`), a efekty `Fx` trafiają do `spells.gd`.
-- `scripts/view3d/iso.gd` przelicza piksele świata na metry i z powrotem.
-- `scripts/view3d/camps.gd`: gdzie i jakie potwory stoją.
-- Etap 1 (gotowy): rynek z karczmą, cmentarz i las za bramą, Wojownik, osiem potworów, wszystkie skille.
-  Następne etapy: pozostałe role, ekwipunek na postaci, mieszkańcy, duża mapa i miasta, wnętrza, towarzysze i lochy.
-
-Modele i tekstury powstają w `tools/blender3d/` (moduł `bpy` 5.x oraz numpy, scipy i Pillow). Kolejność:
-
-```
-python tools/blender3d/textures.py assets/3d/textures
-python tools/blender3d/hero.py assets/3d/models            # ok. 4 min
-python tools/blender3d/monsters.py assets/3d/models/monsters  # ok. 10 min
-python tools/blender3d/nature.py assets/3d/models assets/3d/textures
-python tools/blender3d/town.py assets/3d/models 64         # ok. 8 min, używa posągu z hero.py
-```
-
-Światło lamp i nieba jest wypalone w kolorach wierzchołków `town.glb` i w `ground_light.png`, więc po zmianie układu
-trzeba puścić `town.py` jeszcze raz. Księżyc świeci na żywo i rzuca ruchome cienie.
+- Styl jest rysunkowy, z postaciami jak z anime, jasnym dniem i ciemnymi strefami, w których czają się potwory.
+- Gotowe: rozbudowany kreator postaci, cztery role, rynek z karczmą, cmentarz, las za bramą, potwory i wszystkie skille.
+- Szczegóły techniczne: [docs/3d.md](docs/3d.md), budowanie modeli: [docs/grafika.md](docs/grafika.md).
 
 ## Wersja w przeglądarce
 

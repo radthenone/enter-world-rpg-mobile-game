@@ -283,14 +283,14 @@ def mesh():
 
 lin = lambda h: tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5))
 THIN = [("skull", .8), ("hair_curly", .4), ("hair", .5), ("head", .5), ("chest", .3), ("base", .25), ("gloves", .3), ("boots", .35), ("cape", .4), ("amulet", 1)]     # ile siatki zostaje
-def split(ob, WW, ro, thin=None):
+def split(ob, WW, ro, thin=None, tail="", last=True):
     """Osobna siatka na każdą część, z materiałami nazwanymi grupą barwienia i kolorem w wierzchołkach."""
     top = np.argsort(-WW, 1)[:, :4]; made = []; groups = [GROUP.get(m, "main") for m in MAT]; paint = [lin(PALETTE[m][0]) + (float(PALETTE[m][1]),) for m in MAT]; A = np.concatenate(P_V)
     for k, name in enumerate(PARTS):
-        fs = [i for i, q in enumerate(P_P) if q == k]; ids = sorted({v for i in fs for v in P_F[i]}); back = {v: n for n, v in enumerate(ids)}; me = bpy.data.meshes.new(name); me.from_pydata(A[ids].tolist(), [], [[back[v] for v in P_F[i]] for i in fs])
+        fs = [i for i, q in enumerate(P_P) if q == k]; ids = sorted({v for i in fs for v in P_F[i]}); back = {v: n for n, v in enumerate(ids)}; me = bpy.data.meshes.new(name + tail); me.from_pydata(A[ids].tolist(), [], [[back[v] for v in P_F[i]] for i in fs])
         me.polygons.foreach_set("material_index", [P_M[i] for i in fs]); me.polygons.foreach_set("use_smooth", [True] * len(fs))
         for m in MAT: me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
-        me.update(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); vg = [o.vertex_groups.new(name=n) for n in NAMES]
+        me.update(); o = bpy.data.objects.new(name + tail, me); bpy.context.scene.collection.objects.link(o); vg = [o.vertex_groups.new(name=n) for n in NAMES]
         for n, i in enumerate(ids):
             ws = WW[i, top[i]]; ws = ws / ws.sum()
             for b, w in zip(top[i], ws):
@@ -304,7 +304,8 @@ def split(ob, WW, ro, thin=None):
         for g in use: me.materials.append(bpy.data.materials.get("=" + g) or bpy.data.materials.new("=" + g))
         me.polygons.foreach_set("material_index", [use.index(groups[i]) for i in kind]); me.update()
         o.parent = ro; o.modifiers.new("a", "ARMATURE").object = ro; made.append(o); print(name, len(fs), "->", int((size - 2).sum()), "trójkątów", use, flush=True)
-    bpy.data.objects.remove(ob); return made
+    if last: bpy.data.objects.remove(ob)
+    return made
 
 # ---------- Blender: szkielet i animacje ----------
 def armature():

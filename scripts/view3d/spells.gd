@@ -5,7 +5,7 @@ extends Node3D
 const Iso := preload("iso.gd")
 ## Płaskie efekty na ziemi i cięcia: jeden shader, kształt wybiera „shape”.
 const DISC := """shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
+render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
 uniform int shape = 0;
 uniform vec3 color : source_color = vec3(1.0);
 uniform float t = 0.0;
@@ -49,12 +49,13 @@ void fragment() {
 		float edge = smoothstep(1.0, 0.86, abs(p.x) );
 		glow = edge * (0.2 + 0.5 * step(fract(p.y * 5.0 - t * 4.0 + abs(p.x) * 0.35), 0.4)) * step(0.0, p.y) * (0.4 + 0.6 * t);
 	}
-	vec3 hot = mix(color, vec3(1.0), clamp(glow - 1.1, 0.0, 0.45));
-	ALBEDO = hot * glow * 0.85;
+	// na jasnej ziemi dodawanie światła bladło, więc efekt kryje jak farba
+	ALBEDO = mix(color * 1.05, vec3(1.0), smoothstep(0.75, 1.15, glow) * 0.75);
+	ALPHA = smoothstep(0.05, 0.42, glow) * 0.92;
 }"""
 ## Miękkie, zawsze zwrócone do kamery światełko.
 const PUFF := """shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
+render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
 uniform vec3 color : source_color = vec3(1.0);
 uniform float power = 1.0;
 uniform float rays = 0.0;
@@ -67,7 +68,9 @@ void fragment() {
 	float a = atan(q.y, q.x);
 	float g = pow(max(0.0, 1.0 - d), 2.4);
 	g += rays * pow(max(0.0, 1.0 - d), 1.2) * pow(abs(sin(a * 3.5 + 1.0) * cos(a * 2.0)), 6.0) * 1.6;
-	ALBEDO = mix(color, vec3(1.0), clamp(g * power - 0.75, 0.0, 0.6)) * g * power * 0.8;
+	g *= power;
+	ALBEDO = mix(color, vec3(1.0), smoothstep(0.45, 0.75, g) * 0.85);
+	ALPHA = clamp(g * 1.6, 0.0, 1.0);
 }"""
 
 ## Kierunek do kamery: przesunięcie w tę stronę nie zmienia miejsca na ekranie.
@@ -90,7 +93,7 @@ func _ready() -> void:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
 	m.disable_fog = true
 	var dot := GradientTexture2D.new()
@@ -101,7 +104,8 @@ func _ready() -> void:
 	dot.fill_to = Vector2(0.5, 0.0)
 	dot.gradient = Gradient.new()
 	dot.gradient.set_color(0, Color.WHITE)
-	dot.gradient.set_color(1, Color.BLACK)
+	dot.gradient.set_offset(0, 0.55)
+	dot.gradient.set_color(1, Color(1, 1, 1, 0))
 	m.albedo_texture = dot
 	_spark.material = m
 
@@ -133,7 +137,6 @@ func cast(item: Dictionary) -> void:
 			var spot := Iso.lifted(at, 1.0) + toward * 0.9
 			_glow(spot, color, 1.3, time, 1.2, 0.8)
 			_sparks(spot, color, 9, 2.6, 0.32)
-			_flash(spot, color, 0.9, 0.16)
 		"slash":
 			var reach: float = item["reach"] / Iso.PIXELS
 			var plate := _disc_at(Iso.lifted(at, 1.0), reach, 2, color, maxf(time, 0.24))
@@ -143,7 +146,6 @@ func cast(item: Dictionary) -> void:
 			plate.rotation.y = Iso.heading(Vector2.from_angle(item["angle"]))
 		"ring":
 			_disc_at(Iso.ground(at, 0.07), item["radius"] / Iso.PIXELS, 0, color, time * 1.35)
-			_flash(Iso.ground(at, 1.0), color, 1.6, 0.4)
 		"sparks":
 			_sparks(Iso.ground(at, 0.2), color, 26, item["radius"] / Iso.PIXELS * 2.2, 0.6)
 			_glow(Iso.ground(at, 0.5) + toward, color, item["radius"] / Iso.PIXELS * 1.4, 0.3, 0.9, 0.0)
@@ -203,14 +205,6 @@ func _glow(at: Vector3, color: Color, size: float, time: float, power: float, ra
 		(node.material_override as ShaderMaterial).set_shader_parameter(&"power", power * (1.0 - t)))
 
 
-func _flash(at: Vector3, color: Color, energy: float, time: float) -> void:
-	var light := OmniLight3D.new()
-	light.position = at
-	light.light_color = color
-	light.omni_range = 5.5
-	_add(light, time, func(t: float) -> void: light.light_energy = energy * (1.0 - t))
-
-
 func _sparks(at: Vector3, color: Color, count: int, speed: float, time: float) -> void:
 	var node := CPUParticles3D.new()
 	node.position = at
@@ -224,7 +218,7 @@ func _sparks(at: Vector3, color: Color, count: int, speed: float, time: float) -
 	node.initial_velocity_min = speed * 0.4
 	node.initial_velocity_max = speed
 	node.gravity = Vector3(0, -5.0, 0)
-	node.color = color.lerp(Color.WHITE, 0.2) * 1.3
+	node.color = color.lerp(Color.WHITE, 0.2)
 	var shrink := Curve.new()
 	shrink.add_point(Vector2(0, 1))
 	shrink.add_point(Vector2(1, 0))
@@ -242,11 +236,6 @@ func _falling(at: Vector2, radius: float, time: float, color: Color) -> void:
 		var part := puff(color.lerp(Color.WHITE, 0.5 - i * 0.1) if i < 5 else color, 1.5 - i * 0.18, 1.8 - i * 0.24)
 		part.position = (start - end).normalized() * i * 0.42
 		fire.add_child(part)
-	var light := OmniLight3D.new()
-	light.light_color = color
-	light.light_energy = 2.0
-	light.omni_range = 7.0
-	fire.add_child(light)
 	_add(fire, time, func(t: float) -> void: fire.position = start.lerp(end, t * t))
 
 
@@ -262,20 +251,19 @@ func _bolt(from: Vector3, to: Vector3, time: float, color: Color) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var side := (to - from).cross(toward).normalized()
 	var steps := maxi(4, int(from.distance_to(to) / 0.4))
-	_flash(to, color, 1.6, time)
 	_glow(to, color, 1.6, time, 1.6, 0.6)
 	_add(node, time, func(t: float) -> void:
 		mesh.clear_surfaces()
-		for layer: Array in [[0.11, color, 0.22], [0.03, color.lerp(Color.WHITE, 0.6), 1.2]]:
+		for layer: Array in [[0.11, color, 0.6], [0.04, color.lerp(Color.WHITE, 0.75), 1.0]]:
 			var random := RandomNumberGenerator.new()
 			random.seed = int(from.x * 100.0) + int(t * 5.0)
 			mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 			for i in steps + 1:
 				var bend := 0.0 if i == 0 or i == steps else random.randf_range(-0.28, 0.28)
 				var spot := from.lerp(to, float(i) / steps) + side * bend
-				mesh.surface_set_color((layer[1] as Color) * float(layer[2]) * (1.0 - t))
+				mesh.surface_set_color(Color(layer[1] as Color, float(layer[2]) * (1.0 - t)))
 				mesh.surface_add_vertex(spot - side * float(layer[0]))
-				mesh.surface_set_color((layer[1] as Color) * float(layer[2]) * (1.0 - t))
+				mesh.surface_set_color(Color(layer[1] as Color, float(layer[2]) * (1.0 - t)))
 				mesh.surface_add_vertex(spot + side * float(layer[0]))
 			mesh.surface_end())
 
@@ -284,11 +272,6 @@ func _aura(owner_: Node2D, time: float, color: Color) -> void:
 	if not is_instance_valid(owner_):
 		return
 	var root := Node3D.new()
-	var light := OmniLight3D.new()
-	light.light_color = color
-	light.omni_range = 4.0
-	light.position.y = 1.0
-	root.add_child(light)
 	var rings: Array[MeshInstance3D] = []
 	for i in 3:
 		var plate := MeshInstance3D.new()
@@ -304,10 +287,9 @@ func _aura(owner_: Node2D, time: float, color: Color) -> void:
 	_add(root, time * 1.2, func(t: float) -> void:
 		if is_instance_valid(owner_):
 			root.position = Iso.ground(owner_.global_position)
-		light.light_energy = 2.2 * (1.0 - t)
 		for i in 3:
 			var rise := fposmod(t * 1.4 + i / 3.0, 1.0)
 			rings[i].position.y = 0.1 + 2.0 * rise
 			rings[i].scale = Vector3.ONE * (1.05 - 0.35 * rise)
-			(rings[i].material_override as ShaderMaterial).set_shader_parameter(&"color", color * (1.0 - rise) * (1.0 - t)))
+			(rings[i].material_override as ShaderMaterial).set_shader_parameter(&"t", 0.45 + 0.55 * maxf(rise, t)))
 	_sparks(Iso.ground(owner_.global_position, 0.3), color, 16, 3.0, 0.7)

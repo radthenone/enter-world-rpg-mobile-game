@@ -3,6 +3,11 @@ extends Node3D
 
 const Iso := preload("iso.gd")
 const CREATURE := preload("creature.gdshader")
+const OUTLINE := preload("outline.gdshader")
+const SHADE := preload("shade.gdshader")
+const LIGHT := preload("res://assets/3d/models/ground_light.png")
+
+static var _shade: ShaderMaterial
 
 var body: Node2D
 var facing := 0.0
@@ -22,26 +27,51 @@ func follow(node: Node2D) -> void:
 	position = _to
 
 
-func add_model(scene: PackedScene, textures: String, glow: Color, energy: float) -> MeshInstance3D:
+## Potwór: siatka z teksturą, a za nią kontur.
+func add_model(scene: PackedScene, atlas: Texture2D, glow: Color) -> void:
 	model = scene.instantiate()
 	add_child(model)
 	var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
-	mesh.layers = 2
 	mesh.extra_cull_margin = 2.0
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	skin = ShaderMaterial.new()
 	skin.shader = CREATURE
-	skin.set_shader_parameter(&"color_tex", load(textures + "_a.png"))
-	skin.set_shader_parameter(&"detail_tex", load(textures + "_n.png"))
+	var line := ShaderMaterial.new()
+	line.shader = OUTLINE
+	skin.next_pass = line
+	paint(&"atlas", atlas)
+	paint(&"painted", true)
+	paint(&"light_tex", LIGHT)
 	mesh.set_surface_override_material(0, skin)
 	if mesh.mesh.get_surface_count() > 1:
 		var light := StandardMaterial3D.new()
-		light.albedo_color = Color.BLACK
-		light.emission_enabled = true
-		light.emission = glow
-		light.emission_energy_multiplier = energy
+		light.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		light.albedo_color = glow
 		mesh.set_surface_override_material(1, light)
 	anim = model.find_children("*", "AnimationPlayer", true, false)[0]
-	return mesh
+
+
+## Ustawia parametr postaci i jej konturu.
+func paint(id: StringName, value: Variant) -> void:
+	skin.set_shader_parameter(id, value)
+	(skin.next_pass as ShaderMaterial).set_shader_parameter(id, value)
+
+
+## Plama cienia pod nogami zamiast prawdziwych cieni.
+func add_shade(size: float) -> void:
+	if _shade == null:
+		_shade = ShaderMaterial.new()
+		_shade.shader = SHADE
+		_shade.set_shader_parameter(&"light_tex", LIGHT)
+	var plate := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(1.35, 0.8) * size
+	plate.mesh = plane
+	plate.material_override = _shade
+	# słońce świeci z północnego zachodu, więc cień leży po drugiej stronie
+	plate.rotation.y = -0.9756
+	plate.position = Vector3(0.21, 0.035, -0.31) * Vector3(size, 1.0, size)
+	add_child(plate)
 
 
 func loop(names: Array[StringName]) -> void:

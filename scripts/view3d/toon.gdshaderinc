@@ -11,8 +11,21 @@ uniform float ground_size = 132.0;
 global uniform float flicker;
 global uniform vec3 hero_pos;
 global uniform vec3 cam_pos;
+// jak mocno świeci latarnia bohatera
+global uniform float lantern;
 
-vec4 ground_light(vec3 at) { return textureLod(light_tex, at.xz / ground_size + 0.5, 0.0); }
+// W mrocznych strefach bohater niesie światło: lampa rośnie, a mrok się cofa.
+void carry_light(vec3 at, inout float lamp, inout float gloom) {
+	float near = 1.0 - smoothstep(0.2, 1.0, length(at.xz - hero_pos.xz) / (2.5 + 5.0 * lantern));
+	lamp = max(lamp, 0.36 * near * gloom);
+	gloom *= 1.0 - 0.45 * near;
+}
+
+vec4 ground_light(vec3 at) {
+	vec4 l = textureLod(light_tex, at.xz / ground_size + 0.5, 0.0);
+	carry_light(at, l.b, l.a);
+	return l;
+}
 
 vec3 toon_light(float lit, float sky, float lamp, float gloom) {
 	vec3 day = mix(vec3(0.70, 0.71, 0.90), vec3(1.03, 1.0, 0.95), lit) * mix(0.86, 1.0, sky);

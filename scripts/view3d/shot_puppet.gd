@@ -22,28 +22,19 @@ func _init(shot: Projectile, spells: Spells) -> void:
 		head.top_radius = 0.0
 		head.bottom_radius = 0.045
 		head.height = 0.16
-		for item: Array in [[shaft, 0.0, Color("6b4a2c"), 0.0], [head, 0.46, color, 0.8]]:
+		for item: Array in [[shaft, 0.0, Color("9a6b3c")], [head, 0.46, color]]:
 			var part := MeshInstance3D.new()
 			part.mesh = item[0]
 			part.rotation = Vector3(PI / 2.0, 0, 0)
 			part.position.z = item[1]
-			part.layers = 2
 			var m := StandardMaterial3D.new()
 			m.albedo_color = item[2]
-			m.emission_enabled = true
-			m.emission = color
-			m.emission_energy_multiplier = item[3]
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			part.material_override = m
 			add_child(part)
-	else:
-		var light := OmniLight3D.new()
-		light.light_color = color
-		light.light_energy = 1.4
-		light.omni_range = 4.5
-		add_child(light)
 	for i in 7:
 		var arrow: bool = shot._skill.get("arrow", false)
-		var part := spells.puff(color, (0.9 - i * 0.1) * size * (0.4 if arrow else 1.0), (0.5 if arrow else 1.9) * (1.0 - i / 8.0))
+		var part := spells.puff(color, (0.9 - i * 0.1) * size * (0.4 if arrow else 1.0), (0.5 if arrow else (1.9 if i == 0 else 0.85)) * (1.0 - i / 8.0))
 		part.top_level = true
 		add_child(part)
 		_parts.append(part)

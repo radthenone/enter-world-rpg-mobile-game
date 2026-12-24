@@ -54,6 +54,10 @@ flicker={
 "type": "float",
 "value": 1.0
 }
+lantern={
+"type": "float",
+"value": 0.6
+}
 inn_open={
 "type": "float",
 "value": 0.0

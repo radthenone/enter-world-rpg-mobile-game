@@ -201,18 +201,18 @@ def heads(sex, head, out):
                 made.setdefault(part, []).append((finish(put(q["P"]))[q["tri"]], q["N"], where[(k, name)](u), "hair", None, keep))
     return made, shifts
 
-def objects(made, rig, names):
+def objects(made, rig, names, thin=1.0, tail=""):
     """Siatki w Blenderze: materiał =grupa, biały kolor wierzchołków (alfa .25 znaczy twarz) i wagi głowy, szyi i klatki."""
     head, neck = np.array(rig.data.bones["head"].head_local), np.array(rig.data.bones["neck_01"].head_local); done = []
     for part, jobs in made.items():
-        P = np.concatenate([j[0] for j in jobs]).reshape(-1, 3); N = np.concatenate([j[1] for j in jobs]).reshape(-1, 3); uv = np.concatenate([j[2] for j in jobs]).reshape(-1, 2); g = [j[3] for j in jobs for _ in range(len(j[0]))]; keep = jobs[0][5]
+        P = np.concatenate([j[0] for j in jobs]).reshape(-1, 3); N = np.concatenate([j[1] for j in jobs]).reshape(-1, 3); uv = np.concatenate([j[2] for j in jobs]).reshape(-1, 2); g = [j[3] for j in jobs for _ in range(len(j[0]))]; keep = jobs[0][5] * thin
         key = np.round(np.concatenate([P * 2e4, uv * 8192], 1)).astype(np.int64); _, first, back = np.unique(key, axis=0, return_index=True, return_inverse=True); tri = back.ravel().reshape(-1, 3); seen = {}
         for q, k in zip(tri.tolist(), g):
             if len(set(q)) == 3: seen.setdefault(tuple(sorted(q)), (q, k))         # dwustronne ściany raz
         tri = [q for q, _ in seen.values()]; g = [k for _, k in seen.values()]; V, UV, NV = P[first], uv[first], N[first]; me = bpy.data.meshes.new(part); me.from_pydata(V.tolist(), [], tri); use = sorted(set(g))
         for q in use: me.materials.append(bpy.data.materials.get("=" + q) or bpy.data.materials.new("=" + q))
         me.polygons.foreach_set("material_index", [use.index(q) for q in g]); me.polygons.foreach_set("use_smooth", [True] * len(tri)); lay = me.uv_layers.new(name="UV"); loops = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", loops); lay.data.foreach_set("uv", np.stack([UV[loops][:, 0], 1 - UV[loops][:, 1]], 1).astype(np.float32).ravel())
-        o = bpy.data.objects.new(part, me); bpy.context.scene.collection.objects.link(o); hair = part.startswith("hair")
+        o = bpy.data.objects.new(part + tail, me); bpy.context.scene.collection.objects.link(o); hair = part.startswith("hair")
         if not hair: me.normals_split_custom_set_from_vertices((NV / (np.linalg.norm(NV, axis=1, keepdims=True) + 1e-9)).tolist())
         vg = {n: o.vertex_groups.new(name=n) for n in names}; drop = np.clip((neck[2] + .05 - V[:, 2]) / .17, 0, 1) if hair else np.zeros(len(V))
         for i in range(len(V)):

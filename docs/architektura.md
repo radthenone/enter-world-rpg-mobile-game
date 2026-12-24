@@ -3,7 +3,7 @@
 ## Start i sceny
 
 - `scenes/boot.tscn` (`scripts/boot.gd`): bez zapisanego wyglądu otwiera kreator, inaczej ostatnio zapisane miejsce
-  (`SavePoint.resume()`). W 3D od razu ładuje miasteczko i przy braku zapisu ustawia Wojownika.
+  (`SavePoint.resume()`). W 3D pierwsze uruchomienie zaczyna się w kreatorze (`Travel.CREATOR`), kolejne w miasteczku.
 - `scenes/main.tscn`: świat 2D. Węzły: `World` (duża mapa), `Town` (Popielny Rynek, `scenes/town/town.tscn`),
   `DungeonSites`, `Crowd`, `Wilds`, `Player`, `Atmosphere`, `HUD`, `GateWatch`, `Doors`.
 - `scenes/interior.tscn` (wnętrza), `scenes/dungeon.tscn` (poziom lochu), `scenes/view3d/town.tscn` (świat 3D).

@@ -1,8 +1,9 @@
 extends Node3D
 ## Płomienie, iskry, poświata lamp, mgła przy ziemi i dopasowanie jakości do telefonu.
 
+const LIGHT := preload("res://assets/3d/models/ground_light.png")
 const FLAME := """shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
+render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
 uniform float seed = 0.0;
 uniform sampler2D noise_tex : repeat_enable;
 void vertex() {
@@ -16,32 +17,35 @@ void fragment() {
 	p.x += (n - 0.5) * 1.1 * p.y;
 	float body = 1.0 - smoothstep(0.0, 1.0, abs(p.x) / max(0.02, 0.75 * sqrt(max(p.y, 0.0) + 0.05) * (1.0 - p.y) * 1.5));
 	float f = clamp(body * 1.7 - p.y * 0.9 - (1.0 - n2) * 1.1 * p.y - 0.05, 0.0, 1.0) * smoothstep(0.0, 0.12, p.y);
-	ALBEDO = mix(vec3(0.9, 0.12, 0.01), vec3(1.9, 1.0, 0.32), smoothstep(0.15, 0.85, f)) * f * 1.7;
+	ALBEDO = mix(mix(vec3(0.93, 0.32, 0.16), vec3(1.0, 0.62, 0.20), smoothstep(0.28, 0.33, f)), vec3(1.0, 0.93, 0.55), smoothstep(0.58, 0.63, f));
+	ALPHA = smoothstep(0.10, 0.15, f);
 }"""
 const HALO := """shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never, depth_test_disabled;
+render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
 global uniform float flicker;
+uniform sampler2D light_tex : filter_linear, repeat_disable;
+varying float gloom;
 void vertex() {
+	gloom = textureLod(light_tex, MODEL_MATRIX[3].xz / 132.0 + 0.5, 0.0).a;
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	VERTEX *= INSTANCE_CUSTOM.x;
 }
 void fragment() {
 	float d = length(UV * 2.0 - 1.0);
-	float g = pow(max(0.0, 1.0 - d), 2.6);
-	ALBEDO = COLOR.rgb * g * 0.3 * flicker;
+	// za dnia prawie niewidoczna, w mroku pełna
+	ALBEDO = COLOR.rgb * pow(max(0.0, 1.0 - d), 2.2) * mix(0.12, 0.5, gloom) * flicker;
 }"""
 const MIST := """shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
 uniform sampler2D noise_tex : repeat_enable;
-uniform float speed = 1.0;
-global uniform float inn_open;
+uniform sampler2D light_tex : filter_linear, repeat_disable;
 varying vec3 wpos;
 void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 p = wpos.xz * 0.045;
-	float n = texture(noise_tex, p + vec2(TIME * 0.006, TIME * 0.003) * speed).r * texture(noise_tex, p * 2.3 - vec2(TIME * 0.009, 0.0) * speed).r;
-	ALBEDO = vec3(0.12, 0.16, 0.26);
-	ALPHA = smoothstep(0.2, 0.55, n) * 0.34 * (1.0 - inn_open);
+	float n = texture(noise_tex, p + vec2(TIME * 0.006, TIME * 0.003)).r * texture(noise_tex, p * 2.3 - vec2(TIME * 0.009, 0.0)).r;
+	ALBEDO = vec3(0.60, 0.66, 0.92);
+	ALPHA = smoothstep(0.18, 0.5, n) * 0.30 * texture(light_tex, wpos.xz / 132.0 + 0.5).a;
 }"""
 
 var data: Dictionary
@@ -77,17 +81,8 @@ func _ready() -> void:
 				if l.energy < 50.0:
 					halos.append([at - Vector3.UP * 0.08, tone, 0.55])
 	_halos(halos)
-	for y: float in [0.35, 0.85]:
-		var plane := MeshInstance3D.new()
-		plane.mesh = PlaneMesh.new()
-		plane.mesh.size = Vector2.ONE * data.ground
-		plane.position.y = y
-		plane.material_override = _shader(MIST)
-		plane.material_override.set_shader_parameter(&"speed", 1.0 if y < 0.5 else -0.7)
-		plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		plane.set_meta(&"mist", true)
-		plane.add_to_group(&"mist")
-		add_child(plane)
+	_mist()
+	_petals()
 	var width := get_window().size.x
 	if width > 1700:
 		get_viewport().scaling_3d_scale = 1700.0 / width
@@ -98,6 +93,7 @@ func _shader(code: String) -> ShaderMaterial:
 	m.shader = Shader.new()
 	m.shader.code = code
 	m.set_shader_parameter(&"noise_tex", _noise)
+	m.set_shader_parameter(&"light_tex", LIGHT)
 	return m
 
 
@@ -121,7 +117,7 @@ func _flame(at: Vector3, size: float) -> void:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	m.albedo_color = Color(2.4, 0.9, 0.25)
+	m.albedo_color = Color("ffb347")
 	sparks.mesh.material = m
 	sparks.direction = Vector3.UP
 	sparks.spread = 22.0
@@ -150,8 +146,67 @@ func _halos(list: Array) -> void:
 		mm.set_instance_custom_data(i, Color(list[i][2], 0, 0))
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
-	node.material_override = _shader(HALO.replace(", depth_test_disabled", ""))
+	node.material_override = _shader(HALO)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+
+
+## Mgła leży tylko w mrocznych strefach, więc na jasnym rynku nic nie kosztuje.
+func _mist() -> void:
+	const TILE := 8.0
+	var map := LIGHT.get_image()
+	if map.is_compressed():
+		map.decompress()
+	var spots: Array[Vector3] = []
+	var half := int(data.ground / TILE / 2.0)
+	for x in range(-half, half + 1):
+		for z in range(-half, half + 1):
+			var at := Vector2(x, z) * TILE
+			for corner: Vector2 in [Vector2.ZERO, Vector2(3, 3), Vector2(-3, 3), Vector2(3, -3), Vector2(-3, -3)]:
+				var uv: Vector2 = (at + corner) / float(data.ground) + Vector2.ONE * 0.5
+				if uv.clamp(Vector2.ZERO, Vector2.ONE * 0.999) == uv and map.get_pixelv(Vector2i(uv * map.get_width())).a > 0.1:
+					spots.append(Vector3(at.x, 0.7, at.y))
+					break
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = PlaneMesh.new()
+	many.mesh.size = Vector2.ONE * TILE
+	many.instance_count = spots.size()
+	for i in spots.size():
+		many.set_instance_transform(i, Transform3D(Basis(), spots[i]))
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = _shader(MIST)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_to_group(&"mist")
+	add_child(node)
+
+
+## Płatki wiśni opadające na rynek.
+func _petals() -> void:
+	var node := CPUParticles3D.new()
+	node.position = Vector3(-3.0, 5.0, 4.0)
+	node.amount = 36
+	node.lifetime = 7.0
+	node.preprocess = 7.0
+	node.mesh = QuadMesh.new()
+	node.mesh.size = Vector2(0.09, 0.06)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = Color("ffc4d6")
+	node.mesh.material = m
+	node.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	node.emission_box_extents = Vector3(12, 0.5, 10)
+	node.direction = Vector3(1, -0.4, 0.3)
+	node.spread = 25.0
+	node.initial_velocity_min = 0.3
+	node.initial_velocity_max = 0.8
+	node.gravity = Vector3(0.02, -0.12, 0.0)
+	node.particle_flag_rotate_y = true
+	node.angle_max = 360.0
+	node.angular_velocity_min = -120.0
+	node.angular_velocity_max = 120.0
 	add_child(node)
 
 
