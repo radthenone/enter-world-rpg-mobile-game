@@ -1,0 +1,17 @@
+# Godot
+.godot/
+/android/
+
+# Eksport: gotowe buildy i dane podpisywania
+/build/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+
+# System i edytory
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
