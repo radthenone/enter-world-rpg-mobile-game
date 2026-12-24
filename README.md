@@ -38,6 +38,42 @@ Pliki `.import` i `.uid` tworzy Godot. Trzeba je commitować razem z plikami, kt
 - Kompresja tekstur ETC2/ASTC, wymagana przy eksporcie na telefony.
 - Mysz udaje dotyk, więc sterowanie można testować na komputerze.
 
+## Testowa wersja na Androida
+
+Ustawienia eksportu są w `export_presets.cfg` (preset `Android`, pakiet `com.radthenone.enterworld`, procesory ARM 64- i 32-bitowe).
+
+### Przygotowanie komputera (raz)
+
+1. W Godot otwórz **Editor > Manage Export Templates** i pobierz szablony dla wersji 4.8.
+2. Zainstaluj JDK 17 lub nowszy oraz Android SDK, na przykład przez [Android Studio](https://developer.android.com/studio). Potrzebne pakiety SDK:
+
+   ```sh
+   sdkmanager "platform-tools" "build-tools;36.1.0" "platforms;android-36"
+   ```
+
+3. W **Editor > Editor Settings > Export > Android** ustaw `Java SDK Path` i `Android SDK Path`.
+
+Klucz debug Godot tworzy sam, poza repozytorium. Repozytorium jest publiczne, więc nie dodawaj do niego żadnych kluczy ani haseł.
+
+### Budowanie
+
+W edytorze: **Project > Export > Android > Export Project** z włączonym **Export With Debug**. Albo z terminala:
+
+```sh
+mkdir -p build
+godot --headless --path . --import
+godot --headless --path . --export-debug Android build/enter-world-debug.apk
+```
+
+Folder `build/` i pliki `.apk` są ignorowane przez Git.
+
+### Instalacja na telefonie
+
+- **Bez kabla:** skopiuj plik APK na telefon, otwórz go i zezwól na instalację z tego źródła, gdy Android o to zapyta.
+- **Przez USB:** włącz w telefonie debugowanie USB, podłącz go i uruchom `adb install -r build/enter-world-debug.apk`.
+
+Jeśli Android odmówi aktualizacji z powodu innego podpisu, najpierw odinstaluj poprzednią wersję. Każdy komputer ma własny klucz debug. Odinstalowanie usuwa też dane gry z telefonu.
+
 ## Licencja
 
 [MIT](LICENSE)
