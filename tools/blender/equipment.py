@@ -555,7 +555,9 @@ if __name__ == "__main__":
             bpy.app.handlers.render_pre[:] = [raise_camera]
             ch.render(name, tmp)
             bpy.app.handlers.render_pre.clear()
-            boxes = {}
+            meta = os.path.join(out, name + ".json")
+            # przy ONLY=portrait położenie klatek świata zostaje z poprzedniego renderu
+            boxes = json.load(open(meta)) if only and os.path.exists(meta) else {}
             for d, size in (("world", WORLD), ("portrait", PORTRAIT)):
                 sheet = os.path.join(tmp, d, name + ".png")
                 if os.path.exists(sheet): boxes[d] = crop(Image.open(sheet), size, os.path.join(out, d, name + ".png"), lift(name))

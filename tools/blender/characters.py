@@ -571,7 +571,7 @@ def render(layer, out):
                 walk = None if f < IDLE else (f - IDLE) / WALK
                 sheet.paste(frame(d, walk, f / IDLE, 192, 240, 3), (f * 192, d * 240))
         sheet.save(os.path.join(out, "world", layer + ".png"))
-    setup(480, 600, 4.7, 12)
+    setup(480, 600, 4.3, 12)
     sheet = Image.new("RGBA", (480 * 4, 600 * 2))
     for d in range(1 if only == "test" else DIRECTIONS):
         sheet.paste(frame(d, None, 0, 480, 600, 3 if layer.startswith("hair") else 5), ((d % 4) * 480, (d // 4) * 600))
