@@ -31,12 +31,12 @@ func can_dash() -> bool:
 func dash() -> void:
 	if can_dash():
 		_dash_left = DASH_TIME
-		_cooldown_left = DASH_COOLDOWN
+		_cooldown_left = DASH_COOLDOWN * Adventure.current().cooldown_factor()
 
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	velocity = input * _speed_towards(input)
+	velocity = input * _speed_towards(input) * Adventure.current().speed_factor()
 	if _dash_left > 0.0:
 		velocity *= DASH_BOOST
 	_dash_left -= delta

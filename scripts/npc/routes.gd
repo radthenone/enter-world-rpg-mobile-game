@@ -1,0 +1,155 @@
+class_name Routes
+extends RefCounted
+## Gdzie NPC mogą chodzić i jeździć. Wszystko wynika z WorldMap, więc nowe miasta działają same.
+
+## Popielny Rynek jest osobną sceną, więc jego bramę i drzwi podajemy tutaj.
+const HOME_NAME := "Popielny Rynek"
+const HOME_GATE := [22.6, 11.0, Vector2(1, 0)]
+const HOME_DOORS := {"Karczma Pod Krukiem": Vector2(5, 10), "Ratusz": Vector2(11, 5)}
+
+static var _roads: Array[PackedVector2Array] = []
+
+
+## Środek przejazdu i kierunek na zewnątrz każdej strzeżonej bramy.
+static func gates() -> Array:
+	return [HOME_GATE] + WorldMap.GATES
+
+
+static func town_at(cell: Vector2, margin := 0.0) -> Array:
+	for town: Array in WorldMap.TOWNS:
+		if (town[1] as Rect2).grow(margin).has_point(cell):
+			return town
+	return []
+
+
+static func town_named(title: String) -> Array:
+	for town: Array in WorldMap.TOWNS:
+		if town[0] == title:
+			return town
+	return []
+
+
+## Miasto, w którym stoi budynek o tej nazwie.
+static func town_of_place(place: String) -> String:
+	if HOME_DOORS.has(place):
+		return HOME_NAME
+	for item: Array in WorldMap.BUILDINGS:
+		if item[4] == place:
+			var town := town_at(Vector2(item[1], item[2]))
+			return "" if town.is_empty() else town[0]
+	return ""
+
+
+## Miasta z karczmą lub gildią, czyli takie, do których można coś zanieść.
+static func towns_with_host() -> Array[String]:
+	WorldMap.build()
+	var result: Array[String] = [HOME_NAME]
+	for item: Array in WorldMap.BUILDINGS:
+		if item[3] in ["karczma", "gildia"]:
+			var town := town_at(Vector2(item[1], item[2]))
+			if not town.is_empty() and not result.has(town[0]):
+				result.append(town[0])
+	return result
+
+
+static func distance(from: String, to: String) -> float:
+	var a := town_named(from)
+	var b := town_named(to)
+	if a.is_empty() or b.is_empty():
+		return 0.0
+	return (a[1] as Rect2).get_center().distance_to((b[1] as Rect2).get_center())
+
+
+## Kafelek, na którym staje się po przyjeździe do miasta.
+static func arrival(title: String) -> Vector2:
+	var town := town_named(title)
+	var area: Rect2 = town[1]
+	for gate: Array in gates():
+		var spot := Vector2(gate[0], gate[1])
+		if area.grow(2.0).has_point(spot):
+			return spot + (gate[2] as Vector2) * 2.0
+	var best := area.get_center()
+	var closest := INF
+	for y in range(int(area.position.y), int(area.end.y)):
+		for x in range(int(area.position.x), int(area.end.x)):
+			var spot := Vector2(x + 0.5, y + 0.5)
+			var away := spot.distance_to(area.get_center())
+			if away < closest and WorldMap.at(x, y) == WorldMap.COBBLE and not _blocked(Vector2i(x, y)):
+				closest = away
+				best = spot
+	return best
+
+
+static func roads() -> Array[PackedVector2Array]:
+	if _roads.is_empty():
+		for road: Array in WorldMap.ROADS:
+			var line := PackedVector2Array()
+			for i in range(2, road.size(), 2):
+				line.append(Vector2(road[i], road[i + 1]))
+			_roads.append(line)
+	return _roads
+
+
+## Siatka chodzenia po ulicach miasta: bruk i ścieżki bez budynków i rekwizytów.
+static func walk_grid(town: Array, home: Node2D) -> AStarGrid2D:
+	var area := Rect2i((town[1] as Rect2).grow(3.0))
+	var grid := AStarGrid2D.new()
+	grid.region = area
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	var is_home: bool = town[0] == HOME_NAME
+	var ground: TileMapLayer = home.get_node(^"Ground") if is_home else null
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var cell := Vector2i(x, y)
+			var kind := WorldMap.at(x, y)
+			var open := kind == WorldMap.COBBLE or kind == WorldMap.DIRT
+			if is_home and WorldMap.HOME.has_point(cell):
+				var tile := ground.get_cell_atlas_coords(cell)
+				var index := tile.x + tile.y * 8
+				open = index >= 8 and index < 40
+			if not open:
+				grid.set_point_solid(cell)
+	if is_home:
+		for shape: CollisionPolygon2D in home.find_children("*", "CollisionPolygon2D", true, false):
+			_fill(grid, shape.polygon, (shape.get_parent() as Node2D).global_position + shape.position)
+	for key: Vector2i in _keys(area):
+		for item: Array in WorldMap.chunks[key]:
+			for points: PackedVector2Array in World._kind(item[0])["shapes"]:
+				_fill(grid, points, Travel.iso(item[1], item[2]))
+	return grid
+
+
+static func _keys(area: Rect2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	var first := Vector2i((Vector2(area.position) / WorldMap.CHUNK).floor())
+	var last := Vector2i((Vector2(area.end) / WorldMap.CHUNK).floor())
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			if WorldMap.chunks.has(Vector2i(x, y)):
+				result.append(Vector2i(x, y))
+	return result
+
+
+static func _bounds(points: PackedVector2Array, at: Vector2) -> Rect2:
+	var box := Rect2(WorldMap.cell_of(points[0] + at), Vector2.ZERO)
+	for point in points:
+		box = box.expand(WorldMap.cell_of(point + at))
+	return box.grow(0.22)
+
+
+static func _fill(grid: AStarGrid2D, points: PackedVector2Array, at: Vector2) -> void:
+	var box := _bounds(points, at)
+	for y in range(floori(box.position.y), ceili(box.end.y)):
+		for x in range(floori(box.position.x), ceili(box.end.x)):
+			if box.has_point(Vector2(x + 0.5, y + 0.5)) and grid.is_in_boundsv(Vector2i(x, y)):
+				grid.set_point_solid(Vector2i(x, y))
+
+
+static func _blocked(cell: Vector2i) -> bool:
+	for key: Vector2i in _keys(Rect2i(cell - Vector2i(3, 3), Vector2i(6, 6))):
+		for item: Array in WorldMap.chunks[key]:
+			for points: PackedVector2Array in World._kind(item[0])["shapes"]:
+				if _bounds(points, Travel.iso(item[1], item[2])).has_point(Vector2(cell) + Vector2(0.5, 0.5)):
+					return true
+	return false
