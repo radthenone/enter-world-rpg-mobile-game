@@ -16,13 +16,8 @@ const RESTED_TIME := 900.0
 const RANKS: Array[String] = ["Nowicjusz", "Czeladnik", "Towarzysz", "Mistrz szlaku"]
 ## Tyle wykonanych zleceń daje kolejną rangę.
 const RANK_STEPS: Array[int] = [0, 3, 8, 16]
-## Rodzaje zleceń: tytuł, opis (%s to miasto) i zapłata podstawowa.
-const JOBS := {
-	"list": ["Pilny list", "Zanieś list do karczmarza lub mistrza gildii: %s.", 14],
-	"straz": ["Rozkaz dla straży", "Porozmawiaj ze strażnikiem w mieście: %s.", 12],
-	"wiesci": ["Wieści z ulic", "Porozmawiaj z trzema mieszkańcami w mieście: %s.", 18],
-}
-const NEWS_NEEDED := 3
+## Tyle kartek naraz można mieć w ręku, licząc zgłoszone zlecenia.
+const MAX_JOBS := 3
 const CHAMBER_PRICE := 40
 
 static var _current: Adventure
@@ -35,8 +30,10 @@ var rested := 0.0
 var rooms := {}
 var member := false
 var done_jobs := 0
-## Zlecenie: kind, to, from, pay, progress. Puste, gdy żadnego nie ma.
-var job := {}
+## Wzięte kartki i zgłoszone zlecenia (opis pól: Missions).
+var jobs: Array = []
+## Kartki zdjęte z tablic: id -> czas zdjęcia (sekundy).
+var taken := {}
 ## Miasta, do których zamków gracz ma stałą przepustkę.
 var passes := {}
 ## Klucze do pomieszczeń: "klucz|budynek".
@@ -61,7 +58,7 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return result
-	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job", "passes", "visit", "keys"]:
+	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "jobs", "taken", "passes", "visit", "keys"]:
 		var value: Variant = file.get_value(SECTION, key, result.get(key))
 		if typeof(value) == typeof(result.get(key)):
 			result.set(key, value)
@@ -71,16 +68,15 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 		if tavern.begins_with("Tawerna"):
 			result.rooms[tavern.replace("Tawerna", "Karczma")] = result.rooms[tavern]
 			result.rooms.erase(tavern)
-	if not result.job.is_empty() and not ((JOBS.has(result.job.get("kind"))
-			or Missions.is_mission(result.job) and result.job.get("need") is int) and result.job.get("to") is String
-			and result.job.get("pay") is int and result.job.get("progress") is int):
-		result.job = {}
+	# dawny zapis znał tylko jedno zlecenie
+	var saved := result.jobs + [file.get_value(SECTION, "job", {})]
+	result.jobs = saved.map(Missions.restore).filter(func(job: Dictionary) -> bool: return not job.is_empty()).slice(0, MAX_JOBS)
 	return result
 
 
 func save() -> void:
 	var file := ConfigFile.new()
-	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job", "passes", "visit", "keys"]:
+	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "jobs", "taken", "passes", "visit", "keys"]:
 		file.set_value(SECTION, key, get(key))
 	var error := file.save(_path)
 	if error != OK:
@@ -202,86 +198,91 @@ func rank() -> int:
 	return result
 
 
-## Trzy zlecenia na tablicy. Do czasu wykonania następnego są zawsze takie same.
-func offers(town: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	var targets := Routes.towns_with_host().filter(func(name_: String) -> bool: return name_ != town)
-	var random := RandomNumberGenerator.new()
-	random.seed = hash(town) + done_jobs * 7919
-	for kind: String in JOBS:
-		if targets.is_empty():
-			break
-		var to: String = targets[random.randi() % targets.size()]
-		targets.erase(to)
-		var reward := int(JOBS[kind][2]) + int(Routes.distance(town, to) * 0.2)
-		result.append({"kind": kind, "to": to, "from": town, "pay": reward + reward * rank() / 5, "progress": 0})
-	return result
+## Zdejmuje kartkę z tablicy. Zlecenie rusza dopiero po zgłoszeniu w okienku.
+func take(notice: Dictionary) -> bool:
+	if jobs.size() >= MAX_JOBS or int(notice["grade"]) > Missions.my_grade():
+		return false
+	var now := int(Time.get_unix_time_from_system())
+	for id: String in taken.keys():
+		if absi(now - int(taken[id])) > NoticeBoard.LIFE:
+			taken.erase(id)
+	taken[notice["id"]] = now
+	jobs.append(notice.duplicate())
+	save()
+	return true
 
 
-func take(offer: Dictionary) -> void:
-	job = offer.duplicate()
+## Okienko przyjmuje kartkę: od teraz liczy się postęp, a drużyna rusza do gracza.
+func register(job: Dictionary) -> void:
+	job["signed"] = true
 	save()
 	Roster.current().summon()
 
 
-func drop() -> void:
-	job = {}
+## Kartka wraca na tablicę, a zgłoszone zlecenie przepada.
+func drop(job: Dictionary) -> void:
+	jobs.erase(job)
+	taken.erase(job["id"])
 	save()
-	Roster.current().dismiss()
+	_send_home()
 
 
-## Oddanie wyprawy mistrzowi gildii. Pusty napis, gdy nie ma czego oddać.
-func hand_in() -> String:
-	return _finish() if Missions.is_ready(job) else ""
-
-
-static func title(what: Dictionary) -> String:
-	return Missions.title(what) if Missions.is_mission(what) else String(JOBS[what["kind"]][0])
-
-
-static func describe(what: Dictionary) -> String:
-	if Missions.is_mission(what):
-		return Missions.describe(what)
-	return String(JOBS[what["kind"]][1]) % what["to"]
+## Zapłata w okienku za wykonane zlecenie.
+func hand_in(job: Dictionary) -> String:
+	if not Missions.is_ready(job):
+		return ""
+	var food: String = Missions.KINDS[job["kind"]].get("food", "")
+	if food != "":
+		Survival.current().food[food] = Survival.current().amount(food) - int(job["need"])
+		Survival.current().save()
+	return _finish(job)
 
 
 ## Rozmowa z kimś w mieście. Zwraca kwestię związaną ze zleceniem albo pusty napis.
 func heard(look: String) -> String:
-	if job.is_empty() or job["to"] != Travel.town:
-		return ""
-	match job["kind"]:
-		"straz":
-			if look == "straznik":
-				var extra := ""
-				if Routes.has_castle(Travel.town) and not passes.has(Travel.town):
-					passes[Travel.town] = true
-					extra = " Masz też stałą przepustkę do zamku."
-				return "Rozkaz z gildii? Dobrze, że jesteś. " + _finish() + extra
-		"list":
-			if look in ["karczmarz", "mistrz"]:
-				return "List do mnie? Nareszcie! " + _finish()
-		"wiesci":
-			if look not in ["straznik", "karczmarz", "mistrz"]:
-				job["progress"] = int(job["progress"]) + 1
-				if job["progress"] >= NEWS_NEEDED:
-					return "To już wszystko, co wiem. " + _finish()
-				save()
-				return "Słyszałem to i owo… (wieści %d z %d)" % [job["progress"], NEWS_NEEDED]
+	for job: Dictionary in jobs:
+		if not job["signed"] or job["to"] != Travel.town:
+			continue
+		match job["kind"]:
+			"straz":
+				if look == "straznik":
+					var extra := ""
+					if Routes.has_castle(Travel.town) and not passes.has(Travel.town):
+						passes[Travel.town] = true
+						extra = " Masz też stałą przepustkę do zamku."
+					return "Rozkaz z gildii? Dobrze, że jesteś. " + _finish(job) + extra
+			"list":
+				if look in ["karczmarz", "mistrz"]:
+					return "List do mnie? Nareszcie! " + _finish(job)
+			"wiesci":
+				if look not in ["straznik", "karczmarz", "mistrz"]:
+					job["progress"] = int(job["progress"]) + 1
+					if job["progress"] >= int(job["need"]):
+						return "To już wszystko, co wiem. " + _finish(job)
+					save()
+					return "Słyszałem to i owo… (wieści %d z %d)" % [job["progress"], job["need"]]
 	return ""
 
 
-func _finish() -> String:
+func _finish(job: Dictionary) -> String:
 	var reward: int = job["pay"]
 	var before := rank()
 	gold += reward
 	done_jobs += 1
 	Combat.award_xp(int(reward * Missions.XP_PER_GOLD))
-	job = {}
+	jobs.erase(job)
 	save()
-	var team := Roster.current()
-	var goodbye := " %s: do zobaczenia przy następnym zleceniu!" % team.names() if not team.present().is_empty() else ""
-	team.dismiss()
 	var text := "Zlecenie wykonane: +%d złota." % reward
 	if rank() > before:
 		text += " Nowa ranga w gildii: %s!" % RANKS[rank()]
-	return text + goodbye
+	return text + _send_home()
+
+
+## Drużyna rozchodzi się po ostatnim zgłoszonym zleceniu. Zwraca pożegnanie.
+func _send_home() -> String:
+	if jobs.any(func(job: Dictionary) -> bool: return job["signed"]):
+		return ""
+	var team := Roster.current()
+	var goodbye := " %s: do zobaczenia przy następnym zleceniu!" % team.names() if not team.present().is_empty() else ""
+	team.dismiss()
+	return goodbye

@@ -40,7 +40,8 @@ w `scripts/world/wilds.gd`. Modele potworów robi `tools/blender/monsters.py`, i
   a sen przyspiesza odnawianie skilli.
 - **Zamek:** krata w bramie podnosi się po opłacie za jedną wizytę, za stałą przepustkę (płatną albo za rozkaz
   dla straży z gildii) lub dzięki umiejętności kupca (`scripts/npc/castle_gate.gd`, `scripts/tavern/castle_menu.gd`).
-- **Gildia:** mistrz daje zlecenia za złoto (list, rozkaz dla straży, wieści), a wykonane zlecenia podnoszą rangę.
+- **Gildia:** na dużej tablicy wisi ponad 20 ogłoszeń kategorii od F do S. Wyższe odblokowuje poziom postaci. Zdejmij kartkę
+  (najwyżej trzy naraz), zgłoś ją w okienku i tam wróć po zapłatę. Wykonane zlecenia podnoszą rangę.
 - **Dorożka** przed bramą zawozi za złoto do innego miasta.
 
 Ceny, nagrody i zapis postępu są w `scripts/tavern/`.
@@ -50,8 +51,8 @@ Ceny, nagrody i zapis postępu są w `scripts/tavern/`.
 - **Towarzysze:** w każdej karczmie karczmarz przedstawi trzy osoby szukające pracy. Do drużyny wchodzą najwyżej trzy,
   reszta czeka w karczmie i nie traci poziomów. Przycisk **Drużyna** pokazuje ścieżkę rozwoju, punkty (automat albo ręcznie)
   i plecak. Doświadczenie dzieli się po równo: z jednym towarzyszem po 50%, z dwoma po 33%, z trzema po 25%.
-- **Misje:** mistrz gildii daje wyprawy do lasów, na pola, na cmentarze i do lochów. Po wzięciu misji drużyna schodzi się
-  do gracza, a do tego czasu nie da się wyjść z miasta. Po oddaniu misji towarzysze się rozchodzą.
+- **Misje:** na tablicy gildii są też wyprawy do lasów, na pola, na cmentarze i do lochów. Po zgłoszeniu zlecenia w okienku drużyna schodzi się
+  do gracza, a do tego czasu nie da się wyjść z miasta. Po ostatnim zleceniu towarzysze się rozchodzą.
 - **Głód:** sytość spada w drodze. Prowiant kupisz w karczmie, a mięso i zioła trafiają się też po walce.
 - **Obóz:** poza miastem, z dala od potworów, przycisk **Obóz** rozbija namiot i ognisko. Można tam ugotować gulasz,
   usiąść, przespać się i zapisać grę. W karczmie też można usiąść, zjeść, spać i zapisać.

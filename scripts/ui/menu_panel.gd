@@ -8,7 +8,8 @@ const MUTED := Color("a89a80")
 
 var title := ""
 var note := ""
-## Zwraca wiersze: [nazwa, opis, napis na przycisku (pusty = bez przycisku), czy aktywny, działanie].
+## Zwraca wiersze: [nazwa, opis, napis na przycisku (pusty = bez przycisku), czy aktywny, działanie],
+## a dalej opcjonalnie drugi przycisk: napis i działanie.
 var rows: Callable
 
 var _note := Label.new()
@@ -101,16 +102,23 @@ func _refresh() -> void:
 		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		texts.add_child(about)
 		line.add_child(texts)
+		if row.size() > 5:
+			line.add_child(_action(row[5], true, row[6]))
 		if row[2] != "":
-			var button := _button(row[2])
-			button.custom_minimum_size.x = 130
-			button.disabled = not row[3]
-			button.pressed.connect(func() -> void:
-				(row[4] as Callable).call()
-				if not is_queued_for_deletion():
-					_refresh())
-			line.add_child(button)
+			line.add_child(_action(row[2], row[3], row[4]))
 		_list.add_child(frame)
+
+
+## Przycisk w wierszu; po działaniu lista się odświeża.
+func _action(text: String, active: bool, action: Callable) -> Button:
+	var button := _button(text)
+	button.custom_minimum_size.x = 130
+	button.disabled = not active
+	button.pressed.connect(func() -> void:
+		action.call()
+		if not is_queued_for_deletion():
+			_refresh())
+	return button
 
 
 func _label(text: String, size: int, color: Color) -> Label:

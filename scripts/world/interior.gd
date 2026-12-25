@@ -595,7 +595,7 @@ func _people(info: Dictionary, decor: RoomDecor) -> void:
 		figure.position = Travel.iso(spot.x, spot.y)
 		figure.z_index = Z_THINGS
 		node.add_child(figure)
-	var actions := {"karczmarz": TavernMenu.open, "sen": _sleep, "tablica": GuildMenu.open, "okienko": GuildMenu.open, "mistrz": GuildMenu.open,
+	var actions := {"karczmarz": TavernMenu.open, "sen": _sleep, "tablica": BoardScreen.open, "okienko": GuildMenu.open, "mistrz": GuildMenu.master,
 		"szambelan": _chamberlain, "krol": _speak.bind("krol"), "krolowa": _speak.bind("krolowa")}
 	for item: Array in decor.spots:
 		_spot(node, item[0], item[1], actions[item[2]])

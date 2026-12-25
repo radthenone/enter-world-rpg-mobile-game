@@ -38,8 +38,8 @@
 - **Przejścia:** drzwi (`room_door.gd`) otwierają się same. Zamknięte mają kłódkę i mówią, skąd wziąć klucz (`FloorPlans.KEYS`),
   a decyduje `Adventure.opens()`: pokój w karczmie po opłaceniu nocy, archiwum gildii od drugiej rangi, komnata gościnna za klucz
   od szambelana (40 zł). Do reszty kluczy jeszcze nie ma. Schodami wchodzi się pieszo, w połowie biegu zmienia się piętro.
-- **Gildia:** okienka to przejścia rodzaju `okienko` w ścianie kantoru, a miejsce tablicy podaje `board` w planie. Miejsca rozmowy
-  „Okienko”, „Tablica zleceń” i „Mistrz gildii” otwierają na razie to samo `GuildMenu`.
+- **Gildia:** okienka to przejścia rodzaju `okienko` w ścianie kantoru, a miejsce tablicy podaje `board` w planie. Miejsca rozmowy:
+  „Tablica zleceń” otwiera `BoardScreen`, „Okienko” `GuildMenu.open`, a „Mistrz gildii” `GuildMenu.master`.
 - Po zmianie planów lub mebli puść `godot --headless --path . -s tools/check_interiors.gd`: sprawdza wszystkie budynki,
   czy da się dojść do każdego pokoju i miejsca rozmowy.
 - Drzwi budynków Popielnego Rynku: `scripts/town/doors.gd`.
@@ -53,7 +53,8 @@
 ## Karczma, gildia, zamek (`scripts/tavern/`)
 
 - Karczmarz: jedzenie (szybszy bieg), pokój na noc na piętrze (skille odnawiają się o 20% szybciej), najemnicy.
-- Mistrz gildii: zlecenia i misje za złoto, 4 rangi.
+- Gildia: kartkę bierze się z tablicy, zgłasza w okienku i tam odbiera zapłatę. Mistrz mówi o randze (4 rangi, każda +10% zapłaty)
+  i kategorii. Zlecenia opisuje [druzyna-i-oboz.md](druzyna-i-oboz.md).
 - Dorożka przed bramą: płatny przejazd do innego miasta.
 - Zamek: krata (`scripts/npc/castle_gate.gd`) otwiera się za opłatę za wizytę, przepustkę (płatną albo za zlecenie
   dla straży) lub umiejętność „Kupiec”.

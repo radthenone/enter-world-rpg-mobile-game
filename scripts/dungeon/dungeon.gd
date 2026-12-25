@@ -456,7 +456,7 @@ func _add_boss() -> void:
 func _on_boss_died(_boss: Monster) -> void:
 	_run.active["beaten"] = true
 	_run.finish()
-	Missions.advance("boss")
+	Missions.boss_killed()
 	_hud.announce("Zwycięstwo", "%s nie żyje" % _run.active["boss"])
 	_add_portal.call_deferred()
 
