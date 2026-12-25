@@ -12,10 +12,30 @@
 
 ## Potwory
 
-- Spis i statystyki: `scripts/rpg/monsters.gd` (wilk, pająk, szkielet, łucznik, ghul, upiór, bandyta, golem, demon).
-  Zachowanie: `monster.gd`; wspólna zdolność walki gracza, towarzyszy i potworów: `fighter.gd`.
-- Rozmieszczenie na dużej mapie: `scripts/world/wilds.gd`. Poziom rośnie z odległością od Popielnego Rynku (1–30).
-- W miastach jest bezpiecznie. Grupy wracają po 4 min (las) lub 2 min (pola, cmentarze).
+- Spis 21 rodzajów, statystyki i klasy: `scripts/rpg/monsters.gd`. Zachowanie: `monster.gd`; wspólna zdolność walki gracza,
+  towarzyszy i potworów: `fighter.gd`. Nowy rodzaj to wpis w `ALL` i model w `assets/3d/models/monsters`.
+- **Klasy F–SSS** (`RANKS`) są obok poziomów: mnożą życie, obrażenia, doświadczenie i łupy względem klasy podstawowej rodzaju.
+  Na wyższych poziomach częściej trafia się lepszy okaz. Od klasy B potwór ma cechy (`TRAITS`: szybki, pancerny, ognisty, mroźny,
+  krwiopijca, miażdżący), od A zawsze zostawia przedmiot. Klasa i poziom są nad głową, kolor mówi, jak groźny.
+  Klasa bossa tylko ostrzega, jego siła jest w opcji `boss`.
+- **Ruch i nawyki** to pola w `ALL`: krążenie (`circle`), uderz i odskocz (`skirmish`), lot zygzakiem (`weave`), ucieczka rannego
+  (`coward`), gojenie (`regen`), powstanie z martwych (`rise`), młode po śmierci (`split`), wybuch albo opary ciała (`burst`).
+  Wręcz bije jeden cel najwyżej trzech naraz (`CROWD`), reszta krąży.
+- Skille potworów mają zapowiedź na ziemi (`wind`, `delay`), żeby dało się uskoczyć. Nowe rodzaje: `pool`, `breath`, `burrow`.
+- **Poziom świata** (`Monsters.world_level`): 1–30 według odległości od Popielnego Rynku, ale okolica dogania bohatera
+  (jego poziom minus 2, dalej od domu więcej). To samo robią lochy (`DungeonRun.monster_level`).
+- **Doświadczenie** (`Progress.xp_to_next`): ok. 15 potworów swojego poziomu na pierwszy awans, 75 na dziesiątym, 210 na trzydziestym.
+
+## Rozmieszczenie na mapie (`scripts/world/wilds.gd`)
+
+- Watahy mieszkają na leśnych polanach (`WorldMap.lair`: jeden kwadrat 16×16 kafelków, polana o promieniu 5–6 bez drzew i krzaków).
+  Rozbita wraca po 2,5 min.
+- Na polach i cmentarzach oraz w pasie 6 kafelków wokół nich (też bez drzew) chodzi stado 14 potworów, a przy zleceniu zawsze
+  o 5 więcej, niż zostało do wybicia (najwyżej 24). Co 14 s przychodzą dwa nowe, poza zasięgiem wzroku.
+- Gdy bohater ma zlecenie na konkretny rodzaj, w okolicach, w których on żyje, trafia się częściej.
+- Zmiana polan przesuwa drzewa, więc puść od nowa zdjęcie mapy ([grafika.md](grafika.md)).
+- W miastach jest bezpiecznie.
+- Sprawdzenie: `tools/check_monsters.gd` i `tools/check_notices.gd` ([uruchamianie.md](uruchamianie.md)).
 
 ## HUD i sterowanie
 

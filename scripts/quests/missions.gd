@@ -111,7 +111,7 @@ static func hint(job: Dictionary) -> String:
 	if job["place"] != "":
 		parts.append("Najbliżej: %s." % job["place"])
 	if int(job["min"]) > 1:
-		parts.append("Liczą się potwory od %d poziomu, a te są dalej od Popielnego Rynku." % job["min"])
+		parts.append("Liczą się potwory od %d poziomu. Im dalej od Popielnego Rynku, tym są silniejsze." % job["min"])
 	return " ".join(parts)
 
 
@@ -133,6 +133,25 @@ static func killed(kind: String, zone: String, level: int) -> void:
 		var about: Dictionary = KINDS[job["kind"]]
 		var fits: bool = about["zone"] == zone if about.has("zone") else about.has("monster") and kind.begins_with(about["monster"])
 		return 1 if fits and level >= int(job["min"]) else 0)
+
+
+## Potwory potrzebne teraz do zleceń: rodzaj potwora -> ile jeszcze brakuje.
+static func hunted() -> Dictionary:
+	var result := {}
+	for job: Dictionary in Adventure.current().jobs:
+		var about: Dictionary = KINDS[job["kind"]]
+		if job["signed"] and about.has("monster"):
+			result[about["monster"]] = maxi(result.get(about["monster"], 0), int(job["need"]) - int(job["progress"]))
+	return result
+
+
+## Ile sztuk brakuje do zleceń na danym terenie („las”, „pole” albo „cmentarz”).
+static func missing_in(zone: String) -> int:
+	var result := 0
+	for job: Dictionary in Adventure.current().jobs:
+		if job["signed"] and KINDS[job["kind"]].get("zone", "") == zone:
+			result = maxi(result, int(job["need"]) - int(job["progress"]))
+	return result
 
 
 static func boss_killed() -> void:

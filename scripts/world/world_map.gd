@@ -12,6 +12,12 @@ const MARGIN := 14
 const FULL := Rect2i(-164, -144, 428, 348)
 const HOME := Rect2i(0, 0, 22, 22)
 const CHUNK := 10
+## Las jest podzielony na kwadraty o tym boku (kafelki). W wielu mieszka wataha, a jej legowisko to polana o promieniu GLADE.
+const LAIR := 16
+const LAIR_CHANCE := 0.8
+const GLADE := 5.6
+## Tyle kafelków wokół pola albo cmentarza to otwarty teren, po którym też krążą potwory.
+const OPEN_GROUND := 6.0
 
 enum { SOIL, COBBLE, DIRT, WATER, FIELD }
 
@@ -270,6 +276,52 @@ static func gloom(x: float, y: float) -> float:
 			var gap := maxf(maxf(r.position.x - x, x - r.end.x), maxf(r.position.y - y, y - r.end.y))
 			result = maxf(result, clampf(1.0 - (gap + 1.0) / 5.0, 0.0, 1.0))
 	return result
+
+
+## Czy to dziki las z potworami: z dala od miast, pól i cmentarzy.
+static func is_wild(cell: Vector2) -> bool:
+	if not Rect2(RECT).grow(-6).has_point(cell):
+		return false
+	for town: Array in TOWNS:
+		if (town[1] as Rect2).grow(8.0).has_point(cell):
+			return false
+	for zone: Array in WILDS:
+		if (zone[1] as Rect2).grow(OPEN_GROUND + 4.0).has_point(cell):
+			return false
+	return at(floori(cell.x), floori(cell.y)) == SOIL
+
+
+## Środek legowiska w kwadracie lasu albo Vector2.INF, gdy nikt tu nie mieszka. Zawsze ten sam.
+static func lair(key: Vector2i) -> Vector2:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(key) + 17
+	var spot := (Vector2(key) + Vector2(random.randf_range(0.3, 0.7), random.randf_range(0.3, 0.7))) * LAIR
+	return spot if random.randf() < LAIR_CHANCE and is_wild(spot) else Vector2.INF
+
+
+## Polany w pobliżu prostokąta: [środek, promień] legowisk oraz [obszar] pól i cmentarzy.
+static func _open_places(area: Rect2) -> Array:
+	var result := []
+	var wide := area.grow(GLADE + 1.0)
+	for y in range(floori(wide.position.y / LAIR), floori(wide.end.y / LAIR) + 1):
+		for x in range(floori(wide.position.x / LAIR), floori(wide.end.x / LAIR) + 1):
+			var spot := lair(Vector2i(x, y))
+			if spot != Vector2.INF and wide.has_point(spot):
+				result.append(Rect2(spot, Vector2.ZERO))
+	for zone: Array in WILDS:
+		if (zone[1] as Rect2).grow(OPEN_GROUND + 1.0).intersects(area):
+			result.append(zone[1])
+	return result
+
+
+## Czy w tym miejscu jest otwarta przestrzeń do walki. Brzeg polany jest nierówny.
+static func _is_open(x: float, y: float, places: Array) -> bool:
+	var ragged := _density.get_noise_2d(x * 6.0, y * 6.0) * 2.0
+	for place: Rect2 in places:
+		var gap := Vector2(maxf(maxf(place.position.x - x, x - place.end.x), 0.0), maxf(maxf(place.position.y - y, y - place.end.y), 0.0)).length()
+		if gap < (OPEN_GROUND if place.has_area() else GLADE) + ragged:
+			return true
+	return false
 
 
 static func swamp(x: float, y: float) -> float:
@@ -799,6 +851,7 @@ static func items(key: Vector2i) -> Array:
 	var area := Rect2i(key * CHUNK, Vector2i(CHUNK, CHUNK)).intersection(FULL)
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(key)
+	var open := _open_places(Rect2(area))
 	for y in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
 			var px := x + random.randf_range(0.15, 0.85)
@@ -816,7 +869,11 @@ static func items(key: Vector2i) -> Array:
 			elif wet > 0.3:
 				trees *= 0.6
 			var kind := ""
-			if roll < trees:
+			if edge >= 3 and not open.is_empty() and _is_open(px, py, open):
+				# na polanie tylko drobiazgi, przez które widać i przejdzie się w walce
+				if roll < 0.05:
+					kind = "kwiaty_%d" % (1 + int(pick * 40.0) % 2) if cold < 0.4 and wet < 0.3 else "kamien"
+			elif roll < trees:
 				if cold > 0.45:
 					kind = ("skala_%d" % (1 + int(pick * 9.0) % 3)) if pick < (0.5 if edge < 3 else 0.16) else "sosna_snieg"
 				elif wet > 0.3 and edge >= 3:

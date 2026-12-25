@@ -41,6 +41,10 @@ python tools/blender3d/flatten_monsters.py /tmp/potwory assets/3d/models/monster
 python tools/blender3d/vehicles.py /tmp/pojazdy                # konie i pojazdy, 12 s
 ```
 
+- Dziesięć potworów to gotowe modele CC0 z OpenGameArt. `import_monsters.py ŹRÓDŁA WYNIK [nazwy]` (ok. 1 min) sprowadza je do jednej siatki,
+  jednego obrazu i ruchów `idle`, `walk`, `attack`, `death`; rozmiar, kolor i animacje opisuje słownik `MODELS`.
+  Źródła i licencje: `assets/3d/models/monsters/LICENSE.md`. Bestiary Quaterniusa ma licencję QAL, która nie pozwala
+  trzymać modeli w publicznym repozytorium.
 - Z `/tmp/potwory` skopiuj też `*.glb` i `glow.json`, jeśli zmieniły się modele. Plików `*_a.png` i `*_n.png` nie commituj.
 - `people.py` składa postać: `vroid.py` (ciało, twarze, usta, fryzury), `hero.py` (szkielet i animacje),
   `anime.py` i `wardrobe.py` (narzędzia do ubrań). Przedmioty na postać robią `chests`, `hands_feet`, `hats`, `hangings`.
@@ -74,5 +78,6 @@ Wygląd mieszkańców opisuje słownik `PEOPLE` w `bake_people.gd`. Ikony skilli
 - **Świat:** modele Quaternius na CC0 (wolno wszystko, także bez podpisu), reszta własna na MIT.
 - **Postacie:** modele VRoid wolno zmieniać i rozpowszechniać, ale nie są na MIT. Warunki:
   `assets/3d/models/hero/LICENSE.md`. Nowy model bazowy dopisz tam i do `SOURCES` w `vroid.py`.
+- **Potwory:** własne na MIT albo z OpenGameArt na CC0: `assets/3d/models/monsters/LICENSE.md`.
 - Szkielet animacji korzysta z danych MakeHuman CC0 (`tools/blender/makehuman/LICENSE.md`).
 - Wszystkie postacie są dorosłe i ubrane. Nie kopiuj postaci, strojów ani symboli z istniejących anime i gier.

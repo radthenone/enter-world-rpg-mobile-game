@@ -12,8 +12,8 @@ const FOREIGN_LEVEL := 8
 const FOREIGN_CHANCE := 0.2
 
 
-## Łup po potworze. Rodzic powinien sortować po Y, a at to miejsce we współrzędnych rodzica.
-static func drop(parent: Node, at: Vector2, level: int, boss := false) -> void:
+## Łup po potworze. rank to numer klasy z Monsters.RANKS. Rodzic powinien sortować po Y, a at to miejsce we współrzędnych rodzica.
+static func drop(parent: Node, at: Vector2, level: int, boss := false, rank := 0) -> void:
 	if boss:
 		for i in 4:
 			_gold(parent, at, level, 3.0)
@@ -21,6 +21,10 @@ static func drop(parent: Node, at: Vector2, level: int, boss := false) -> void:
 			_item(parent, at, level + 1, 1 + _rarity(level))
 		_item(parent, at, level + 2, 3 if randf() < 0.35 else 2)
 		return
+	# klasa A i wyższe zawsze coś zostawiają
+	for i in clampi(rank - 4, 0, 4):
+		_gold(parent, at, level, 1.5)
+		_item(parent, at, level, maxi(1 + int(rank >= 7), _rarity(level)))
 	if randf() < GOLD_CHANCE:
 		_gold(parent, at, level, 1.0)
 	if randf() < (ITEM_CHANCE if _missing().is_empty() else EARLY_CHANCE):

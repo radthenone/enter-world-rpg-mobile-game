@@ -109,6 +109,9 @@ func _process(delta: float) -> void:
 			_play(&"death", 0.08, 1.35, 0.0)
 		_paint(&"fade", clampf((_monster._death_time - 1.9) / 1.2, 0.0, 1.0))
 		return
+	if _dying:       # szkielet wstał
+		_dying = false
+		_play(&"idle", 0.4)
 	var speed := _monster.velocity.length()
 	var attack := _monster._attack_left
 	if attack > _last_attack:

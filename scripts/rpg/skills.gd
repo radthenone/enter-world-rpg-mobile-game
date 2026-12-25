@@ -12,7 +12,11 @@ extends RefCounted
 ##   chain   błyskawica przeskakująca: range, jumps
 ##   buff    efekt na sobie i (radius) na drużynie: time, traits, heal, shield
 ##   summon  przywołanie: monster, count
-## Wspólne: power (mnożnik obrażeń), cooldown, mana, busy (czas ciosu), stun, slow, burn, knock, color.
+##   pool    kałuża, która rani, kto w niej stoi: radius, range, time, every
+##   breath  seria pocisków w jedną stronę: jak shot, a do tego time i every
+##   burrow  znika pod ziemią i wyskakuje pod celem: radius, range, delay
+## Potwory używają skilla dopiero z odległości least i najwyżej z most (gdy podane).
+## Wspólne: power (mnożnik obrażeń), cooldown, mana, busy (czas ciosu), stun, slow, burn, knock, steal (leczy o część obrażeń), color.
 
 const ALL := {
 	# --- Rycerz
@@ -109,6 +113,48 @@ const ALL := {
 		"count": 16, "spread": 360, "busy": 0.9, "wind": 0.6, "color": "d070ff"},
 	"mon_summon": {"name": "Przywołanie", "kind": "summon", "cooldown": 16.0, "count": 3, "monster": "", "busy": 1.0,
 		"wind": 0.6, "color": "a0ff90"},
+	"mon_venom": {"name": "Jad", "kind": "melee", "power": 0.8, "cooldown": 1.4, "range": 44, "arc": 110, "busy": 0.5,
+		"wind": 0.28, "burn": 0.2, "color": "9be04a"},
+	"mon_drain": {"name": "Wysysanie", "kind": "melee", "power": 0.9, "cooldown": 1.5, "range": 46, "arc": 130, "busy": 0.4,
+		"wind": 0.22, "steal": 1.0, "color": "ff5a70"},
+	"mon_dive": {"name": "Pikowanie", "kind": "dash", "power": 1.1, "cooldown": 5.0, "range": 230, "least": 90, "wind": 0.4, "steal": 0.6,
+		"color": "ff5a70"},
+	"mon_howl": {"name": "Wycie", "kind": "buff", "cooldown": 18.0, "time": 6.0, "radius": 260, "traits": {"speed": 1.3, "damage": 1.2},
+		"busy": 0.8, "color": "ffb060"},
+	"mon_stone": {"name": "Rzut kamieniem", "kind": "shot", "power": 0.7, "cooldown": 4.5, "range": 260, "least": 100, "speed": 340, "busy": 0.5,
+		"wind": 0.3, "color": "c8b8a0"},
+	"mon_hex": {"name": "Urok", "kind": "shot", "power": 0.9, "cooldown": 2.4, "range": 290, "speed": 240, "busy": 0.6, "wind": 0.35,
+		"slow": 1.0, "color": "ff7ad0"},
+	"mon_mend": {"name": "Leczenie stada", "kind": "buff", "cooldown": 9.0, "time": 3.0, "radius": 240, "heal": 0.22, "busy": 0.9,
+		"color": "8fe07a"},
+	"mon_gore": {"name": "Taranowanie", "kind": "dash", "power": 1.8, "cooldown": 6.5, "range": 300, "least": 110, "wind": 0.7, "knock": 340,
+		"stun": 0.4, "color": "ff8a4a"},
+	"mon_dodge": {"name": "Odskok", "kind": "dash", "power": 0.0, "cooldown": 7.0, "range": 130, "most": 70, "back": true, "color": "d8d0c0"},
+	"mon_blink": {"name": "Zniknięcie", "kind": "dash", "power": 0.0, "cooldown": 6.0, "range": 210, "most": 120, "back": true, "blink": true,
+		"color": "7fe0d0"},
+	"mon_blink_in": {"name": "Skok przez cień", "kind": "dash", "power": 0.0, "cooldown": 8.0, "range": 150, "least": 170, "blink": true,
+		"color": "ff7a50"},
+	"mon_sting": {"name": "Żądło", "kind": "melee", "power": 1.1, "cooldown": 1.8, "range": 70, "arc": 80, "busy": 0.6, "wind": 0.4,
+		"burn": 0.35, "color": "c8e04a"},
+	"mon_spit": {"name": "Kałuża jadu", "kind": "pool", "power": 0.35, "cooldown": 8.0, "radius": 62, "range": 260, "delay": 0.7, "time": 4.0,
+		"every": 0.5, "busy": 0.6, "color": "9be04a"},
+	"mon_burrow": {"name": "Atak spod ziemi", "kind": "burrow", "power": 1.9, "cooldown": 9.0, "radius": 75, "range": 340, "least": 60,
+		"delay": 0.8, "busy": 1.7, "knock": 220, "color": "b08a58"},
+	"mon_rock": {"name": "Rzut głazem", "kind": "blast", "power": 1.8, "cooldown": 6.0, "radius": 70, "range": 340, "least": 130, "delay": 0.9,
+		"busy": 0.9, "knock": 180, "color": "b8a890"},
+	"mon_roots": {"name": "Korzenie", "kind": "rain", "power": 0.9, "cooldown": 10.0, "radius": 130, "range": 330, "time": 2.4, "every": 0.35,
+		"slow": 1.6, "busy": 1.0, "color": "7fae4a"},
+	"mon_lava": {"name": "Kałuża lawy", "kind": "pool", "power": 0.5, "cooldown": 7.0, "radius": 80, "range": 280, "delay": 0.8, "time": 5.0,
+		"every": 0.5, "busy": 0.8, "color": "ff7a2c"},
+	"mon_breath": {"name": "Zionięcie ogniem", "kind": "breath", "power": 0.55, "cooldown": 8.0, "range": 300, "speed": 420, "count": 3,
+		"spread": 34, "size": 1.7, "time": 1.4, "every": 0.14, "busy": 2.1, "wind": 0.6, "burn": 0.15, "color": "ff7a2c"},
+	"mon_tail": {"name": "Zamach ogonem", "kind": "nova", "power": 1.5, "cooldown": 7.0, "radius": 150, "delay": 0.7, "busy": 1.0, "knock": 320,
+		"color": "e0b080"},
+	# to, co zostaje po śmierci potwora
+	"mon_rot": {"name": "Trujące opary", "kind": "pool", "power": 0.3, "cooldown": 0.0, "radius": 58, "range": 0, "delay": 0.6, "time": 3.5,
+		"every": 0.5, "color": "a8d050"},
+	"mon_blast": {"name": "Wybuch lawy", "kind": "blast", "power": 1.8, "cooldown": 0.0, "radius": 110, "range": 0, "delay": 1.0, "knock": 260,
+		"color": "ff7a2c"},
 	"mon_nova": {"name": "Fala mroku", "kind": "nova", "power": 2.0, "cooldown": 10.0, "radius": 170, "delay": 1.1, "busy": 1.2,
 		"slow": 2.0, "color": "b060ff"},
 	"mon_rain": {"name": "Deszcz ognia", "kind": "rain", "power": 1.3, "cooldown": 14.0, "radius": 210, "range": 360, "time": 4.0,
@@ -141,6 +187,22 @@ static func cast(id: String, from: Fighter, aim: Vector2, target: Fighter) -> vo
 		"chain": _chain(skill, from, aim, target)
 		"buff": _buff(id, skill, from)
 		"summon": _summon(skill, from)
+		"pool": _pool(skill, from, _spot(skill, from, aim, target))
+		"breath": _breath(skill, from, aim)
+		"burrow": _burrow(skill, from, target)
+
+
+## Skill ciała pokonanego potwora: nie sprawdza, czy ktoś jeszcze żyje.
+static func last_breath(id: String, from: Fighter) -> void:
+	var skill: Dictionary = ALL[id]
+	var at := from.body.global_position
+	if skill["kind"] == "pool":
+		_pool(skill, from, at)
+		return
+	Fx.warning(from.body, at, skill["radius"], skill["delay"])
+	await _wait(from, skill["delay"])
+	if is_instance_valid(from) and from.is_inside_tree():
+		_burst(skill, from, at)
 
 
 ## Zasięg, z którego potwór albo towarzysz powinien używać skilla.
@@ -250,6 +312,58 @@ static func _rain(skill: Dictionary, from: Fighter, at: Vector2) -> void:
 		await _wait(from, skill["every"])
 
 
+static func _pool(skill: Dictionary, from: Fighter, at: Vector2) -> void:
+	var tree := from.get_tree()
+	var scene := tree.current_scene
+	Fx.warning(from.body, at, skill["radius"], skill["delay"])
+	await tree.create_timer(skill["delay"], false).timeout
+	var left: float = skill["time"]
+	# kałuża zostaje, nawet gdy potwór już zniknie
+	var team := from.enemy_team() if is_instance_valid(from) else Fighter.HEROES
+	var power: float = from.damage * float(skill["power"]) if is_instance_valid(from) else 0.0
+	if tree.current_scene == scene and scene != null:
+		Fx.pool(scene, at, skill["radius"], left, Color(skill["color"]))
+	while left > 0.0 and power > 0.0:
+		if tree.current_scene != scene or scene == null:
+			return
+		for enemy in Fighter.in_circle(team, at, skill["radius"]):
+			enemy.take(power, from if is_instance_valid(from) else null, false, Color(skill["color"]))
+		left -= skill["every"]
+		await tree.create_timer(skill["every"], false).timeout
+
+
+static func _breath(skill: Dictionary, from: Fighter, aim: Vector2) -> void:
+	var left: float = skill["time"]
+	while left > 0.0:
+		_shot(skill, from, aim.rotated(randf_range(-0.12, 0.12)), null)
+		left -= skill["every"]
+		await _wait(from, skill["every"])
+		if not _ready_to_hit(from):
+			return
+
+
+static func _burrow(skill: Dictionary, from: Fighter, target: Fighter) -> void:
+	var body := from.body
+	Fx.ring(body, body.global_position, 50, Color(skill["color"]))
+	body.visible = false
+	from.untouchable = true
+	await _wait(from, 0.8)
+	if not is_instance_valid(from) or not from.is_inside_tree():
+		return
+	var at := body.global_position
+	if is_instance_valid(target) and target.is_alive() and Combat.clear_line(body, at, target.body.global_position):
+		at = target.body.global_position
+	Fx.warning(body, at, skill["radius"], skill["delay"])
+	await _wait(from, skill["delay"])
+	if not is_instance_valid(from) or not from.is_inside_tree():
+		return
+	body.global_position = at
+	body.reset_physics_interpolation()
+	body.visible = true
+	from.untouchable = false
+	_burst(skill, from, at)
+
+
 static func _dash(skill: Dictionary, from: Fighter, aim: Vector2) -> void:
 	var color := Color(skill["color"])
 	var way := aim * (-1.0 if skill.get("back", false) else 1.0) / Combat.ground(aim).length() * float(skill["range"])
@@ -329,7 +443,7 @@ static func _summon(skill: Dictionary, from: Fighter) -> void:
 		if not Combat.clear_line(from.body, from.body.global_position, at):
 			at = from.body.global_position
 		var kind: String = boss.options.get("summons", "szkielet")
-		var helper := Monster.spawn(boss.get_parent(), kind, maxi(1, from.level - 2), boss.get_parent().to_local(at), {"xp": 0.25, "zone": boss.zone})
+		var helper := Monster.spawn(boss.get_parent(), kind, maxi(1, from.level - 2), boss.get_parent().to_local(at), {"xp": 0.25, "zone": boss.zone, "rank": Monsters.ALL[kind]["rank"]})
 		Fx.ring(from.body, at, 45, Color(skill["color"]))
 		helper.alert(boss.target)
 		helpers.append(helper)

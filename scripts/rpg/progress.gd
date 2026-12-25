@@ -22,7 +22,8 @@ func _init(class_id_ := "traveler", level_ := 1, xp_ := 0) -> void:
 
 ## Ile doświadczenia trzeba zebrać, żeby wejść z tego poziomu na następny.
 static func xp_to_next(level_: int) -> int:
-	return roundi(60.0 * pow(level_, 1.5))
+	# tyle pokonanych potworów ze swojego poziomu: ok. 15 na początku, 75 na 10. i 210 na 30. poziomie
+	return roundi((12.0 + 6.0 * level_) * (8.0 + 6.7 * level_))
 
 
 func gain(amount: int) -> void:

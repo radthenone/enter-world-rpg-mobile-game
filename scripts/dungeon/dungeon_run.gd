@@ -46,9 +46,11 @@ static func current() -> DungeonRun:
 	return _current
 
 
-## Poziom potworów rośnie z odległością od domu i z każdym piętrem w dół.
+## Poziom potworów rośnie z odległością od domu, z każdym piętrem w dół i razem z bohaterem.
 func monster_level(at_depth := depth) -> int:
-	return int(active.get("level", 1)) + at_depth - 1 + (1 if at_depth > DungeonLevel.REST[0] else 0)
+	var own := int(active.get("level", 1)) + at_depth - 1 + (1 if at_depth > DungeonLevel.REST[0] else 0)
+	# loch poniżej poziomu bohatera dogania go, a w głąb i tak robi się coraz trudniej
+	return mini(maxi(own, Hero.current().progress.level - 2 + at_depth / 2), Monsters.MAX_LEVEL)
 
 
 ## Najgłębsza strefa spokoju, z której można zacząć, albo 1.
