@@ -87,6 +87,7 @@ def material(color, rough=0.85, var=0.25, scale=6.0, bump=0.25, metal=0.0, brick
     b = n["Principled BSDF"]
     b.inputs["Roughness"].default_value = rough
     b.inputs["Metallic"].default_value = metal
+    if not DAY and rough > 0.5: b.inputs["Specular IOR Level"].default_value = 0.08     # w lochach czerń ma być czarna, nie szara od nieba
     geo = n.new("ShaderNodeNewGeometry")
     mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = stretch
     L(geo.outputs["Position"], mp.inputs["Vector"])

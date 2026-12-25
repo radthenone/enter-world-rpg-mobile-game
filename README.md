@@ -64,8 +64,8 @@ rzeczy obozowe `tools/blender/camp.py`.
 
 - Poza miastami, przy drogach, czekają 22 wejścia w losowych miejscach. Na mapie oznacza je czaszka z poziomem potworów.
   Im dalej od Popielnego Rynku, tym trudniej. Po pokonaniu bossa loch znika, a nowy otwiera się gdzie indziej.
-- Każdy loch ma 11 losowo układanych poziomów i dwa z sześciu wyglądów: krypta, zatopione ruiny, otchłań, jaskinia,
-  lodowa grota, kopalnia. Potwory są silniejsze z każdym poziomem.
+- Każdy loch ma 11 losowo układanych poziomów i jeden z siedmiu stylów: katakumby z kości, krypta, zatopione kanały, otchłań,
+  pajęcza jaskinia, lodowa grota, kopalnia. Poziom to osobne sale połączone korytarzami i bramami. Potwory są silniejsze z każdym poziomem.
 - Poziomy 6 i 10 to strefy spokoju: ogień leczy, można gotować i spać, portal prowadzi na powierzchnię.
   Po śmierci bohater budzi się w ostatniej z nich, a z mapy można do niej od razu wrócić.
 - Na poziomie 11 jest losowy boss: inny rodzaj, imię i zestaw ataków.
