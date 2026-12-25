@@ -28,7 +28,7 @@ var fighter: HeroFighter
 var _dash_left := 0.0
 var _cooldown_left := 0.0
 
-@onready var _visual: Node2D = $Visual
+@onready var _visual: Character = $Visual
 
 
 func _ready() -> void:
@@ -36,6 +36,7 @@ func _ready() -> void:
 	fighter = HeroFighter.new()
 	fighter.visual = _visual
 	add_child(fighter)
+	_visual.fighter = fighter
 
 
 func can_dash() -> bool:
@@ -61,9 +62,9 @@ func sit(at: Vector2, direction: int) -> void:
 	velocity = Vector2.ZERO
 	position = at + SEAT_FRONT
 	reset_physics_interpolation()
-	_visual.call(&"set_motion", Vector2.ZERO)
-	_visual.set(&"seated", true)
-	_visual.set(&"direction", direction)
+	_visual.set_motion(Vector2.ZERO)
+	_visual.seated = true
+	_visual.direction = direction
 	_visual.position = seat_offset(direction)
 
 
@@ -71,7 +72,7 @@ func stand() -> void:
 	if not seated:
 		return
 	seated = false
-	_visual.set(&"seated", false)
+	_visual.seated = false
 	_visual.position = Vector2.ZERO
 	position = _stand_at
 	reset_physics_interpolation()
@@ -99,7 +100,7 @@ func _physics_process(delta: float) -> void:
 	fighter.look(input)
 	velocity = fighter.motion(velocity)
 	move_and_slide()
-	_visual.call(&"set_motion", velocity)
+	_visual.set_motion(velocity)
 
 
 ## Kierunek na ekranie zostaje taki jak na joysticku, zmienia się tylko prędkość.

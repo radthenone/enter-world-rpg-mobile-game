@@ -11,18 +11,6 @@ const HAIR_NAMES: Array[String] = ["Krótkie", "Długie", "Kucyk", "Kok", "Puszy
 const OUTFITS: Array[String] = ["traveler", "mage", "knight", "ranger"]
 const OUTFIT_NAMES: Array[String] = ["Łotrzyk", "Mag", "Rycerz", "Łowca"]
 const OUTFIT_NAMES_F: Array[String] = ["Łotrzyca", "Magini", "Rycerka", "Łowczyni"]
-## Grafika 2D ma tylko tyle pierwszych fryzur i kolorów włosów, a reszta jest dla wersji 3D.
-const FLAT_COUNTS := {"hair": 7, "hair_color": 8}
-## Czym gra 2D zastępuje fryzury i kolory, których nie ma.
-const FLAT_HAIR := {"bob": "short", "tails": "ponytail", "braid": "long"}
-const FLAT_HAIR_COLOR := {8: 4, 9: 6}
-
-const SKIN_COLORS: Array[Color] = [
-	Color("e8c3a8"), Color("cf9d7c"), Color("b37e5c"), Color("956747"), Color("754c33"), Color("4e3325"),
-]
-const HAIR_COLORS: Array[Color] = [
-	Color("1c181a"), Color("46301f"), Color("7a5630"), Color("b09a68"), Color("6e2a1c"), Color("b9b6b4"), Color("34465e"), Color("553a5e"),
-]
 const MOUTH_NAMES: Array[String] = ["spokojne", "uśmiech", "radosne", "półuśmiech", "drobne", "szerokie", "poważne", "smutne"]
 const PRIMARY_COLORS: Array[Color] = [
 	Color("28474a"), Color("6e2a26"), Color("3b2c55"), Color("2a3a5e"), Color("35462c"), Color("561a22"), Color("4a3a2a"), Color("2c2a32"),
@@ -31,7 +19,7 @@ const SECONDARY_COLORS: Array[Color] = [
 	Color("a8843c"), Color("b8ab8c"), Color("8a909c"), Color("47603a"), Color("7a2e28"), Color("3a3842"),
 ]
 
-## Barwy dla postaci anime w wersji 3D. Numery znaczą to samo co w paletach wyżej, a dalsze są tylko w 3D.
+## Barwy postaci. Numery znaczą to samo co w paletach wyżej.
 const SKIN_TONES: Array[Color] = [
 	Color("ffe9dc"), Color("fbd9c0"), Color("eebf9b"), Color("d59f76"), Color("ab7450"), Color("7d5138"),
 ]
@@ -59,7 +47,7 @@ static func has_saved(path := SAVE_PATH) -> bool:
 	return FileAccess.file_exists(path)
 
 
-## Czy zapis pochodzi z kreatora 3D. Starsze zapisy nie mają płci ani twarzy.
+## Czy zapis pochodzi z obecnego kreatora. Starsze zapisy nie mają płci ani twarzy.
 static func has_face(path := SAVE_PATH) -> bool:
 	var file := ConfigFile.new()
 	return file.load(path) == OK and file.has_section_key(SECTION, "face")
@@ -85,15 +73,10 @@ func save(path := SAVE_PATH) -> Error:
 	return file.save(path)
 
 
-## Liczba opcji w tej wersji gry.
-static func count(key: String) -> int:
-	return COUNTS[key] if Travel.is_3d() else FLAT_COUNTS.get(key, COUNTS[key])
-
-
 func step(key: String, by: int) -> void:
-	values[key] = posmod(values[key] + by, count(key))
+	values[key] = posmod(values[key] + by, COUNTS[key])
 
 
 func randomize_all() -> void:
 	for key: String in COUNTS:
-		values[key] = randi() % count(key)
+		values[key] = randi() % COUNTS[key]

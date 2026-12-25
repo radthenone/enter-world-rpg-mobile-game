@@ -1,31 +1,39 @@
 class_name Atmosphere
 extends Node2D
-## Mroczny nastrój świata: przyciemnienie, ciepłe światła, żar w powietrzu i winieta.
+## Nastrój świata: słoneczny dzień, a na cmentarzach i bagnach mrok, w którym świecą lampy i lata żar.
 
-const NIGHT := Color(0.72, 0.7, 0.86)
+const DAY := Color(1.0, 1.0, 1.0)
+## Rysunki budynków są jasne, więc światła z opisów osłabiamy.
+const GLOW := 0.6
+const NIGHT := Color(0.50, 0.52, 0.80)
 const FIRE := Color(1.0, 0.55, 0.22)
 const LAMP := Color(1.0, 0.7, 0.38)
 
 const VIGNETTE := """
 shader_type canvas_item;
+uniform float strength = 0.88;
 void fragment() {
 	float d = distance(UV, vec2(0.5));
-	COLOR = vec4(0.02, 0.0, 0.03, smoothstep(0.3, 0.78, d) * 0.88);
+	COLOR = vec4(0.02, 0.0, 0.03, smoothstep(0.3, 0.78, d) * strength);
 }
 """
 
 static var _light_texture: GradientTexture2D
 
+## Ile mroku jest wokół gracza: 0 dzień, 1 noc. Od tego zależy siła wszystkich świateł.
+static var dark := 1.0
+
 var _time := 0.0
+var _sky := CanvasModulate.new()
+var _edges: ColorRect
 
 
 func _ready() -> void:
-	var night := CanvasModulate.new()
-	night.color = NIGHT
-	add_child(night)
+	dark = _gloom()
+	add_child(_sky)
 	for prop in $"../Town/Props".get_children():
 		if prop.name.begins_with("Latarnia"):
-			light(self, prop.global_position + Vector2(0, -98), LAMP, 1.1, 1.5).add_to_group(&"flame")
+			light(self, prop.global_position + Vector2(0, -98), LAMP, 0.65, 1.5).add_to_group(&"flame")
 	for building in $"../Town/Buildings".get_children():
 		var forge: bool = building.name == "Kuznia"
 		var offset := Vector2(-134, 30) if forge else Vector2(0, 40)
@@ -33,20 +41,36 @@ func _ready() -> void:
 				1.5 if forge else 0.55, 1.3 if forge else 1.5)
 		if forge:
 			glow.add_to_group(&"flame")
-	var hero := light(null, Vector2(0, -28), Color(0.85, 0.8, 1.0), 0.55, 1.6)
+	var hero := light(null, Vector2(0, -28), Color(1.0, 0.85, 0.62), 0.55, 1.6)
 	hero.name = "HeroLight"
 	$"../Player".add_child.call_deferred(hero)
 	_add_embers.call_deferred()
 	_add_vignette()
 
 
+func _gloom() -> float:
+	var cell := WorldMap.cell_of(($"../Player" as Node2D).position)
+	return smoothstep(0.1, 0.8, WorldMap.gloom(cell.x, cell.y))
+
+
 func _process(delta: float) -> void:
 	_time += delta
-	var flames := get_tree().get_nodes_in_group(&"flame")
-	for i in flames.size():
-		var flame: PointLight2D = flames[i]
-		var base: float = flame.get_meta(&"energy")
-		flame.energy = base * (1.0 + 0.09 * sin(_time * 7.0 + i * 2.1) + 0.05 * sin(_time * 17.0 + i))
+	dark = move_toward(dark, _gloom(), delta * 0.5)
+	_sky.color = DAY.lerp(NIGHT, dark)
+	(_edges.material as ShaderMaterial).set_shader_parameter(&"strength", 0.8 * dark)
+	flicker(get_tree(), _time)
+
+
+## Światła migoczą, a w dzień gasną. Zgaszone nic nie kosztują.
+static func flicker(tree: SceneTree, time: float) -> void:
+	var lamps := tree.get_nodes_in_group(&"lamp")
+	for i in lamps.size():
+		var lamp: PointLight2D = lamps[i]
+		var base: float = lamp.get_meta(&"energy") * dark
+		lamp.enabled = base > 0.02
+		if lamp.is_in_group(&"flame"):
+			base *= 1.0 + 0.09 * sin(time * 7.0 + i * 2.1) + 0.05 * sin(time * 17.0 + i)
+		lamp.energy = base
 
 
 ## Okrągłe miękkie światło; dodane do parent, jeśli podany.
@@ -54,10 +78,12 @@ static func light(parent: Node, at: Vector2, color: Color, energy: float, size: 
 	var result := PointLight2D.new()
 	result.texture = _make_light_texture()
 	result.color = color
+	energy *= GLOW
 	result.energy = energy
 	result.texture_scale = size
 	result.position = at
 	result.set_meta(&"energy", energy)
+	result.add_to_group(&"lamp")
 	if parent:
 		parent.add_child(result)
 	return result
@@ -81,7 +107,7 @@ static func _make_light_texture() -> GradientTexture2D:
 	return texture
 
 
-## Iskry i popiół unoszące się wokół postaci.
+## W mroku iskry, w dzień płatki kwiatów, w górach śnieg.
 func _add_embers() -> void:
 	var embers := CPUParticles2D.new()
 	embers.amount = 70
@@ -104,12 +130,13 @@ func _add_embers() -> void:
 	_set_weather(embers, world.is_snowy())
 
 
-## W górach zamiast iskier pada śnieg.
 func _set_weather(embers: CPUParticles2D, snowy: bool) -> void:
-	embers.color = Color(0.85, 0.9, 1.0, 0.75) if snowy else Color(1.0, 0.5, 0.2, 0.8)
-	embers.direction = Vector2(-0.4, 1) if snowy else Vector2(0.3, -1)
-	embers.initial_velocity_min = 40.0 if snowy else 8.0
-	embers.initial_velocity_max = 90.0 if snowy else 30.0
+	var night := _gloom() > 0.4 and not snowy
+	embers.color = Color(1.0, 0.5, 0.2, 0.8) if night else Color(1, 1, 1, 0.9) if snowy else Color(1.0, 0.78, 0.86, 0.85)
+	embers.amount = 70 if night or snowy else 18
+	embers.direction = Vector2(0.3, -1) if night else Vector2(-0.4, 1)
+	embers.initial_velocity_min = 8.0 if night else 25.0
+	embers.initial_velocity_max = 30.0 if night else 60.0
 
 
 func _add_vignette() -> void:
@@ -124,4 +151,5 @@ func _add_vignette() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	rect.material = material
+	_edges = rect
 	layer.add_child(rect)

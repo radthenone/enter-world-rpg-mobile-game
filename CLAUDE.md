@@ -1,6 +1,6 @@
 # Enter World
 
-Mobilne fantasy RPG w Godot 4.8 (GDScript). Gra działa w 2D izometrycznym i jest etapami przenoszona na 3D.
+Mobilne fantasy RPG w Godot 4.8 (GDScript). Świat jest izometryczny 2D z grafiką z Blendera, a postacie to żywe modele 3D w stylu anime.
 Kod, komentarze, dokumentacja i odpowiedzi są po polsku.
 
 ## Zasada dokumentacji (obowiązuje przy każdym zadaniu)
@@ -22,7 +22,7 @@ Kod, komentarze, dokumentacja i odpowiedzi są po polsku.
 | towarzysze, misje, głód, obóz, zapis gry | [docs/druzyna-i-oboz.md](docs/druzyna-i-oboz.md) |
 | lochy, bossowie, łupy | [docs/lochy.md](docs/lochy.md) |
 | zawsze: jak nie marnować tokenów (ciche skrypty, szukanie, obrazy) | [docs/oszczedzanie.md](docs/oszczedzanie.md) |
-| wersja 3D | [docs/3d.md](docs/3d.md) |
+| postacie i potwory jako modele 3D w świecie 2D | [docs/3d.md](docs/3d.md) |
 | generowanie grafiki (Blender) i licencje | [docs/grafika.md](docs/grafika.md) |
 | uruchamianie, testy, buildy (web, APK) | [docs/uruchamianie.md](docs/uruchamianie.md) |
 | czego chce właściciel i co jeszcze niepotwierdzone | [docs/decyzje.md](docs/decyzje.md) |
@@ -32,7 +32,7 @@ Kod, komentarze, dokumentacja i odpowiedzi są po polsku.
 ## W skrócie
 
 - Szukaj przez `rg -n -M 200 wzór .` (albo `git grep`), nie `grep -r`: generowane pliki mają linie po 200 KB.
-- Start: `godot --path .` (wersja 3D: `godot --path . -- --3d`).
-- Logika (ruch, walka, skille, łupy, interfejs) jest jedna dla 2D i 3D. `scripts/view3d/` tylko ją pokazuje.
+- Start: `godot --path .`.
+- Logika (ruch, walka, skille, łupy) jest w 2D. `scripts/figures/` tylko pokazuje postacie.
 - Pliki `.import` i `.uid` commituj razem z plikami, których dotyczą.
 - Repozytorium jest publiczne: żadnych kluczy, haseł ani zasobów bez wolnej licencji.

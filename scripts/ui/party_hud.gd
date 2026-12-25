@@ -83,12 +83,11 @@ func _make_card(someone: Companion) -> Control:
 	clip.clip_contents = true
 	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(clip)
-	var face := Character.new()
-	face.portrait = true
-	face.load_on_ready = false
-	face.position = Vector2(23, 92)
-	face.scale = Vector2(0.33, 0.33)
-	face.ready.connect(func() -> void: face.apply(someone.appearance()))
+	var face := DollView.new(true)
+	face.only_head = true
+	face.size = clip.size
+	face.frame = [1.55, 0.44, 3.0]
+	face.apply(someone.appearance())
 	clip.add_child(face)
 	return card
 

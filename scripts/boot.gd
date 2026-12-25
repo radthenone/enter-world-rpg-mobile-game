@@ -3,10 +3,5 @@ extends Node
 
 
 func _ready() -> void:
-	var next := Travel.CREATOR
-	if Travel.is_3d():
-		if CharacterAppearance.has_face():
-			next = Travel.TOWN
-	elif CharacterAppearance.has_saved():
-		next = SavePoint.resume()
+	var next := SavePoint.resume() if CharacterAppearance.has_face() else Travel.CREATOR
 	get_tree().change_scene_to_file.call_deferred(next)

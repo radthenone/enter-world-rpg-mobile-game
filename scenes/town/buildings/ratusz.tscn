@@ -10,7 +10,7 @@ script = ExtResource("1_46sga")
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_bgdmc")
 centered = false
-offset = Vector2(-572, -1042)
+offset = Vector2(-573, -1042)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1142450772]
 polygon = PackedVector2Array(0, -128, 256, 0, 0, 128, -256, 0)

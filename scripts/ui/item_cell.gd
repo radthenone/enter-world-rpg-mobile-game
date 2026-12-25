@@ -4,7 +4,6 @@ extends Button
 
 signal dropped(from: ItemCell, to: ItemCell)
 
-const SHADER := preload("res://scripts/character/character.gdshader")
 const EDGE := Color("5a4630")
 
 ## Miejsce na postaci albo pusty napis, gdy to kratka plecaka.
@@ -27,8 +26,6 @@ func _init(side: float) -> void:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.mouse_filter = MOUSE_FILTER_IGNORE
-	_icon.material = ShaderMaterial.new()
-	(_icon.material as ShaderMaterial).shader = SHADER
 	_icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 7)
 	add_child(_icon)
 	_label.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -45,14 +42,13 @@ func show_item(id: String) -> void:
 	_label.text = "" if _icon.visible or slot.is_empty() else String(Items.SLOT_NAMES[slot])
 	if _icon.visible:
 		_icon.texture = Items.icon(id)
-		Items.tint(_icon.material as ShaderMaterial, id)
 	queue_redraw()
 
 
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	var edge := EDGE
-	draw_rect(rect, Color(0.045, 0.03, 0.045, 0.95))
+	draw_rect(rect, Color(0.12, 0.09, 0.12, 0.95))
 	if not item.is_empty():
 		edge = Items.RARITY_COLORS[Items.data(item)["rarity"]]
 		for ring in 5:
@@ -69,7 +65,6 @@ func _get_drag_data(_at: Vector2) -> Variant:
 		return null
 	var ghost := TextureRect.new()
 	ghost.texture = _icon.texture
-	ghost.material = _icon.material
 	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ghost.size = size * 1.15
 	ghost.position = -ghost.size / 2.0

@@ -47,6 +47,7 @@ func _ready() -> void:
 	fighter.visual = visual
 	fighter.radius = 12.0
 	add_child(fighter)
+	visual.fighter = fighter
 	_measure(true)
 	fighter.died.connect(_on_died)
 	companion.changed.connect(_measure)

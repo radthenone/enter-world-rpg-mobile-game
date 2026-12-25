@@ -328,19 +328,12 @@ func _add_portrait() -> void:
 
 
 func _face() -> CanvasItem:
-	if Travel.is_3d():
-		# load, bo wersja 2D nie ma skryptów 3D
-		var view: Control = (load("res://scripts/view3d/doll_view.gd") as GDScript).new(true)
-		view.set(&"only_head", true)
-		view.size = Vector2(80, 80)
-		view.set(&"frame", [1.55, 0.44, 3.0])
-		view.call(&"apply", CharacterAppearance.load_saved())
-		return view
-	var face := Character.new()
-	face.portrait = true
-	face.position = Vector2(40, 156)
-	face.scale = Vector2(0.55, 0.55)
-	return face
+	var view := DollView.new(true)
+	view.only_head = true
+	view.size = Vector2(80, 80)
+	view.frame = [1.55, 0.44, 3.0]
+	view.apply(CharacterAppearance.load_saved())
+	return view
 
 
 func _add_minimap() -> void:

@@ -202,7 +202,7 @@ def helms():
     tube([fn(u, .03) for u in np.linspace(0, 1, 41)[:-1]], .0095, "metal2", "head", 6, True)
     for q in (0, .25, .5, .75): tube([fn(q, v) for v in np.linspace(.03, .97, 14)], .0065, "metal2", "head", 6)
     ball(fn(0, 1) + np.array([0, 0, .012]), .012, "metal2", "head", 8); f0 = np.array(fn(0, .06)); box(f0 + (0, -.006, -.05), (.02, .009, .095), "metal1", "head", rx(-6), .003); tube([f0 + (0, -.014, 0), f0 + (0, -.017, -.095)], .0045, "metal2", "head", 5)
-    def mail(u, v): a = math.radians(-90 + 62 + 236 * u); return HC + (math.cos(a) * (.1 + .05 * v ** 2), math.sin(a) * (.12 + .03 * v ** 2), .012 - .19 * v)
+    def mail(u, v): a = math.radians(-90 + 62 + 236 * u); return HC + (math.cos(a) * (.1 + (.012 if SEX else .05) * v ** 2), math.sin(a) * (.12 + (.0 if SEX else .03) * v ** 2), .012 - (.155 if SEX else .19) * v)
     surf(mail, 30, 12, "mail", lambda u, v: {"head": 1 - v, "neck_01": v})
     part("helm_horned"); fn = dome(.014, "metal1", .47); cheeks("metal1", "metal2")
     for q in (.0, .5): tube([fn(q, v) for v in np.linspace(.05, .985, 14)], .01, "metal2", "head", 6)

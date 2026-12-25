@@ -14,7 +14,7 @@ var _message := ""
 var _names := VBoxContainer.new()
 var _body := VBoxContainer.new()
 var _stage := Control.new()
-var _hero: Character
+var _hero: DollView
 
 
 static func open(hud: TalkHud, id := "") -> void:
@@ -132,14 +132,11 @@ func _show_hero(someone: Companion) -> void:
 		_hero = null
 	if someone == null:
 		return
-	_hero = Character.new()
-	_hero.portrait = true
-	_hero.load_on_ready = false
-	_hero.scale = Vector2(0.85, 0.85)
-	_hero.position = Vector2(125, 290)
-	_stage.add_child(_hero)
+	_hero = DollView.new()
 	_hero.apply(someone.appearance())
 	_hero.wear(someone.gear())
+	_stage.add_child(_hero)
+	_hero.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _show_details(someone: Companion) -> void:

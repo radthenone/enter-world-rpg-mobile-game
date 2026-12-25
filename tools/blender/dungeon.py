@@ -27,7 +27,7 @@ def frost(c="#7fa6c4", rough=0.25): return material(c, rough, 0.3, 4, 0.35)
 
 THEMES = {
     "krypta": {"stone": "#5e5a62", "trim": "#7d7880", "top": "#26232a", "floor": "slabs", "slabs": ["#59555c", "#4f4c54", "#646068"]},
-    "zatopione": {"stone": "#46574f", "trim": "#5f7268", "top": "#1b2422", "floor": "slabs", "slabs": ["#44544c", "#3b4a45", "#506055"]},
+    "zatopione": {"stone": "#4c5a5a", "trim": "#66777a", "top": "#1b2422", "floor": "slabs", "slabs": ["#4a5856", "#414f4e", "#56645f"]},
     "otchlan": {"stone": "#3d2c2e", "trim": "#5b3a36", "top": "#170f12", "floor": "slabs", "slabs": ["#3b2b2d", "#322528", "#463132"]},
     "jaskinia": {"rock": ["#5a4c42", "#66574a", "#4d4139"], "top": "#1f1a18", "floor": "earth", "earth": "#4a3d33", "pebble": "#6a5c4e"},
     "lod": {"rock": ["#5b7d9c", "#7299b5", "#4a6788"], "top": "#1b2a3a", "floor": "ice", "earth": "#7f9db5", "pebble": "#a9c4d6"},
@@ -332,11 +332,11 @@ def camera(rot):
     o = bpy.data.objects.new("c", cam); s.collection.objects.link(o); s.camera = o; o.rotation_euler = rot
     return s, cam, o
 
-def shoot(s, cam, o, minx, maxy, W, H, ppu, path):
+def shoot(s, cam, o, minx, maxy, W, H, ppu, path, rim=True):
     s.render.resolution_x = W; s.render.resolution_y = H
     cam.sensor_fit = "HORIZONTAL" if W >= H else "VERTICAL"; cam.ortho_scale = max(W, H) / ppu
     o.location = o.rotation_euler.to_matrix() @ Vector((minx + W / ppu / 2, maxy - H / ppu / 2, 30))
-    s.render.filepath = path; bpy.ops.render.render(write_still=True)
+    render_drawn(path, .2, .85, rim)
 
 def render(name, out):
     import common
@@ -355,7 +355,7 @@ def render(name, out):
         lights(2.6, 0.8); s, cam, o = camera(iso)
         at = o.rotation_euler.to_matrix().transposed() @ shift
         W = 256 + 2 * MARGIN; H = 128 + math.ceil(h * ZPX) + 2 * MARGIN
-        return shoot(s, cam, o, at.x - W / PPU / 2, at.y + (64 + math.ceil(h * ZPX) + MARGIN) / PPU, W, H, PPU, path + ".png")
+        return shoot(s, cam, o, at.x - W / PPU / 2, at.y + (64 + math.ceil(h * ZPX) + MARGIN) / PPU, W, H, PPU, path + ".png", False)      # bez konturu z zewnątrz, bo klocki stoją jeden przy drugim
     reset(40); PROPS[name](); lights(2.9, 0.75); s, cam, o = camera(iso); bpy.context.view_layer.update()
     Ri = o.rotation_euler.to_matrix().transposed()
     pts = [Ri @ (ob.matrix_world @ v.co) for ob in s.collection.objects if ob.type == "MESH" and not ob.is_holdout for v in ob.data.vertices]

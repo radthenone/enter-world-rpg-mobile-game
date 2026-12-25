@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILDINGS = ["dom_czerwony", "dom_niebieski", "dom_zielony", "dom_fioletowy", "karczma", "ratusz", "kuznia"]
-TOWN_PROPS = ["beczka", "beczki", "skrzynie", "brama", "drogowskaz", "drzewo_1", "drzewo_2", "drzewo_3", "sosna", "kamien",
+TOWN_PROPS = ["beczka", "beczki", "skrzynie", "brama", "drogowskaz", "drzewo_1", "drzewo_2", "drzewo_3", "drzewo_4", "drzewo_5", "drzewo_6", "sosna", "kamien",
               "krzak", "kwiaty_1", "kwiaty_2", "latarnia", "lawka", "plot_x", "plot_y", "siano", "stragan_czerwony",
               "stragan_niebieski", "studnia"]
 
@@ -48,11 +48,12 @@ def main(src):
         blocks = text.split("\n\n")
         for i, b in enumerate(blocks):
             m = re.search(r'texture = ExtResource\("([^"]+)"\)', b)
-            if m and m.group(1) in ids:
+            if m and ids.get(m.group(1)) in origins:
                 blocks[i] = re.sub(r"offset = Vector2\([^)]*\)", "offset = Vector2(%d, %d)" % origins[ids[m.group(1)]], b)
         open(scene, "w").write("\n\n".join(blocks))
-    json.dump({k: v for k, v in sorted(origins.items()) if k not in BUILDINGS + TOWN_PROPS},
-              open(os.path.join(ROOT, "assets/interiors/offsets.json"), "w"), indent=1)
+    path = os.path.join(ROOT, "assets/interiors/offsets.json")    # rendery można przenosić częściami
+    offsets = json.load(open(path)) | {k: v for k, v in origins.items() if k not in BUILDINGS + TOWN_PROPS}
+    json.dump(dict(sorted(offsets.items())), open(path, "w"), indent=1)
 
 if __name__ == "__main__":
     main(sys.argv[1])

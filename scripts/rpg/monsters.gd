@@ -1,8 +1,7 @@
 class_name Monsters
 extends RefCounted
-## Spis potworów. Grafika to assets/monsters/<art>.png (układ klatek opisuje Monster).
+## Spis potworów. „art” to model z assets/3d/models/monsters (rysuje go scripts/figures/monster_figure.gd).
 
-const ART := "res://assets/monsters/%s.png"
 
 ## Pola: nazwa, grafika, tagi, mnożniki życia i obrażeń, szybkość, skille (pierwszy to podstawowy atak),
 ## promień na ziemi, wysokość środka ciała, mnożnik doświadczenia, odcień,

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/props/drzewo_4.png" id="1_s44g3"]
+[ext_resource type="Script" path="res://scripts/town/building.gd" id="2_fade"]
+
+[node name="Drzewo1" type="StaticBody2D" unique_id=791812181]
+script = ExtResource("2_fade")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=989015415]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_s44g3")
+centered = false
+offset = Vector2(-194, -357)
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=2137147360]
+polygon = PackedVector2Array(15, 0, 10.6, 5.7, 0, 8, -10.6, 5.7, -15, 0, -10.6, -5.7, 0, -8, 10.6, -5.7)

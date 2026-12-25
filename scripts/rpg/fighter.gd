@@ -104,6 +104,11 @@ func is_busy() -> bool:
 	return _busy_left > 0.0 or _rush_left > 0.0
 
 
+## Zryw skilla: ciało leci w linii prostej.
+func is_rushing() -> bool:
+	return _rush_left > 0.0
+
+
 func add_effect(name_: String, time: float, traits := {}) -> void:
 	if name_ == "stun" and body is Monster and (body as Monster).boss:
 		time *= 0.35   # bossów nie da się trzymać w miejscu bez końca

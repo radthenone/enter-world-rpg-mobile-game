@@ -1,6 +1,6 @@
 class_name Building
 extends StaticBody2D
-## Budynek lub stragan: przezroczysty, gdy zasłania postać gracza.
+## Budynek, stragan albo drzewo: przezroczyste, gdy zasłania postać gracza.
 ##
 ## Punkt (0,0) to środek podstawy i po nim działa sortowanie Y. Jest poprawne dla
 ## podstaw, których boki różnią się najwyżej o jeden kafelek. Dłuższy budynek
@@ -41,6 +41,9 @@ func _hides_player() -> bool:
 	var player := get_tree().get_first_node_in_group(&"player") as Node2D
 	# Postać niżej na ekranie niż środek podstawy jest rysowana przed budynkiem.
 	if player == null or player.global_position.y > global_position.y:
+		return false
+	# większość drzew i domów jest daleko od gracza, więc nie sprawdzamy ich pikseli
+	if not _sprite.get_rect().has_point(_sprite.to_local(player.global_position)):
 		return false
 	var area := Rect2i(Vector2i.ZERO, _solid.get_size())
 	for point in BODY_POINTS:

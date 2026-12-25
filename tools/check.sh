@@ -1,5 +1,5 @@
 #!/bin/sh
-# Szybkie sprawdzenie gry: import zasobów i krótkie uruchomienie. Z argumentem 3d uruchamia wersję 3D.
+# Szybkie sprawdzenie gry: import zasobów i krótkie uruchomienie.
 # Wypisuje tylko błędy i podsumowanie, pełne logi zostają w build/logs.
 # Zmienna GODOT wskazuje program Godota; bez niej skrypt pobiera go do ~/.cache/enter-world.
 set -eu
@@ -36,10 +36,6 @@ step() {
 }
 
 step import "$GODOT" --headless --path . --import
-if [ "${1:-}" = 3d ]; then
-	step gra3d xvfb-run -a "$GODOT" --path . --audio-driver Dummy --quit-after 60 -- --3d
-else
-	step gra xvfb-run -a "$GODOT" --path . --audio-driver Dummy --quit-after 60
-fi
+step gra xvfb-run -a "$GODOT" --path . --audio-driver Dummy --quit-after 60
 echo "GODOT=$GODOT"
 exit $failed

@@ -4,6 +4,12 @@ extends RefCounted
 
 const GOLD_CHANCE := 0.5
 const ITEM_CHANCE := 0.16
+## Dopóki gracz nosi rzeczy startowe, łupy wypadają częściej i trafiają w puste miejsca.
+const EARLY_CHANCE := 0.4
+const EARLY_SLOTS: Array[String] = ["weapon", "chest", "helm", "shield", "gloves", "cloak", "boots"]
+## Od tego poziomu część łupów jest dla innych ról (na sprzedaż).
+const FOREIGN_LEVEL := 8
+const FOREIGN_CHANCE := 0.2
 
 
 ## Łup po potworze. Rodzic powinien sortować po Y, a at to miejsce we współrzędnych rodzica.
@@ -17,7 +23,7 @@ static func drop(parent: Node, at: Vector2, level: int, boss := false) -> void:
 		return
 	if randf() < GOLD_CHANCE:
 		_gold(parent, at, level, 1.0)
-	if randf() < ITEM_CHANCE:
+	if randf() < (ITEM_CHANCE if _missing().is_empty() else EARLY_CHANCE):
 		_item(parent, at, level, _rarity(level))
 
 
@@ -48,8 +54,24 @@ static func _gold(parent: Node, at: Vector2, level: int, factor: float) -> void:
 
 static func _item(parent: Node, at: Vector2, level: int, rarity: int) -> void:
 	var piece := LootPiece.new()
-	piece.item = Items.roll(level, mini(rarity, 3))
+	var role := CharacterAppearance.OUTFITS[CharacterAppearance.load_saved().values["outfit"]]
+	var missing := _missing()
+	if missing.is_empty() and level >= FOREIGN_LEVEL and randf() < FOREIGN_CHANCE:
+		role = CharacterAppearance.OUTFITS.pick_random()
+	piece.item = Items.roll(level, mini(rarity, 3), role, missing)
 	_place(parent, piece, at)
+
+
+## Pierwsze miejsce, na którym gracz nie ma nic albo ma rzecz startową, i nic lepszego nie czeka w plecaku.
+static func _missing() -> String:
+	var gear := Equipment.current()
+	for slot in EARLY_SLOTS:
+		var starting: Array = Items.STARTING.values().map(func(kit: Dictionary) -> String: return kit.get(slot, ""))
+		var better := func(id: String) -> bool: return not id.is_empty() and id not in starting and Items.slot_of(id) == slot and gear.can_wear(id)
+		var fits := Items.ALL.keys().any(func(id: String) -> bool: return Items.slot_of(id) == slot and gear.can_wear(id) and id not in Items.SIMPLE)
+		if fits and not better.call(gear.worn.get(slot, "")) and not gear.bag.any(better):
+			return slot
+	return ""
 
 
 ## Rozrzuca łup wokół miejsca, ale nie za ścianę.

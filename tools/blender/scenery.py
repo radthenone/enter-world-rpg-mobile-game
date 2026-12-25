@@ -95,7 +95,7 @@ def timber(f, z0, z1, bays, seed):
     f.box(L / 2, z1 - 0.04, L + 0.04, 0.09, 0.05, t, 0.015)
     for i in range(bays + 1):
         u = 0.04 + (L - 0.08) * i / bays
-        f.box(u, (z0 + z1) / 2, 0.08, z1 - z0, 0.05, t, 0.015)
+        f.box(u, (z0 + z1) / 2, 0.08, z1 - z0, 0.05, t, 0.012)
     for i in range(bays):
         a = 0.04 + (L - 0.08) * i / bays; b = 0.04 + (L - 0.08) * (i + 1) / bays
         if i in (0, bays - 1):
@@ -313,10 +313,32 @@ def dead_tree(seed, height):
         a = i * 1.05 + r.random()
         tube(Vector((0, 0, 0.16)), Vector((math.cos(a) * 0.34, math.sin(a) * 0.34, -0.02)), 0.075, 0.008, bark, 6)
 
+def leafy_tree(seed, height, colors, spread=0.62):
+    """Drzewo liściaste: krótki pień i kilka kęp liści. colors: od jasnego do ciemnego."""
+    r = random.Random(seed); bark = wood("#5a3c28"); top = Vector((r.uniform(-.05, .05), 0, height))
+    tube((0, 0, 0), top * 0.6, 0.12, 0.085, bark, 9, caps=False); tube(top * 0.6, top, 0.085, 0.05, bark, 9, caps=False)
+    for i in range(5):
+        a = i * 1.26 + r.random(); tube(Vector((0, 0, 0.12)), Vector((math.cos(a) * 0.27, math.sin(a) * 0.27, -0.02)), 0.06, 0.008, bark, 6)
+    puffs = [(Vector((0, 0, height + 0.52)), 0.5)]
+    for i in range(6):
+        a = i * 1.047 + r.uniform(-.2, .2); q = Vector((math.cos(a) * spread * r.uniform(.8, 1), math.sin(a) * spread * r.uniform(.8, 1), height + r.uniform(-.04, .24)))
+        puffs.append((q, r.uniform(0.36, 0.46))); tube(top * 0.72, q, 0.05, 0.02, bark, 6, caps=False)
+    leaves = [[], []], [[], []], [[], []]
+    for c, size in puffs:
+        ball(c, size * 0.9, material(colors[1], var=0.1), 3)
+        for i in range(420):
+            z = 1 - 2 * (i + 0.5) / 420; a = i * 2.39996; n = Vector((math.cos(a) * math.sqrt(1 - z * z), math.sin(a) * math.sqrt(1 - z * z), z)); q = c + n * size * r.uniform(.9, 1.08)
+            t = n.cross(Vector((0, 0, 1))); t = t.normalized() if t.length > .1 else Vector((1, 0, 0)); d = (n.cross(t) * -1 + n * r.uniform(.1, .5) + t * r.uniform(-.7, .7)).normalized(); t = n.cross(d).normalized(); w = size * r.uniform(.11, .17)
+            tone = 0 if n.z + n.x * -.25 + r.uniform(-.3, .3) > 0.5 else 1 if n.z + r.uniform(-.3, .3) > -0.2 else 2
+            V, F = leaves[tone]; k = len(V); V += [q + d * w * x + t * w * y for x, y in ((-1, 0), (-.45, .52), (.35, .5), (1.05, 0), (.35, -.5), (-.45, -.52))]; F.append(tuple(range(k, k + 6)))
+    for (V, F), color in zip(leaves, colors): mesh(V, F, material(color, var=0.15, scale=3))
+
+GREEN = ("#5f8a2c", "#3f6a28", "#2a4a26"); LIME = ("#7d9a34", "#567a2c", "#36552a"); PINK = ("#e8b4bc", "#c98a98", "#9a5a70")
+
 def pine():
     r = random.Random(4)
     tube((0, 0, 0), (0, 0, 2.1), 0.1, 0.02, wood("#32231c"), 8)
-    greens = [material(c, 0.95, 0.3, 20, 0.3) for c in ("#1f3330", "#263b34", "#19292b")]
+    greens = [material(c, 0.95, 0.3, 20, 0.3) for c in ("#2c4a30", "#35572f", "#24402c")]
     for i in range(190):
         t = i / 190; z = 0.42 + t * 1.75; a = i * 2.4 + r.random(); ln = (1 - t) * 0.72 + 0.1
         tip = Vector((math.cos(a) * ln, math.sin(a) * ln, z - ln * 0.42))
@@ -407,8 +429,17 @@ def rubble():
         ball(P(math.cos(a) * 0.27, math.sin(a) * 0.22, 0.02), r.uniform(0.04, 0.08), rock("#605c64"), 1, 0.3, rng=r)
 
 def bush():
-    r = random.Random(11); stem = wood("#2e2026")
-    for i in range(70):
+    r = random.Random(11); stem = wood("#5a3c28")
+    for x, y, z, q in ((0, 0, .24, .26), (.2, .06, .16, .19), (-.18, .1, .17, .2), (.02, -.17, .17, .19)):
+        ball(P(x, y, z), q, material("#3f6a28"), 3); V, F = [], []
+        for i in range(170):
+            h = 1 - 1.5 * (i + 0.5) / 170; a = i * 2.39996; n = Vector((math.cos(a) * math.sqrt(1 - h * h), math.sin(a) * math.sqrt(1 - h * h), h)); c = P(x, y, z) + n * q * r.uniform(1, 1.12)
+            t = n.cross(Vector((0.1, 0, 1))).normalized(); d = (n.cross(t) * -1 + n * .3 + t * r.uniform(-.7, .7)).normalized(); t = n.cross(d).normalized(); w = r.uniform(.03, .045); k = len(V)
+            V += [c + d * w * e + t * w * f for e, f in ((-1, 0), (-.45, .52), (.35, .5), (1.05, 0), (.35, -.5), (-.45, -.52))]; F.append(tuple(range(k, k + 6)))
+        mesh(V, F, material(r.choice(["#5f8a2c", "#55802c"])))
+        for i in range(9):
+            a, h = r.random() * 6.28, r.uniform(.1, .9); n = Vector((math.cos(a) * math.sqrt(1 - h * h), math.sin(a) * math.sqrt(1 - h * h), h)); ball(P(x, y, z) + n * q * 1.1, 0.026, material("#b02a34", var=0), 2)
+    for i in range(0):
         a = r.random() * 6.28; rr = r.uniform(0.08, 0.36)
         end = Vector((math.cos(a) * rr, math.sin(a) * rr, r.uniform(0.14, 0.46)))
         tube((0, 0, 0.02), end, 0.014, 0.003, stem, 5)
@@ -420,8 +451,10 @@ def flowers(seed, color):
     for i in range(45):
         x, y = r.uniform(-.32, .32), r.uniform(-.24, .24)
         top = Vector((x + r.uniform(-.05, .05), y + r.uniform(-.05, .05), r.uniform(.06, .17)))
-        tube((x, y, 0), top, 0.008, 0.002, material("#3a4630"), 4)
-        if i % 3 == 0: ball(top, 0.024, material(color, 0.6, 0.2), 1)
+        tube((x, y, 0), top, 0.008, 0.002, material("#4a6a2c"), 4)
+        if i % 3 == 0:
+            for k in range(5): a = k * 1.2566; ball(top + Vector((math.cos(a) * .024, math.sin(a) * .024, .004)), 0.018, material(color, 0.6, 0.1), 1, 0, (1, 1, .5))
+            ball(top + Vector((0, 0, .012)), 0.013, material("#d8a83a", 0.6, 0), 1)
 
 def hay():
     r = random.Random(12)
@@ -483,7 +516,7 @@ def shelf():
 
 def chest():
     box((0, 0, 0.17), (0.62, 0.4, 0.3), plank("#4c3222"), bevel=0.015)
-    tube((-0.31, 0, 0.32), (0.31, 0, 0.32), 0.2, 0.2, plank("#5a3b27"), 14)
+    tube((-0.314, 0, 0.32), (0.314, 0, 0.32), 0.2, 0.2, plank("#5a3b27"), 14, smooth=False)
     for x in (-0.22, 0.22):
         box((x, 0, 0.17), (0.05, 0.42, 0.32), iron()); tube((x - .025, 0, 0.32), (x + .025, 0, 0.32), 0.21, 0.21, iron(), 16)
     box(P(0, 0.205, 0.3), (0.08, 0.03, 0.1), gold(), bevel=0.01)
@@ -652,14 +685,18 @@ def throne():
     box(P(0, 0.02, 0.45), (0.45, 0.44, 0.05), cloth("#6e1a20"), bevel=0.02)
 
 def armor_stand():
-    steel = material("#8a8a96", 0.35, 0.2, 20, 0.15, metal=0.85)
-    tube((0, 0, 0), (0, 0, 0.06), 0.2, 0.18, wood(), 10)
-    tube((0, 0, 0), (0, 0, 0.7), 0.035, 0.035, wood(), 8)
-    ball((0, 0, 0.85), 0.2, steel, 3, scale=(1.1, 0.75, 1.35))
-    for x in (-0.24, 0.24): ball((x, 0, 1.02), 0.1, steel, 2, scale=(1.1, 1, 0.8))
-    ball((0, 0, 1.28), 0.12, steel, 3, scale=(1, 1, 1.15))
-    box(P(0, 0.11, 1.28), (0.14, 0.03, 0.025), material("#0c0a0c", 0.8))
-    tube((0, 0, 1.4), (0, 0.02, 1.52), 0.03, 0.005, cloth("#8a1e22"), 8)
+    steel, trim, cape = material("#4a4d5c", 0.35, 0.2, 20, 0.15, metal=0.85), gold(), cloth("#7a1e24")
+    tube((0, 0, 0), (0, 0, 0.06), 0.2, 0.18, wood(), 10); tube((0, 0, 0), (0, 0, 0.75), 0.035, 0.035, wood(), 8)
+    tube((0, 0, 0.56), (0, 0, 0.78), 0.21, 0.13, cape, 10, smooth=False)                      # fartuch z materiału
+    tube((0, 0, 0.74), (0, 0, 0.79), 0.15, 0.15, trim, 14)                                    # pas
+    tube((0, 0, 0.78), (0, 0, 1.02), 0.13, 0.215, steel, 14); tube((0, 0, 1.02), (0, 0, 1.13), 0.215, 0.09, steel, 14)
+    tube((0, 0, 1.12), (0, 0, 1.17), 0.095, 0.105, trim, 12)
+    for x in (-1, 1):
+        ball((x * 0.25, 0, 1.07), 0.1, steel, 3, scale=(1.05, 1, 0.75)); tube((x * 0.27, 0, 1.0), (x * 0.29, 0, 0.8), 0.055, 0.045, steel, 10)
+        tube((x * 0.29, 0, 0.8), (x * 0.24, 0.05, 0.62), 0.055, 0.04, steel, 10); ball((x * 0.23, 0.06, 0.58), 0.045, steel, 2)
+    tube((0, 0, 1.16), (0, 0, 1.3), 0.1, 0.115, steel, 14); ball((0, 0, 1.3), 0.115, steel, 3, scale=(1, 1, 0.95))
+    box(P(0, 0.1, 1.28), (0.16, 0.05, 0.03), material("#0c0a0c", 0.8)); box(P(0, 0.11, 1.22), (0.02, 0.03, 0.12), trim)
+    tube((0, 0, 1.4), (0, -0.1, 1.55), 0.045, 0.02, cape, 8)
 
 def trough():
     box(P(0, 0, 0.2), (1.0, 0.45, 0.4), wood("#3a281d"), bevel=0.02)
@@ -774,6 +811,7 @@ BUILD = {
     "skrzynie": lambda: (crate(-0.12, -0.16, 0, 0.42, 0.15), crate(0.24, 0.2, 0, 0.32, -0.2), crate(-0.12, -0.16, 0.42, 0.28, 0.5)),
     "brama": gate, "drogowskaz": signpost,
     "drzewo_1": lambda: dead_tree(1, 0.85), "drzewo_2": lambda: dead_tree(7, 0.74), "drzewo_3": lambda: dead_tree(12, 0.8),
+    "drzewo_4": lambda: leafy_tree(3, 1.05, GREEN), "drzewo_5": lambda: leafy_tree(8, 0.92, LIME, 0.56), "drzewo_6": lambda: leafy_tree(5, 0.95, PINK),
     "sosna": pine, "kamien": rubble, "krzak": bush,
     "kwiaty_1": lambda: flowers(1, "#8a2430"), "kwiaty_2": lambda: flowers(2, "#8a86b0"),
     "latarnia": lamp, "lawka": bench, "plot_x": lambda: fence("x"), "plot_y": lambda: fence("y"),
@@ -806,7 +844,10 @@ def render(name, out):
     pad = 0.06
     minx = min(p.x for p in pts) - pad; maxx = max(p.x for p in pts) + pad
     miny = min(p.y for p in pts) - pad; maxy = max(p.y for p in pts) + pad
-    if not interior:
+    if not interior and DAY:         # cały cień mieści się w obrazku
+        far = [Ri @ shade_reach(o.matrix_world @ v.co) for o in s.collection.objects if o.type == "MESH" and not o.is_shadow_catcher for v in o.data.vertices]
+        minx = min(minx, min(p.x for p in far) - 0.12); maxx = max(maxx, max(p.x for p in far) + 0.12); miny = min(miny, min(p.y for p in far) - 0.1)
+    elif not interior:
         maxx += 0.3; miny -= 0.08
     W = int(math.ceil((maxx - minx) * PPU)); H = int(math.ceil((maxy - miny) * PPU))
     maxx = minx + W / PPU; miny = maxy - H / PPU
@@ -814,8 +855,7 @@ def render(name, out):
     cam.sensor_fit = "HORIZONTAL" if W >= H else "VERTICAL"
     cam.ortho_scale = max(W, H) / PPU
     co.location = R @ Vector(((minx + maxx) / 2, (miny + maxy) / 2, 30))
-    s.render.filepath = os.path.join(out, name + ".png")
-    bpy.ops.render.render(write_still=True)
+    render_drawn(os.path.join(out, name + ".png"))
     # piksel, w który rzutuje się punkt (0,0,0)
     json.dump({"origin": [-minx * PPU, maxy * PPU], "size": [W, H]}, open(os.path.join(out, name + ".json"), "w"))
 

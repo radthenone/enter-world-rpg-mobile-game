@@ -1,10 +1,10 @@
 class_name NpcSheet
 extends Sprite2D
 ## Duszek z arkusza assets/npc: 5 wierszy kierunków, pozostałe trzy to lustrzane odbicia.
-## Punkt (0,0) jest między stopami, jak u gracza. Arkusze robi tools/blender/npc.py.
+## Punkt (0,0) jest między stopami, jak u gracza. Arkusze robi tools/bake_people.gd.
 
 const ART := "res://assets/npc/"
-## Tyle pikseli arkusza (przy gęstości 1) przechodzi NPC w jednym cyklu kroku.
+## Tyle pikseli arkusza (przy gęstości 1) przechodzi koń w jednym cyklu kroku. Ludzie mają to w pliku arkusza.
 const WALK_CYCLE := 88.0
 const WHEEL_CYCLE := 26.0
 
@@ -19,6 +19,7 @@ var direction := 0:
 
 var reach := 0.0
 var _wheels := false
+var _cycle := WALK_CYCLE
 var _phase := 0.0
 var _moving := false
 
@@ -37,6 +38,7 @@ static func make(sheet: String) -> NpcSheet:
 	result.scale = Vector2.ONE * Character.WORLD_SCALE / float(info["density"])
 	result.reach = float(info.get("reach", 0.0)) * Character.WORLD_SCALE
 	result._wheels = result.hframes == 4
+	result._cycle = WHEEL_CYCLE if result._wheels else float(info.get("cycle", WALK_CYCLE))
 	return result
 
 
@@ -48,8 +50,7 @@ static func towards(velocity: Vector2) -> int:
 func advance(distance: float) -> void:
 	_moving = distance > 0.0
 	if _moving:
-		var cycle := (WHEEL_CYCLE if _wheels else WALK_CYCLE) * Character.WORLD_SCALE
-		_phase = fposmod(_phase + distance / cycle, 1.0)
+		_phase = fposmod(_phase + distance / (_cycle * Character.WORLD_SCALE), 1.0)
 	_show()
 
 

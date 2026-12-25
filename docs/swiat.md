@@ -1,14 +1,17 @@
-# Świat, miasta, mieszkańcy (2D)
+# Świat, miasta, mieszkańcy
 
 ## Mapa
 
 - Jedna mapa 400×320 kafelków: 7 dużych miast z murami i zamkiem, 8 wiosek, 4 mniejsze miasta, pola i cmentarze.
   Dane: `scripts/world/world_map.gd` (zawsze z tego samego ziarna), rysowanie kawałkami: `world.gd`,
   mapka: `scripts/ui/map_view.gd`. Popielny Rynek (kafelki 0–22) to osobna scena `scenes/town/town.tscn`.
+- **Dzień i mrok:** domyślnie jest słoneczny dzień. Mrok jest tylko na cmentarzach i bagnach (`WorldMap.gloom`), tam rosną
+  suche drzewa, świecą lampy i lata żar. Gdzie indziej rosną zielone i kwitnące drzewa, a lampy są zgaszone
+  (`scripts/town/atmosphere.gd`).
 - Duże miasta mają wspólny układ (`_city`), różnią się domami, kolorem i krainą.
 - Po większej zmianie mapy sprawdź po drogach, czy z Popielnego Rynku da się dojść do wszystkich drzwi i bram.
 - Budynki importujemy jako lossy (`compress/mode=1`, jakość 0.85).
-- `building.gd` robi budynek przezroczystym, gdy zasłania postać. Sortowanie po Y działa dla podstaw o bokach
+- `building.gd` robi budynek albo drzewo przezroczystym, gdy zasłania postać. Sortowanie po Y działa dla podstaw o bokach
   różniących się najwyżej o kafelek.
 
 ## Wnętrza
@@ -20,7 +23,7 @@ Drzwi Popielnego Rynku: `scripts/town/doors.gd`.
 
 - `crowd.gd` tworzy NPC tylko blisko gracza (do 72 mieszkańców i 4 pojazdów). Straż przy bramach, na drogach
   jeźdźcy, wozy, dorożki i karety. Trasy (`routes.gd`) wynikają z `WorldMap`, więc nowe miasta działają same.
-- Arkusze NPC mają celowo małą gęstość i brak mipmap (pamięć telefonu).
+- Arkusze robi `tools/bake_people.gd` z modeli postaci (zob. [grafika.md](grafika.md)). Mają celowo małą gęstość i brak mipmap (pamięć telefonu).
 
 ## Karczma, gildia, zamek (`scripts/tavern/`)
 

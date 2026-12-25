@@ -1,6 +1,7 @@
 class_name Fx
 extends Node2D
 ## Efekty walki rysowane kodem: cięcia, wybuchy, ostrzeżenia na ziemi i liczby obrażeń.
+## Jak w anime: pełne kolory z ciemną obwódką, bez sumowania świateł, bo na jasnej trawie sumowanie znika.
 ## Każda scena ma jedną trójkę warstw (ziemia, blask, liczby), więc efekty nie tworzą osobnych węzłów.
 
 enum { GROUND, GLOW, TEXT }
@@ -35,7 +36,7 @@ static func _layer(node: Node, layer: int) -> Fx:
 		result.name = name_
 		result.top_level = true
 		result.z_index = [-1, 30, 31][layer]
-		result.material = unshaded(layer != TEXT)
+		result.material = unshaded(false)
 		scene.add_child(result)
 	return result
 
@@ -105,35 +106,55 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Blade kolory skilli dostają nasycenie, żeby odcinały się od jasnego tła.
+static func vivid(color: Color) -> Color:
+	if color.s < 0.15:
+		return color.lerp(Color.WHITE, 0.4)
+	return Color.from_hsv(color.h, clampf(color.s * 1.5 + 0.12, 0.0, 0.9), maxf(color.v, 0.95))
+
+
+static func dark(color: Color, alpha: float) -> Color:
+	return Color(color.r * 0.32, color.g * 0.2, color.b * 0.34, alpha)
+
+
 func _draw() -> void:
 	for item in _items:
 		var t: float = item["age"] / item["time"]
 		var at: Vector2 = item["at"]
 		var color: Color = item["color"]
+		if item["kind"] != "text":
+			color = vivid(color)
 		match item["kind"]:
 			"text": _draw_text(item, t, at, color)
 			"hit":
 				for i in 7:
 					var way := Vector2.from_angle(i * 0.9 + item["seed"])
-					draw_line(at + way * 24.0 * t, at + way * (8.0 + 26.0 * sqrt(t)), Color(color, 1.0 - t), 3.0 * (1.0 - t) + 0.5)
-				draw_circle(at, 13.0 * (1.0 - t), Color(color, 0.6 * (1.0 - t)))
+					var from := at + way * 24.0 * t
+					var to := at + way * (10.0 + 30.0 * sqrt(t))
+					draw_line(from, to, dark(color, 0.8 * (1.0 - t)), 6.0 * (1.0 - t) + 1.5)
+					draw_line(from, to, Color(color, 1.0 - t * t), 3.5 * (1.0 - t) + 0.5)
+				draw_circle(at, 15.0 * (1.0 - t), Color(color, 0.9 * (1.0 - t)))
+				draw_circle(at, 8.0 * (1.0 - t), Color(1, 1, 1, 1.0 - t))
 			"slash": _draw_slash(item, t, at, color)
 			"ring":
 				draw_set_transform(at, 0.0, Vector2(1.0, 1.0 / Combat.FLATTEN))
 				var r: float = item["radius"] * (0.35 + 0.65 * sqrt(t))
-				draw_circle(Vector2.ZERO, r, Color(color, 0.28 * (1.0 - t)))
-				draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(color, 0.95 * (1.0 - t)), 9.0 * (1.0 - t) + 1.0)
+				draw_circle(Vector2.ZERO, r, Color(color, 0.42 * (1.0 - t)))
+				draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, dark(color, 0.7 * (1.0 - t)), 13.0 * (1.0 - t) + 2.0)
+				draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(color, 1.0 - t * t), 8.0 * (1.0 - t) + 1.0)
+				draw_arc(Vector2.ZERO, r - 3.0, 0.0, TAU, 48, Color(1, 1, 1, 0.8 * (1.0 - t)), 2.5 * (1.0 - t))
 				draw_set_transform(Vector2.ZERO)
 			"sparks":
 				for i in 16:
 					var angle := i * 2.4 + float(item["seed"])
 					var far: float = item["radius"] * (0.3 + 0.7 * fposmod(i * 0.37, 1.0)) * sqrt(t)
 					var spot := at + Vector2(cos(angle), sin(angle) / Combat.FLATTEN) * far - Vector2(0, 46.0 * t * (1.4 - t) * (0.5 + fposmod(i * 0.61, 1.0)))
-					draw_circle(spot, 4.0 * (1.0 - t), Color(color, 1.0 - t))
+					draw_circle(spot, 6.0 * (1.0 - t), dark(color, 0.7 * (1.0 - t)))
+					draw_circle(spot, 4.4 * (1.0 - t), Color(color, 1.0 - t * t))
 			"warning":
 				draw_set_transform(at, 0.0, Vector2(1.0, 1.0 / Combat.FLATTEN))
-				draw_circle(Vector2.ZERO, item["radius"], Color(color, 0.16))
-				draw_circle(Vector2.ZERO, item["radius"] * t, Color(color, 0.26))
+				draw_circle(Vector2.ZERO, item["radius"], Color(color, 0.22))
+				draw_circle(Vector2.ZERO, item["radius"] * t, Color(color, 0.34))
 				draw_arc(Vector2.ZERO, item["radius"], 0.0, TAU, 48, Color(color, 0.9), 3.0)
 				draw_set_transform(Vector2.ZERO)
 			"arrow":
@@ -141,19 +162,21 @@ func _draw() -> void:
 				var length: float = item["reach"] / Combat.ground(aim).length()
 				var side := aim.orthogonal() * 20.0
 				draw_colored_polygon([at + side, at + aim * length + side, at + aim * (length + 26.0), at + aim * length - side, at - side],
-						Color(color, 0.18 + 0.2 * t))
+						Color(color, 0.3 + 0.25 * t))
 				draw_line(at, at + aim * length * t, Color(color, 0.8), 4.0)
 			"falling":
 				var from := at + Vector2(90, -330) * (1.0 - t)
-				draw_line(from + Vector2(28, -100), from, Color(color, 0.4), 16.0)
-				draw_circle(from, 15.0, color)
+				draw_line(from + Vector2(28, -100), from, Color(color, 0.6), 18.0)
+				draw_line(from + Vector2(20, -70), from, Color(1, 1, 1, 0.7), 7.0)
+				draw_circle(from, 18.0, dark(color, 0.9))
+				draw_circle(from, 15.5, color)
 				draw_circle(from, 8.0, Color.WHITE)
 				draw_set_transform(at, 0.0, Vector2(1.0, 1.0 / Combat.FLATTEN))
-				draw_arc(Vector2.ZERO, item["radius"], 0.0, TAU, 40, Color(color, 0.25 + 0.4 * t), 2.5)
+				draw_arc(Vector2.ZERO, item["radius"], 0.0, TAU, 40, Color(color, 0.5 + 0.5 * t), 3.5)
 				draw_set_transform(Vector2.ZERO)
 			"trail":
 				draw_set_transform(at, 0.0, Vector2(0.55, 1.2))
-				draw_circle(Vector2.ZERO, 22.0 * (1.0 - t * 0.5), Color(color, 0.35 * (1.0 - t)))
+				draw_circle(Vector2.ZERO, 22.0 * (1.0 - t * 0.5), Color(color, 0.6 * (1.0 - t)))
 				draw_set_transform(Vector2.ZERO)
 			"bolt": _draw_bolt(item, t, color)
 			"aura":
@@ -162,7 +185,7 @@ func _draw() -> void:
 				for i in 3:
 					var rise := fposmod(t + i / 3.0, 1.0)
 					draw_set_transform(at + Vector2(0, -60.0 * rise), 0.0, Vector2(1.0, 0.45))
-					draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color(color, 0.8 * (1.0 - rise) * (1.0 - t)), 5.0)
+					draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color(color, (1.0 - rise) * (1.0 - t * t)), 6.0)
 				draw_set_transform(Vector2.ZERO)
 
 
@@ -197,9 +220,10 @@ func _draw_slash(item: Dictionary, t: float, at: Vector2, color: Color) -> void:
 	inner.reverse()
 	var alpha := 1.0 - t
 	for i in STEPS:
-		var tone := Color(color, alpha * 0.65 * (0.25 + 0.75 * float(i) / STEPS))
+		var tone := Color(color, alpha * 0.95 * (0.3 + 0.75 * float(i) / STEPS))
 		draw_primitive([outer[i], outer[i + 1], inner[STEPS - i - 1], inner[STEPS - i]], [tone, tone, tone, tone], [])
-	draw_polyline(outer, Color(1, 1, 1, alpha * 0.85), 2.5)
+	draw_polyline(outer, dark(color, alpha * 0.8), 6.0)
+	draw_polyline(outer, Color(1, 1, 1, alpha), 3.0)
 
 
 func _draw_bolt(item: Dictionary, t: float, color: Color) -> void:
@@ -213,6 +237,6 @@ func _draw_bolt(item: Dictionary, t: float, color: Color) -> void:
 	for i in steps + 1:
 		var bend := 0.0 if i == 0 or i == steps else random.randf_range(-11.0, 11.0)
 		points.append(from.lerp(to, float(i) / steps) + side * bend)
-	draw_polyline(points, Color(color, 0.35 * (1.0 - t)), 12.0)
-	draw_polyline(points, Color(color, 1.0 - t), 4.5)
-	draw_polyline(points, Color(1, 1, 1, 1.0 - t), 1.8)
+	draw_polyline(points, dark(color, 0.6 * (1.0 - t)), 11.0)
+	draw_polyline(points, Color(color, 1.0 - t * t), 7.0)
+	draw_polyline(points, Color(1, 1, 1, 1.0 - t), 2.6)

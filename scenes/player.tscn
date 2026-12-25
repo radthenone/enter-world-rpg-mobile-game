@@ -18,7 +18,7 @@ shape = SubResource("CircleShape2D_dqkch")
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1697422798]
 position = Vector2(0, -28)
-zoom = Vector2(1.7, 1.7)
+zoom = Vector2(1.955, 1.955)
 process_callback = 0
 position_smoothing_enabled = true
 position_smoothing_speed = 12.0

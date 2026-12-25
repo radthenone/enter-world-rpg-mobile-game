@@ -226,6 +226,103 @@ def tails():
     for k in range(9): c = b + (.0, .030 + .008 * math.sin(k * .5), -.012 - .042 * k); q = .027 * (1 - .035 * k); [ball(c + (s * .012, 0, -.012 * (s > 0)), q, "hair" if (k + s) % 2 else "hair2", down(c), 8, (.85, .8, 1.15)) for s in (-1, 1)]
     c = b + (0, .028, -.012 - .042 * 9); ball(c + (0, 0, .012), .014, "cloth", down(c), 8); strand([c, c + (0, .004, -.05), c + (0, 0, -.09)], .024, down)
 
+# ---------- zakładane przedmioty: kolory c1, c2 i c3 bierze gra ze spisu przedmiotów ----------
+WORN = ("chest_leather", "chest_plate", "chest_robe", "gloves_leather", "gloves_plate", "boots_leather", "boots_plate", "belt_heavy", "cloak_long", "cloak_fur", "amulet")
+torso = lambda i, low=WST - .03: has(i, *TORSO) and not is_arm(i) and low < V[i, 2] and not bare(i, .03, .075)
+FRONT = lambda z, off: np.array([0, CY - around(-math.pi / 2, z) - off, z])
+
+def studs(z, off, mat="item2", n=3, r=.010):
+    for k in range(-n, n + 1): a = -math.pi / 2 + k * .32; q = around(a, z) + off; ball((math.cos(a) * q, CY + math.sin(a) * q, z), r, mat, {"spine_01": .5, "spine_02": .5}, 6)
+
+def chests():
+    part("chest_leather"); shell(torso, .046, "item1", 9, "item3", .009); skirt(WST + .02, .80, .046, .075, "item1", 6, .3, "item3", "item3d")
+    for z in (WST + .08, WST + .16): strap(z, 0, .050, "item3", .030); studs(z, .056)
+    for c, s in (("l", 1), ("r", -1)): shoulder(c, s, "item1", "item3", 2, .82)
+    part("chest_plate"); shell(torso, .048, "item1", 12, "item2", .011); strap(WST + .015, 0, .056, "item2", .05)
+    for z in (WST + .06, WST + .10): strap(z, 0, .052, "item1d", .012)
+    tube([FRONT(z, .052) for z in np.linspace(WST + .06, neck - .10, 8)], .009, "item2", {"spine_02": .5, "spine_03": .5}, 6); ball(FRONT(neck - .13, .060), .026, "item2", "spine_03", 10, (1, .5, 1.3))
+    for c, s in (("l", 1), ("r", -1)): shoulder(c, s, "item1", "item2", 3, 1.0)
+    for a in (-2.35, -1.95, -1.19, -.79, .3, .85, 1.3, 1.84, 2.29, 2.84):       # blachy na biodrach
+        r = max(around(a, WST - .06), around(a, WST)) + .062; c = np.array([math.cos(a) * r, CY + math.sin(a) * r, WST - .10]); side = a < -math.pi / 2 or a > math.pi / 2; w = {"pelvis": .55, "thigh_r" if side else "thigh_l": .45}; box(c, (.115, .014, .17), "item1", w, rz(math.degrees(a) + 90) @ rx(-10), .006); box(c + (math.cos(a) * .018, math.sin(a) * .018, -.078), (.115, .016, .016), "item2", w, rz(math.degrees(a) + 90) @ rx(-10), .004)
+    part("chest_robe"); shell(torso, .044, "item1", 10); skirt(WST + .03, .10, .046, .12, "item1", 8, .55, "item2", "item3"); shell(lambda i: (is_arm(i) and arm_t(i) < .5) or (has(i, *TORSO, "neck") and not is_arm(i) and V[i, 2] > neck - .13 and not bare(i, .02, .075)), .060, "item1", 12, "item2", .009)
+    strap(WST + .01, 0, .056, "item2", .045); ball(FRONT(neck - .10, .070), .022, "ember", "spine_03", 10, (1, .6, 1)); n0 = len(P_M); robe_sleeves(); part("chest_robe")
+    for x in (-.045, .045): tube([FRONT(z, .062) + (x, .004, 0) for z in np.linspace(WST + .05, neck - .15, 8)], .007, "item2", {"spine_02": .5, "spine_03": .5}, 6)
+
+def robe_sleeves():
+    for s, c in ((1, "l"), (-1, "r")):
+        b, h = HD["lowerarm_" + c], HD["hand_" + c]; d = unit(h - b); L = np.linalg.norm(h - b)
+        def fn(u, v, off=0.0): a = 6.2832 * u; r = .062 + .052 * v ** 1.5 + off; dn = max(0, -math.sin(a)); return b + d * L * (-.55 + 1.46 * v) + np.array([0, math.cos(a) * r, math.sin(a) * r * (1 + .9 * v ** 2 * dn)])
+        def wt(u, v): t = -.55 + 1.46 * v; k = float(np.clip((t + .12) / .24, 0, 1)); return {"upperarm_" + c: 1 - k + .001, "lowerarm_" + c: k * (1 - .2 * v ** 3), "hand_" + c: k * .2 * v ** 3}
+        surf(fn, 24, 14, "item1", wt, True); n = 24 * 14; surf(lambda u, v: fn(u, v, -.006), 24, 14, "item3", wt, True); P_F[-n:] = [f[::-1] for f in P_F[-n:]]; tube([fn(u, 1) for u in np.linspace(0, 1, 25)[:-1]], .009, "item2", {"lowerarm_" + c: .8, "hand_" + c: .2}, 6, True)
+
+def shoulder(c, s, mat, trim, n, size):
+    """Naramiennik z kilku zachodzących na siebie płyt."""
+    a = HD["upperarm_" + c]
+    for k in range(n):
+        q = .098 * size * (1.08 - .10 * k); base = a + (s * (.012 + .036 * k), .002, .020 - .036 * k); R = ry(s * (24 + 16 * k))
+        def fn(u, v): p = 2 * math.pi * u; b = math.pi / 2 * (1 - v * .9); return base + R @ (np.array([math.cos(p) * math.cos(b) * .95, math.sin(p) * math.cos(b) * 1.0, math.sin(b) * .72]) * q)
+        on = {"upperarm_" + c: .6, "clavicle_" + c: .4}; surf(fn, 22, 7, mat, on, True); tube([fn(u, 1) for u in np.linspace(0, 1, 23)[:-1]], .0075, trim, on, 6, True)
+
+def hands_feet():
+    for name, mat, trim, off in (("gloves_leather", "item1", "item3", .012), ("gloves_plate", "item1", "item2", .015)):
+        part(name); shell(lambda i: has(i, *HANDS), off * .7, "item3" if "plate" in name else mat, 0)
+        for s, c in ((1, "l"), (-1, "r")):
+            b, h = HD["lowerarm_" + c], HD["hand_" + c]
+            shell(lambda i: is_arm(i) and has(i, "lowerarm", "hand") and 1.35 < arm_t(i) < 2.03 and V[i, 0] * s > 0, .030, mat, 6, trim, .007); ring_(b, h, .42, .062, .074, .05, mat, trim, "lowerarm_" + c)
+            if "plate" in name: m = HD["middle_01_" + c]; up = Z; box(h + (m - h) * .55 + up * .024, (.075, .070, .016), mat, "hand_" + c, bevel=.006)
+    for name, mat, trim, top in (("boots_leather", "item1", "item3", .36), ("boots_plate", "item1", "item2", .42)):
+        part(name)
+        for s, c in ((1, "l"), (-1, "r")):
+            on = lambda i: V[i, 0] * s > 0
+            shell(lambda i: has(i, "calf", "foot") and on(i) and .055 < V[i, 2] < top, .034, mat, 10, trim, .009); n0 = len(P_V); shoe(c, s, mat); k = P_V[n0]; m = k.mean(0); P_V[n0] = (k - (m[0], m[1], 0)) * (1.22, 1.10, 1.28) + (m[0], m[1] - .004, 0)
+            for z in (.13, top - .12): q = [i for i in range(len(V)) if BODY[i] and has(i, "calf", "foot") and on(i) and abs(V[i, 2] - z) < .02]; cc = V[q].mean(0); e = np.ptp(V[q], 0) / 2; surf(lambda u, v: cc + (math.cos(6.2832 * u) * (e[0] + .044), math.sin(6.2832 * u) * (e[1] + .044), (v - .5) * .024), 22, 2, trim, "calf_" + c, True)
+            if "plate" in name: ball(HD["calf_" + c] + (0, -.062, -.01), .055, mat, {"calf_" + c: .5, "thigh_" + c: .5}, 12, (1, .7, 1.15)); tube([HD["calf_" + c] + (0, -.105 + .02 * abs(t), t * .055 - .01) for t in np.linspace(-1, 1, 7)], .006, trim, {"calf_" + c: .5, "thigh_" + c: .5}, 6)
+
+def ring_(a, b, t, r0, r1, h, mat, trim, bone):
+    d = unit(b - a); c = a + (b - a) * t; fn = lambda u, v: c - d * h * (v - .5) + np.array([0, math.cos(6.2832 * u), math.sin(6.2832 * u)]) * (r0 + (r1 - r0) * v); surf(fn, 22, 2, mat, bone, True); tube([fn(u, 1) for u in np.linspace(0, 1, 23)[:-1]], .0065, trim, bone, 6, True)
+
+def hangings():
+    part("belt_heavy"); y, _ = sash(WST - .005, .062, "item1", .058); box((0, y - .014, WST - .005), (.075, .020, .062), "item2", {"pelvis": .6, "spine_01": .4}, bevel=.008); ball((0, y - .026, WST - .005), .014, "item3", {"pelvis": .6, "spine_01": .4}, 8)
+    for a in (-2.2, -.94, .3, 2.84): r = around(a, WST) + .072; ball((math.cos(a) * r, CY + math.sin(a) * r, WST - .005), .013, "item2", {"pelvis": .6, "spine_01": .4}, 8)
+    for name, trim in (("cloak_long", "item2"), ("cloak_fur", "item2")):
+        part(name); n0 = len(P_V); cape(.92 if name == "cloak_long" else .85, trim, "item1", "item3d" if name == "cloak_fur" else "item1d"); k = .80 if G_ else .92
+        for q in range(n0, len(P_V)): P_V[q] = P_V[q] * (k, .80, 1) + (0, .040, TOP - 1.395)
+        if name == "cloak_long": shell(lambda i: (is_arm(i) and arm_t(i) < .34) or (has(i, *TORSO, "neck") and not is_arm(i) and V[i, 2] > neck - .12 and not bare(i, .02, .07)), .064, "item1", 12, "item2", .008); ball(FRONT(neck - .055, .075), .020, "item2", "spine_03", 10, (1, .6, 1))
+        else:
+            r = random.Random(4); sx = HD["upperarm_l"][0]
+            for k in range(150):      # kępki futra dookoła ramion
+                a = k * 2.39996; e = r.uniform(.35, 1); c = np.array([math.cos(a) * (.05 + (sx - .01) * e), YC(1.38) + .01 + math.sin(a) * (.05 + .085 * e), neck + .012 - .055 * abs(math.cos(a)) ** 1.2 * e - .03 * e]); o = unit(np.array([math.cos(a), math.sin(a), .55 - e * .6])); w = float(np.clip((abs(c[0]) - sx * .75) / .08, 0, .6))
+                n1 = {"spine_03": 1 - w, "upperarm_" + ("l" if c[0] > 0 else "r"): w}; tube([c, c + o * .035 - Z * .006, c + o * .062 - Z * .030], [.022, .018, .003], "item3" if k % 3 else "item3d", n1, 5)
+    part("amulet"); y0 = lambda a, z: CY + math.sin(a) * (around(a, z) + .070)
+    P = [(lambda t, z: ((.075 * math.cos(t)), CY - around(-math.pi / 2, z) - .066 + .055 * (1 - math.sin(t)), z))(t, neck - .012 - .105 * math.sin(t)) for t in np.linspace(0, math.pi, 17)]; tube(P, .0055, "item1", "spine_03", 5); c = np.array(P[8]) + (0, -.010, -.022); ball(c, .020, "item2", "spine_03", 10, (1, .6, 1.2)); tube([c + (.024 * math.sin(a), 0, .028 * math.cos(a)) for a in np.linspace(0, 6.2832, 15)[:-1]], .005, "item1", "spine_03", 6, True)
+
+def fringe():
+    """Grzywka i pasma przy skroniach: pod hełmem nie widać fryzury, ale włosy wystają."""
+    for a, l in ((-128, .07), (-112, .055), (-97, .06), (-82, .05), (-68, .062), (-53, .07)): b = head_at(a, 34, .012); strand([b, head_at(a + 2, 24, .018), head_at(a + 5, 12, .014)], .026)
+    for s in (-1, 1): strand([head_at(-90 + s * 62, 22, .012), head_at(-90 + s * 66, -8, .016), head_at(-90 + s * 60, -40, .016), head_at(-90 + s * 58, -62, .012)], .030)
+
+def hats():
+    n0 = len(P_V); helms(); k = (1.10, 1.12, 1.08)
+    for q in range(n0, len(P_V)): P_V[q] = (P_V[q] - C) * k + C
+    for name in ("helm_iron", "helm_horned"): part(name); fringe(); scalp(34, -30, .002)
+    n0, m0 = len(P_V), len(P_M); part("helm_hat"); witch_hat()
+    for q in range(n0, len(P_V)): P_V[q] = (P_V[q] - C) * (1.22, 1.22, 1.15) + C + (0, .004, .022)
+    swap(m0, dict(cloth="item1", lining="item1d", gold="item2", black="item3"))
+    n0, m0 = len(P_V), len(P_M); part("helm_bandana"); bandana(); swap(m0, dict(cloth="item1"))
+    for q in range(n0, len(P_V)): P_V[q] = (P_V[q] - C) * (1.24, 1.22, 1.14) + C + (0, 0, .004)
+    part("helm_hood")
+    def fn(u, v, off=0.0):         # kaptur na głowie: od czoła przez czubek na kark
+        a = math.radians(-58 - (90 - 58) + 0) ; q = u * 2 - 1; ang = q * math.radians(118); t = v; r = .176 + off; y = -.105 + .235 * t; w = math.sqrt(max(0, 1 - max(0, (t - .45) / .60) ** 2)); lift = .02 * (1 - t); x = math.sin(ang) * r * w * (1 - .12 * max(0, abs(q) - .6) / .4); z = math.cos(ang) * (r + .012 + lift) * w; return C + np.array([x, y - .03 * abs(q) ** 2 * (1 - t), z + .004 + .018 * (1 - abs(q)) * (1 - t)])
+    wt = lambda u, v: (lambda k: {"head": 1 - k, "neck_01": k * .5, "spine_03": k * .5})(float(np.clip((abs(u * 2 - 1) - .72) / .28, 0, .7)))
+    surf(fn, 34, 16, "item1", wt); surf(lambda u, v: fn(u, v, -.010), 34, 16, "item3", wt); n = 34 * 16; P_F[-n:] = [f[::-1] for f in P_F[-n:]]; tube([fn(u, 0) for u in np.linspace(0, 1, 35)], .010, "item2", np.array([bone_w(wt(u, 0), 1)[0] for u in np.linspace(0, 1, 35)]), 6); fringe(); scalp(34, -30, .004)
+    def drape(u, v, off=0.0): a = math.radians(-28 + 236 * u); r = (.150 + off, .150 + off); k = 1 - .10 * math.sin(math.pi * v); return np.array([math.cos(a) * r[0] * k, C[1] + .012 + math.sin(a) * r[1] * k, C[2] + .05 - (C[2] + .05 - neck + .025) * v])
+    wd = lambda u, v: {"head": 1 - v, "neck_01": v * .5, "spine_03": v * .5}; surf(drape, 30, 10, "item1", wd); surf(lambda u, v: drape(u, v, -.010), 30, 10, "item3", wd); n = 300; P_F[-n:] = [f[::-1] for f in P_F[-n:]]
+
+def swap(m0, to):
+    P_M[m0:] = [MAT.index(to.get(MAT[m], MAT[m])) for m in P_M[m0:]]
+
+def dagger(): n0 = len(P_M); simple_sword("dagger", .42, .026, "metal1", "metal2", "item3", .4)
+
 # ---------- suwaki sylwetki ----------
 _front = V[[i for i in _T if 1.12 < V[i, 2] < 1.32 and .02 < V[i, 0] < .1]]; NIP = _front[np.argmin(_front[:, 1])]
 LIMB = dict(upperarm=("lowerarm", .19, .46), lowerarm=("hand", .11, .30), thigh=("calf", .26, .25), calf=("foot", .17, .20))
@@ -257,11 +354,12 @@ def build():
     os.makedirs(OUT, exist_ok=True); hd, shifts = vroid.heads(SEX, HD["head"], OUT)
     for fn in (mage, knight, ranger, traveler): fn()
     simple_sword("sword_wood", .72, .036, "wood", "woodd", "leather"); simple_sword("knife", .30, .021, "rust", "dkbrown", "leather", .35); stick(); plank_shield(); simple_bow(); extra_hair(); tails()
+    shields(); sword(); axe(); staff(); bow(); dagger(); hats(); chests(); hands_feet(); hangings()
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS; me = bpy.data.meshes.new("x"); ob = bpy.data.objects.new("x", me); P_V[:] = [np.concatenate(P_V)]; WW = np.concatenate(P_W); WW = np.where(WW > .004, WW, 0); WW /= WW.sum(1, keepdims=True)
     # druga, rzadsza wersja każdej części („_lo”) jest do gry, gdzie postać ma ok. 150 pikseli; gęsta do kreatora
-    ro = armature(); made = split(ob, WW, ro, lambda name: .85 if name == "mage" else .55, last=False) + split(ob, WW, ro, lambda name: .34 if name == "mage" else .20, "_lo")
+    ro = armature(); made = split(ob, WW, ro, lambda name: .85 if name == "mage" else .75 if name in WORN else .55, last=False) + split(ob, WW, ro, lambda name: .34 if name == "mage" else .28 if name in WORN else .20, "_lo")
     for o in made:
-        if o.name.removesuffix("_lo") in ("mage", "knight", "ranger", "traveler"): keys(o)
+        if o.name.removesuffix("_lo") in ("mage", "knight", "ranger", "traveler") + WORN: keys(o)
     vroid.objects(hd, ro, NAMES); vroid.objects({k: v for k, v in hd.items() if k.startswith("hair")}, ro, NAMES, .36, "_lo"); animate(ro); o, g, _, _ = grip(); f = lambda q: [round(float(v), 4) for v in (q[0], q[2], -q[1])]
     json.dump(dict(blade=[f(o + g * .15), f(o + g * .82)], staff=f(o + g * .62), string=f(HD["string"]), iris=shifts), open(os.path.join(OUT, SEX + ".json"), "w")); export(SEX)
 

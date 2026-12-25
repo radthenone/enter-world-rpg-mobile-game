@@ -1,4 +1,4 @@
-"""Potwory: gotowe, kolorowe arkusze klatek w assets/monsters.
+"""Bryły potworów (dawne arkusze 2D). Korzysta z nich tools/blender3d/monsters.py.
 
 Użycie: python monsters.py KATALOG_WYJŚCIOWY [nazwy...]
 Podgląd kilku klatek: TEST=1 python monsters.py /tmp/podglad wilk
