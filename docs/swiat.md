@@ -4,10 +4,13 @@
 
 - Jedna mapa 400×320 kafelków: 7 dużych miast z murami i zamkiem, 8 wiosek, 4 mniejsze miasta, pola i cmentarze.
   Dane: `scripts/world/world_map.gd` (zawsze z tego samego ziarna), rysowanie kawałkami: `world.gd`. Popielny Rynek (kafelki 0–22) to osobna scena `scenes/town/town.tscn`.
-- **Dzień i mrok:** domyślnie jest słoneczny dzień. Mrok jest tylko na cmentarzach i bagnach (`WorldMap.gloom`), tam rosną
-  suche drzewa, świecą lampy i lata żar. Gdzie indziej rosną zielone i kwitnące drzewa, a lampy są zgaszone
+- **Dzień i mrok:** domyślnie jest ciepły dzień „złotej godziny”. Mrok jest tylko na cmentarzach i bagnach (`WorldMap.gloom`), tam rosną
+  suche drzewa, świecą lampy i lata żar. Gdzie indziej rosną zielone i jesienne drzewa, a lampy są zgaszone
   (`scripts/town/atmosphere.gd`).
-- Duże miasta mają wspólny układ (`_city`), różnią się domami, kolorem i krainą.
+- Duże miasta mają wspólny układ (`_city`), różnią się domami, kolorem i krainą. Dziedziniec zamku jest zabudowany: po lewej
+  plac ćwiczeń, po prawej kuchnia i warsztaty, od bramy do drzwi czerwony dywan. Puste place zapełniaj przez `_scatter`.
+- **Lasy i łąki:** gęstość lasu daje `WorldMap.thicket`, drzewa i krzaki mają odmiany (`World.VARIANTS`), a trawę, paprocie, kwiaty
+  i kamyki przy drogach rysuje `undergrowth.gd`, jeden węzeł na kawałek mapy, płasko pod postaciami.
 - **Mapa świata:** `scripts/ui/big_map.gd` (duża: przesuwanie, szczypanie, przyciski „znajdź najbliższą karczmę”) i
   `map_view.gd` (okrągła mapka). Obraz to miniatura prawdziwej gry w `assets/map`, trzy wielkości, wczytywana po
   kawałku (`map_art.gd`). **Po każdej zmianie wyglądu świata zrób go od nowa** (zob. [grafika.md](grafika.md)).
@@ -23,6 +26,7 @@
 ## Wnętrza
 
 `scripts/world/interior.gd`, słownik `ROOMS`. Budynek bez własnego pokoju otwiera „dom”.
+Ściany i podłogi (`ROOMS` w `tools/blender/kit.py`) to obraz w `assets/interiors/rooms`, meble stoją osobno. Żyrandol wisi nad postaciami.
 Drzwi Popielnego Rynku: `scripts/town/doors.gd`.
 
 ## Mieszkańcy i pojazdy (`scripts/npc/`)
@@ -33,7 +37,7 @@ Drzwi Popielnego Rynku: `scripts/town/doors.gd`.
 
 ## Karczma, gildia, zamek (`scripts/tavern/`)
 
-- Karczmarz: jedzenie (szybszy bieg), pokój na noc na piętrze (szybszy Zryw), najemnicy.
+- Karczmarz: jedzenie (szybszy bieg), pokój na noc na piętrze (skille odnawiają się o 20% szybciej), najemnicy.
 - Mistrz gildii: zlecenia i misje za złoto, 4 rangi.
 - Dorożka przed bramą: płatny przejazd do innego miasta.
 - Zamek: krata (`scripts/npc/castle_gate.gd`) otwiera się za opłatę za wizytę, przepustkę (płatną albo za zlecenie

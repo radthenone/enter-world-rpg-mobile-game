@@ -4,17 +4,27 @@ Repozytorium jest publiczne: tylko własne zasoby (MIT) albo z licencją pozwala
 
 ## Styl
 
-Jak w anime: jasny dzień, płaskie kolory z malowanymi plamami, kontur, bez ziarna i połysku. Kolory w skryptach są jeszcze
-z mrocznej palety, a na dzienne zamienia je `day()` w `tools/blender/common.py` (nie rozjaśniaj ich ręcznie w `BUILD`).
-Kontur dorysowuje `render_drawn()` z drugiego, szybkiego renderu normalnych i głębi.
+**Malowana złota godzina:** ciepłe słońce z lewej, chłodny fioletowy cień, plamy farby, delikatny kontur, bez połysku.
+Blender liczy tylko warstwy (kolor, słońce, normalne, głębia), a obraz składa z nich `golden()` w `tools/blender/common.py`.
+Tam zmienia się kolory światła dla całego świata. Cień leży w tym samym pliku pod rysunkiem. Szyby i lampy są w dzień zgaszone,
+blask w mroku dodaje gra. Kolory naszych modeli są w skryptach z mrocznej palety, na dzienne zamienia je `day()`.
+Lochy zostają przy starszym rysunku (`common.DRAWN = True`), bo ciemność nadaje im gra.
 
 ## Świat (`tools/blender/`)
 
-Polecenia i kolejność: [tools/blender/README.md](../tools/blender/README.md). Czasy przy 4 procesach: budynki, rekwizyty
-i pokoje ok. 40 min, lochy ok. 12 min. Renderuj w tle i przenoś częściami, `install.py` i `world.py --install` to umieją.
+Polecenia i kolejność: [tools/blender/README.md](../tools/blender/README.md). Czasy przy 4 procesach: cały świat z wnętrzami
+ok. 20 min, lochy ok. 12 min. Renderuj w tle i przenoś częściami, `install.py` i `world.py --install` to umieją.
 
-- **Ziemia:** `ground.py` robi tylko maskę (bruk, droga, woda, pole), `ground_textures.py` malowane tekstury,
-  a łączy je shader w `scripts/world/world.gd`. Nowy rodzaj ziemi to nowa tekstura i kanał maski.
+- **Modele Quaternius (`kit.py`):** domy, karczma, gildia, ratusz, kuźnia, stajnia, rośliny, skały, meble i pokoje są składane
+  z trzech paczek MegaKit Standard (CC0): Medieval Village, Stylized Nature, Fantasy Props z [quaternius.com](https://quaternius.com).
+  Paczki (ponad 400 MB) nie leżą w repozytorium, linki są w pamięci projektu. `KIT` wskazuje folder z podfolderami `village`,
+  `nature` i `props` z plikami glTF. Moduł ściany ma 2 m, czyli kafelek, a piętro 3 m. Dom to jedno wywołanie `house()`.
+- **Nasze bryły** (zamek, katedra, warownia, mury, baszty, port, cmentarze) są w `scenery.py` i `world.py`, w tym samym świetle.
+- **Runo** (trawa, liście, kwiaty, kamyki): rendery `runo_*` składa `runo.py` w jeden atlas `assets/world/runo.png`.
+
+- **Ziemia:** `ground_textures.py` robi malowane tekstury (światło: `GOLDEN`), a łączy je shader w `scripts/world/world.gd`
+  według mapy rodzajów ziemi (piksel na kafelek, `_draw_kinds`). Stąd miękkie brzegi, pobocza i koleiny. Kafelki z `ground.py`
+  dają już tylko kształt i kolizję wody.
 - Dwie bryły w jednej płaszczyźnie dają czarne plamy. `box()` sam je rozsuwa, przy `tube()` zostaw 2–4 mm różnicy.
 
 ## Postacie i potwory (`tools/blender3d/`)
@@ -51,6 +61,7 @@ Wygląd mieszkańców opisuje słownik `PEOPLE` w `bake_people.gd`. Ikony skilli
 
 ## Licencje
 
+- **Świat:** modele Quaternius na CC0 (wolno wszystko, także bez podpisu), reszta własna na MIT.
 - **Postacie:** modele VRoid wolno zmieniać i rozpowszechniać, ale nie są na MIT. Warunki:
   `assets/3d/models/hero/LICENSE.md`. Nowy model bazowy dopisz tam i do `SOURCES` w `vroid.py`.
 - Szkielet animacji korzysta z danych MakeHuman CC0 (`tools/blender/makehuman/LICENSE.md`).

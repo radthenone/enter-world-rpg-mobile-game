@@ -1,9 +1,11 @@
 # Generator grafiki (Blender jako moduł Pythona)
 
 ```sh
-uv venv -p 3.13 /tmp/bl && uv pip install -p /tmp/bl/bin/python bpy numpy pillow
+uv venv -p 3.13 /tmp/bl && uv pip install -p /tmp/bl/bin/python bpy numpy pillow scipy OpenEXR
+export KIT=/tmp/kit                                        # modele Quaternius: village/, nature/, props/ z plikami glTF
 /tmp/bl/bin/python tools/blender/scenery.py /tmp/sc        # budynki, rekwizyty, meble, pokoje
 /tmp/bl/bin/python tools/blender/install.py /tmp/sc        # kopiuje do assets/ i ustawia sceny
+/tmp/bl/bin/python tools/blender/runo.py /tmp/sc            # atlas trawy, kwiatów i kamyków
 /tmp/bl/bin/python tools/blender/world.py /tmp/wr           # miasta i rekwizyty dużej mapy
 /tmp/bl/bin/python tools/blender/world.py --install /tmp/wr # kopiuje je do assets/world
 /tmp/bl/bin/python tools/blender/ground.py assets/tiles/podloze.png        # maska dróg i wody
@@ -14,7 +16,7 @@ uv venv -p 3.13 /tmp/bl && uv pip install -p /tmp/bl/bin/python bpy numpy pillow
 
 Renderowanie działa na samym procesorze. Kilka procesów naraz (po jednej nazwie) skraca czas.
 
-Potrzebny jest też scipy. Obrazy importujemy jako lossy (`compress/mode=1`), poza maską `podloze.png`.
+Obrazy importujemy jako lossy (`compress/mode=1`), poza maską `podloze.png`.
 
 Postaci i pojazdów ten folder już nie renderuje. `characters.py`, `monsters.py` i `npc.py` zostały jako źródło kształtów
 (szkielet, bryły potworów, konie i wozy) dla skryptów z `tools/blender3d/`. Opis: [docs/grafika.md](../../docs/grafika.md).

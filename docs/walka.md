@@ -20,11 +20,11 @@
 ## HUD i sterowanie
 
 - `scripts/ui/hud.gd`: portret, mapka, stały joystick w lewym dolnym rogu, 8 kwadratów skilli w prawym dolnym
-  (`skill_pad.gd`), Zryw, ekran Postać (`hero_screen.gd`).
+  (`skill_pad.gd`), Latarnia, ekran Postać (`hero_screen.gd`).
 - Układ i wielkość przycisków ustawia się w Menu (`pad_layout.gd`).
 - **Nie zmniejszaj** przycisków (przy 1280×720: skill 114 px, joystick 290, kulka 136) i nie stawiaj na nich
   nowych elementów: właściciel nie trafiał w mniejsze. Przycisk działania jest na dole na środku.
-- Klawiatura: WASD/strzałki, 1–8, spacja, Shift (Zryw), E, K, I, M.
+- Klawiatura: WASD/strzałki, 1–8, spacja, E, K, I, M.
 
 ## Efekty
 

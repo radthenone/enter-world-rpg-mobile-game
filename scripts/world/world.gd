@@ -26,6 +26,15 @@ const SIZE := {
 	"zamek": Vector2(3.95, 3.95), "gildia": Vector2(2.05, 2.05), "stajnia": Vector2(1.9, 1.9), "fontanna": Vector2(1.0, 1.0),
 	"wiatrak": Vector2(1.05, 1.05), "luk_bramy_y": Vector2.ZERO, "kamienica_1": Vector2(1.38, 1.38), "kamienica_2": Vector2(1.38, 1.38),
 	"kamienica_3": Vector2(1.38, 1.38), "kamienica_4": Vector2(1.38, 1.38),
+	"sosna_2": Vector2(0.12, 0.12), "sosna_3": Vector2(0.12, 0.12), "drzewo_7": Vector2(0.12, 0.12), "drzewo_8": Vector2(0.12, 0.12),
+	"krzak_2": Vector2.ZERO, "krzak_3": Vector2.ZERO, "paproc": Vector2.ZERO, "manekin": Vector2(0.15, 0.15),
+	"stojak_broni": Vector2(0.5, 0.16), "warsztat_dwor": Vector2(0.6, 0.28), "worki_dwor": Vector2(0.3, 0.2), "stol_dwor": Vector2(0.75, 0.6),
+	"sztandar": Vector2(0.12, 0.12), "wozek_dwor": Vector2(0.65, 0.3), "dywan_dwor": Vector2.ZERO,
+}
+## Odmiany tego samego drzewa albo krzaka, żeby las się nie powtarzał.
+const VARIANTS := {
+	"sosna": ["sosna", "sosna_2", "sosna_3"], "drzewo_4": ["drzewo_4", "drzewo_7"], "drzewo_5": ["drzewo_5", "drzewo_8"],
+	"krzak": ["krzak", "krzak_3", "paproc", "krzak", "paproc", "krzak_2"],
 }
 const SCENES := {
 	"karczma": "buildings", "kuznia": "buildings", "dom_fioletowy": "buildings", "dom_czerwony": "buildings",
@@ -36,9 +45,9 @@ const SCENES := {
 	"kwiaty_1": "props", "kwiaty_2": "props",
 }
 ## Rzeczy leżące na ziemi, zawsze pod postacią.
-const FLAT := ["molo", "most_x", "most_y"]
+const FLAT := ["molo", "most_x", "most_y", "dywan_dwor"]
 ## Rzeczy, które robią się przezroczyste, gdy zasłaniają postać.
-const FADES := ["drzewo_4", "drzewo_5", "drzewo_6", "sosna", "karczma", "kuznia", "dom_fioletowy", "stragan_niebieski", "stragan_czerwony", "chata_1", "chata_2",
+const FADES := ["drzewo_4", "drzewo_5", "drzewo_6", "drzewo_7", "drzewo_8", "sosna", "sosna_2", "sosna_3", "karczma", "kuznia", "dom_fioletowy", "stragan_niebieski", "stragan_czerwony", "chata_1", "chata_2",
 	"dom_kamienny_1", "dom_kamienny_2", "warownia", "katedra", "baszta", "mur_x", "mur_y", "luk_bramy", "kopalnia",
 	"krypta", "latarnia_morska", "ruina", "skala_1", "skala_2",
 	"dom_czerwony", "dom_zielony", "dom_niebieski", "ratusz", "zamek", "gildia", "stajnia", "wiatrak", "luk_bramy_y",
@@ -59,8 +68,9 @@ const LIGHTS := {
 
 const GROUND_SHADER := """
 shader_type canvas_item;
-// Kafelek mówi tylko, gdzie jest bruk (R), droga (G), woda (B) i pole (R i G). Ziemię malują bezszwowe tekstury
-// ułożone na całej mapie, więc nie widać siatki kafelków.
+// Mapa rodzajów ziemi ma jeden piksel na kafelek: bruk (R), droga (G), woda (B), pole (A). Gładkie próbkowanie zaokrągla
+// zakręty, szum strzępi brzegi, a ziemię malują bezszwowe tekstury, więc nie widać siatki kafelków.
+uniform sampler2D kinds : filter_linear, repeat_disable;
 uniform sampler2D grass : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D cobble : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D path : source_color, repeat_enable, filter_linear_mipmap;
@@ -81,36 +91,51 @@ float noise(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+// gładkie (sześcienne) próbkowanie mapy rodzajów
+vec4 kind_at(vec2 at) {
+	vec2 size = vec2(textureSize(kinds, 0)), p = at - 0.5, i = floor(p), f = p - i;
+	vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0;
+	vec2 w3 = f * f * f / 6.0, w2 = 1.0 - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3;
+	vec2 a = (i - 0.5 + w1 / g0) / size, b = (i + 1.5 + w3 / g1) / size;
+	return (texture(kinds, a) * g0.x + texture(kinds, vec2(b.x, a.y)) * g1.x) * g0.y + (texture(kinds, vec2(a.x, b.y)) * g0.x + texture(kinds, b) * g1.x) * g1.y;
+}
 void fragment() {
-	vec4 mask = COLOR;
 	vec4 land = texture(lands, (cell - origin) / extent);
 	vec2 uv = cell / 3.0;
-	float rough = (noise(cell * 5.0) * 0.6 + noise(cell * 13.0) * 0.4 - 0.5) * 0.42;
-	float crop = step(0.9, min(mask.r, mask.g));
-	float stone = mask.r * (1.0 - crop) + rough * 0.6, dirt = mask.g * (1.0 - crop) + rough, wet = mask.b + rough * 0.8;
-	float road = max(stone, dirt);
+	vec2 bend = vec2(noise(cell * 0.9), noise(cell * 0.9 + 31.0)) - 0.5;
+	vec4 mask = kind_at(cell - origin + bend * 0.55);
+	float rough = (noise(cell * 4.0) * 0.6 + noise(cell * 11.0) * 0.4 - 0.5) * 0.34;
+	float crop = smoothstep(0.42, 0.58, mask.a + rough);
+	float stone = mask.r + rough * 0.45, dirt = mask.r + mask.g + rough, wet = mask.b + rough * 0.35;
 	// trawa: dwie skale tej samej tekstury, żeby wzór się nie powtarzał
 	vec3 green = mix(texture(grass, uv).rgb, texture(grass, uv.yx * 0.37 + 0.3).rgb, 0.45);
 	green *= land.rgb * 2.0;
 	float snow = smoothstep(0.30, 0.55, land.a + (noise(cell * 1.7) - 0.5) * 0.35);
 	vec3 white = mix(vec3(0.80, 0.86, 0.97), vec3(0.97, 0.98, 1.0), smoothstep(0.35, 0.6, noise(cell * 2.3) * 0.6 + noise(cell * 6.0) * 0.4));
 	green = mix(green, white, snow);
-	// przy drodze i wodzie trawa rzuca wąski cień
-	vec3 c = green * (1.0 - 0.22 * smoothstep(0.30, 0.5, max(road, wet)));
 	vec3 soft = mix(vec3(1.0), land.rgb * 2.0, 0.35);
-	c = mix(c, texture(path, uv).rgb * soft * mix(0.80, 1.0, smoothstep(0.5, 0.62, dirt)), smoothstep(0.48, 0.52, dirt));
-	c = mix(c, texture(cobble, uv).rgb * soft * mix(0.78, 1.0, smoothstep(0.5, 0.60, stone)), smoothstep(0.48, 0.52, stone));
-	c = mix(c, white, snow * 0.45 * step(0.48, road) * smoothstep(0.45, 0.6, noise(cell * 3.1)));
+	vec3 soil = texture(path, uv * 1.7).rgb * soft;
+	// łysiny w trawie, wydeptane pobocze i dopiero potem droga z koleinami albo bruk
+	float bare = smoothstep(0.60, 0.80, noise(cell * 0.42) * 0.7 + noise(cell * 1.6) * 0.3 + rough * 0.4) * 0.6;
+	vec3 c = mix(green, soil * 0.74, bare * (1.0 - snow));
+	c *= 1.0 - 0.18 * smoothstep(0.02, 0.3, max(dirt, wet));
+	c = mix(c, soil * 0.80, smoothstep(0.16, 0.42, dirt) * 0.92);
+	float rut = exp(-pow((mask.g - 0.70 + rough * 0.25) / 0.07, 2.0));
+	c = mix(c, soil * (1.0 - 0.20 * rut) * (0.93 + 0.14 * noise(cell * 1.3)), smoothstep(0.40, 0.66, dirt));
+	vec3 slabs = texture(cobble, uv * 1.9).rgb * soft * (0.84 + 0.30 * noise(cell * 0.7));
+	c = mix(c, slabs, smoothstep(0.47, 0.51, stone));
+	c *= 1.0 - 0.30 * exp(-pow((stone - 0.49) / 0.035, 2.0));
+	c = mix(c, white, snow * 0.42 * step(0.3, dirt) * smoothstep(0.42, 0.72, noise(cell * 1.4) * 0.55 + noise(cell * 6.0) * 0.45));
 	c = mix(c, texture(field, uv).rgb * soft, crop);
 	if (wet > 0.47) {
 		vec2 flow = vec2(sin(TIME * 0.5 + cell.y * 2.0), cos(TIME * 0.4 + cell.x * 2.0)) * 0.012;
 		vec3 blue = mix(texture(water, uv + flow + TIME * 0.006).rgb, texture(water, uv.yx * 0.7 - flow).rgb, 0.4);
 		float shore = 1.0 - smoothstep(0.5, 0.78, wet);
-		blue = mix(blue, vec3(0.62, 0.86, 0.90), shore * 0.55);
+		blue = mix(blue, vec3(0.46, 0.60, 0.56), shore * 0.55);
 		float foam = smoothstep(0.05, 0.0, abs(wet - 0.60 - 0.03 * sin(TIME * 1.4 + cell.x * 3.0)));
-		c = mix(c, mix(blue * mix(vec3(1.0), land.rgb * 2.0, 0.25), vec3(1.0), foam * 0.75), smoothstep(0.47, 0.5, wet));
+		c = mix(c, mix(blue * mix(vec3(1.0), land.rgb * 2.0, 0.25), vec3(0.86, 0.90, 0.86), foam * 0.6), smoothstep(0.47, 0.5, wet));
 	}
-	COLOR = vec4(c, mask.a);
+	COLOR = vec4(c, COLOR.a);
 }
 """
 const GROUND_TEXTURES := "res://assets/tiles/ground/%s.png"
@@ -122,6 +147,7 @@ const KEEP_EXTRA := Vector2(350, 300)
 ## Gotowe opisy rzeczy; zostają w pamięci, więc powrót z wnętrza jest szybki.
 static var _kinds := {}
 static var _lands: ImageTexture
+static var _kinds_map: ImageTexture
 static var _offsets := {}
 
 var place := ""
@@ -277,6 +303,8 @@ func _ground_material() -> ShaderMaterial:
 				color.a = WorldMap.snow(cx, cy) * 0.9
 				image.set_pixel(x, y, color)
 		_lands = ImageTexture.create_from_image(image)
+	if _kinds_map == null:
+		_kinds_map = ImageTexture.create_from_image(_draw_kinds())
 	var shader := Shader.new()
 	shader.code = GROUND_SHADER
 	var result := ShaderMaterial.new()
@@ -284,9 +312,33 @@ func _ground_material() -> ShaderMaterial:
 	for id: String in ["grass", "cobble", "path", "water", "field"]:
 		result.set_shader_parameter(id, load(GROUND_TEXTURES % id))
 	result.set_shader_parameter(&"lands", _lands)
+	result.set_shader_parameter(&"kinds", _kinds_map)
 	result.set_shader_parameter(&"origin", Vector2(full.position))
 	result.set_shader_parameter(&"extent", Vector2(full.size))
 	return result
+
+
+## Mapa rodzajów ziemi dla shadera, jeden piksel na kafelek.
+func _draw_kinds() -> Image:
+	var full := WorldMap.FULL
+	var bytes := PackedByteArray()
+	bytes.resize(full.size.x * full.size.y * 4)
+	var channel := {WorldMap.COBBLE: 0, WorldMap.DIRT: 1, WorldMap.WATER: 2, WorldMap.FIELD: 3}
+	for i in full.size.x * full.size.y:
+		var kind := WorldMap.terrain[i]
+		if channel.has(kind):
+			bytes[i * 4 + int(channel[kind])] = 255
+	# Popielny Rynek ma własną scenę z kafelkami: po 16 bruku, ścieżki i wody, dalej pole
+	var town: TileMapLayer = $"../Town/Ground"
+	for cell in town.get_used_cells():
+		var tile := town.get_cell_atlas_coords(cell)
+		var index := tile.y * 8 + tile.x
+		var at := ((cell.y - full.position.y) * full.size.x + cell.x - full.position.x) * 4
+		for k in 4:
+			bytes[at + k] = 0
+		if index >= 8:
+			bytes[at + mini((index - 8) / 16, 3)] = 255
+	return Image.create_from_data(full.size.x, full.size.y, false, Image.FORMAT_RGBA8, bytes)
 
 
 ## Niewidzialna granica świata.
@@ -351,6 +403,7 @@ func _build(key: Vector2i) -> void:
 	var chunk := Node2D.new()
 	chunk.y_sort_enabled = true
 	chunk.add_child(_ground(key))
+	chunk.add_child(Undergrowth.new(key))
 	var walls := StaticBody2D.new()
 	for item: Array in WorldMap.items(key):
 		var name_: String = item[0]
@@ -360,6 +413,9 @@ func _build(key: Vector2i) -> void:
 			# kwitnące drzewa mają zdobić, więc co drugie zamieniamy na zielone
 			if name_ == "drzewo_6" and int(item[1] * 7.0 + item[2] * 13.0) % 2 == 0:
 				name_ = "drzewo_4"
+		if VARIANTS.has(name_):
+			var kinds: Array = VARIANTS[name_]
+			name_ = kinds[posmod(int(item[1] * 31.0) + int(item[2] * 17.0), kinds.size())]
 		var kind := _kind(name_)
 		var spot := Travel.iso(item[1], item[2])
 		var sprite := Sprite2D.new()

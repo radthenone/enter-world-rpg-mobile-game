@@ -7,6 +7,7 @@ import json, math, os, random, sys
 import bpy
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common
 from common import *
 
 PPU = 64 * math.sqrt(2) * 2      # piksele grafiki na jednostkę (gęstość 2x)
@@ -23,7 +24,9 @@ def wood(c="#4a3426"): return material(c, 0.8, 0.35, 7, 0.35, stretch=(3, 3, 0.5
 def plank(c="#5a402e"): return material(c, 0.75, 0.4, 9, 0.3, stretch=(2.5, 2.5, 0.3))
 def iron(): return material("#4a4a52", 0.45, 0.2, 20, 0.2, metal=0.8)
 def cloth(c): return material(c, 0.95, 0.2, 14, 0.2)
-def glass(): return emission("#ff9a35", 1.5)
+def glass():
+    m = material("#5a6478", 0.95, 0.1, 3, 0) if DAY and not common.DRAWN else emission("#ff9a35", 1.5)     # w dzień w oknach odbija się niebo
+    m.pass_index = 1; return m
 def gold(): return material("#b38a3a", 0.4, 0.2, 20, 0.1, metal=0.9)
 
 # ---------- elementy ściany ----------
@@ -385,7 +388,7 @@ def well():
 def lamp():
     tube((0, 0, 0), (0, 0, 0.14), 0.13, 0.08, rock(), 8, smooth=False)
     tube((0, 0, 0.1), (0, 0, 1.12), 0.035, 0.028, iron(), 8)
-    box((0, 0, 1.25), (0.15, 0.15, 0.22), emission("#ffb040", 2.6))
+    box((0, 0, 1.25), (0.15, 0.15, 0.22), material("#b08a4a", 0.95, 0.1, 3, 0))     # w dzień zgaszona, blask dodaje gra
     for x in (-0.08, 0.08):
         for y in (-0.08, 0.08): beam((x, y, 1.13), (x, y, 1.37), 0.018, iron())
     for z, a, b in ((1.14, 0.09, 0.12), (1.38, 0.17, 0.0)):
@@ -825,6 +828,10 @@ BUILD = {
 }
 BUILD.update(ROOMS)
 
+FURNITURE = ["lozko", "stol", "stol_dlugi", "stolek", "regal", "kufer", "kominek", "lada", "stojak_beczek", "palenisko", "bron", "kowadlo",
+             "swiecznik", "dywan", "chodnik", "chodnik_dlugi", "filar", "slup", "schody", "oltarz", "lawa", "tron", "zbroja", "koryto", "wegiel", "kuchnia", "tablica", "szafka", "zyrandol", "krzeslo", "warsztat"]
+SNOWY = ["sosna_snieg", "sosna_snieg_2"]
+
 def render(name, out):
     reset(24 if name in ROOMS or name in ("karczma", "ratusz", "kuznia") or name.startswith("dom_") else 16)
     BUILD[name]()
@@ -837,29 +844,27 @@ def render(name, out):
     bpy.context.view_layer.update()
     R = co.rotation_euler.to_matrix(); Ri = R.transposed()
     pts = [Ri @ (o.matrix_world @ v.co) for o in s.collection.objects if o.type == "MESH" for v in o.data.vertices]
-    if not interior:
-        # łapacz cieni pod obiektem
-        g = box((0, 0, -0.02), (14, 14, 0.04), material("#404040"))
-        g.is_shadow_catcher = True
+    ground = None if interior or name in ("dywan", "chodnik", "chodnik_dlugi", "dywan_dwor", "zyrandol") else box((0, 0, -0.02), (60, 60, 0.04), material("#808080"))     # zbiera cień
     pad = 0.06
     minx = min(p.x for p in pts) - pad; maxx = max(p.x for p in pts) + pad
     miny = min(p.y for p in pts) - pad; maxy = max(p.y for p in pts) + pad
-    if not interior and DAY:         # cały cień mieści się w obrazku
-        far = [Ri @ shade_reach(o.matrix_world @ v.co) for o in s.collection.objects if o.type == "MESH" and not o.is_shadow_catcher for v in o.data.vertices]
+    if ground:               # cały cień mieści się w obrazku
+        far = [Ri @ shade_reach(o.matrix_world @ v.co) for o in s.collection.objects if o.type == "MESH" and o != ground for v in o.data.vertices]
         minx = min(minx, min(p.x for p in far) - 0.12); maxx = max(maxx, max(p.x for p in far) + 0.12); miny = min(miny, min(p.y for p in far) - 0.1)
-    elif not interior:
-        maxx += 0.3; miny -= 0.08
     W = int(math.ceil((maxx - minx) * PPU)); H = int(math.ceil((maxy - miny) * PPU))
     maxx = minx + W / PPU; miny = maxy - H / PPU
     s.render.resolution_x = W; s.render.resolution_y = H
     cam.sensor_fit = "HORIZONTAL" if W >= H else "VERTICAL"
     cam.ortho_scale = max(W, H) / PPU
     co.location = R @ Vector(((minx + maxx) / 2, (miny + maxy) / 2, 30))
-    render_drawn(os.path.join(out, name + ".png"))
+    golden(os.path.join(out, name + ".png"), ground, interior or name in FURNITURE, name in SNOWY,
+           0.4 if name.startswith(("drzewo", "sosna")) else 0.62)      # w lesie cienie nakładają się na siebie
     # piksel, w który rzutuje się punkt (0,0,0)
     json.dump({"origin": [-minx * PPU, maxy * PPU], "size": [W, H]}, open(os.path.join(out, name + ".json"), "w"))
 
 if __name__ == "__main__":
+    import kit
+    BUILD.update({n: f for n, f in kit.BUILD_TOWN.items()})
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for n in sys.argv[2:] or BUILD:
         render(n, out); print("gotowe", n, flush=True)

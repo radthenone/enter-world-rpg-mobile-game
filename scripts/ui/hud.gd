@@ -12,7 +12,6 @@ const EXPERIENCE := Color("b08a2c")
 
 @onready var _player: Player = $"../Player"
 
-var _dash: PadButton
 var _title: Label
 var _portrait := Control.new()
 var _boss_bar := Control.new()
@@ -46,10 +45,6 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var part := _player.dash_cooldown_part()
-	if part != _dash.cooldown:
-		_dash.cooldown = part
-		_dash.queue_redraw()
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -71,7 +66,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_I: open_inventory()
 			KEY_K: open_hero()
-			KEY_SHIFT: _player.dash()
 
 
 ## Dodaje pozycję do menu, np. „Drużyna” albo „Obóz”.
@@ -126,15 +120,11 @@ func _add_pad() -> void:
 	var skills := SkillPad.new()
 	skills.fighter = _player.fighter
 	_corner(skills, Vector2(-20, -20))
-	_dash = PadButton.new(124.0)
-	_dash.text = "Zryw"
-	_dash.pressed.connect(func() -> void: _player.dash())
 	var lantern := PadButton.new(104.0)
 	lantern.text = "Latarnia"
 	lantern.pressed.connect(_toggle_lantern)
-	for item: Array in [[_dash, Vector2(-370, -264)], [lantern, Vector2(-256, -264)]]:
-		(item[0] as PadButton).round_shape = true
-		_corner(item[0], item[1])
+	lantern.round_shape = true
+	_corner(lantern, Vector2(-256, -264))
 	var talk := TalkHud.new()
 	talk.player = _player
 	talk.button = _round_button("Rozmawiaj", 118.0, Vector2.ZERO)
@@ -143,7 +133,7 @@ func _add_pad() -> void:
 	add_menu_button("Drużyna", func() -> void: TeamScreen.open(talk), "Towarzysze, ich rozwój, plecaki i prowiant.")
 	if has_node(^"../World"):
 		add_menu_button("Obóz", func() -> void: CampMenu.start(talk), "Namiot i ognisko: jedzenie, sen i zapis gry w trasie.")
-	_movable = {"Joystick": $Joystick, "Skille": skills, "Zryw": _dash, "Latarnia": lantern, "Rozmawiaj": talk.button}
+	_movable = {"Joystick": $Joystick, "Skille": skills, "Latarnia": lantern, "Rozmawiaj": talk.button}
 	_fit_pad()
 	# po obróceniu telefonu albo zmianie okna przyciski mają zostać na ekranie
 	get_viewport().size_changed.connect(_fit_pad, CONNECT_DEFERRED)

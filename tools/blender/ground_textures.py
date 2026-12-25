@@ -24,7 +24,11 @@ def rgb(h): return np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 def flat(h): return np.zeros((N, N, 3)) + rgb(h)
 def warp(h, dx, dy, order=1): y, x = np.mgrid[0:N, 0:N].astype(float); return map_coordinates(h, [y + dy, x + dx], order=order, mode="grid-wrap")
 def spot(x, level, soft=.05): return sm(level - soft, level + soft, x)      # plama z ostrym, ale nie schodkowym brzegiem
-def save(name, c, size=1024): Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name + ".png"))
+# Jak w golden() z common.py: tło w słońcu złotej godziny. Pierwszy kolor przyciemnia farbę, drugi to światło.
+GOLDEN = {"cobble": ((.72, .68, .64), (1.30, .98, .68)), "path": ((.72, .64, .54), (1.25, .96, .70)), "grass": ((.66, .66, .60), (1.20, .92, .66)), "field": ((.80, .74, .66), (1.25, .96, .66)), "water": ((.62, .74, .78), (1.0, .95, .85))}
+def golden(name, c): paint, sun = (np.array(v) for v in GOLDEN[name]); c = (np.clip(c, 0, 1) * paint) ** 2.2 * sun; return np.clip(c, 0, 1) ** (1 / 2.2)
+def save(name, c, size=1024):
+    c = golden(name, c); Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name + ".png"))
 
 def bricks(edge, tone, colors, cid, gap, seed, width=5.0, round_=16.0, light=1.14, dark=.88):
     """Kamienie albo cegły: edge to odległość od fugi, światło pada z lewej od góry."""

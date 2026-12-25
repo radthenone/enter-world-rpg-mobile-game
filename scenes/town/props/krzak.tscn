@@ -8,7 +8,7 @@
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1_pi63t")
 centered = false
-offset = Vector2(-89, -102)
+offset = Vector2(-65, -92)
 
 [node name="Collision" type="CollisionPolygon2D" parent="." unique_id=2056177000]
 polygon = PackedVector2Array(24, 0, 17, 7.8, 0, 11, -17, 7.8, -24, 0, -17, -7.8, 0, -11, 17, -7.8)

@@ -207,13 +207,18 @@ func can_use(id: String) -> bool:
 			and mana >= float(Skills.ALL[id].get("mana", 0))
 
 
+## Mnożnik czasu odnawiania skilli po wypoczynku.
+func rest_factor() -> float:
+	return 1.0
+
+
 ## Używa skilla w podanym kierunku. target to wskazany wróg; bez niego skill leci w kierunku aim.
 func use(id: String, aim: Vector2, target: Fighter = null) -> bool:
 	if not can_use(id):
 		return false
 	var skill: Dictionary = Skills.ALL[id]
 	mana -= float(skill.get("mana", 0))
-	var wait := float(skill["cooldown"]) / (haste * factor("haste"))
+	var wait := float(skill["cooldown"]) / (haste * factor("haste")) * rest_factor()
 	_cooldowns[id] = [wait, wait]
 	_busy_left = float(skill.get("busy", 0.3))
 	if aim.is_zero_approx():

@@ -37,7 +37,7 @@ w `scripts/world/wilds.gd`. Modele potworów robi `tools/blender/monsters.py`, i
   Istnieją tylko w pobliżu gracza (`scripts/npc/crowd.gd`), a trasy wynikają z `WorldMap`, więc nowe miasta działają same.
 - Gdy podejdziesz do kogoś lub czegoś, pojawia się okrągły przycisk działania (na komputerze klawisz E).
 - **Tawerna:** karczmarz sprzedaje jedzenie (szybszy bieg) i pokój na noc. Do pokoju wchodzi się schodami,
-  a sen skraca odnawianie Zrywu.
+  a sen przyspiesza odnawianie skilli.
 - **Zamek:** krata w bramie podnosi się po opłacie za jedną wizytę, za stałą przepustkę (płatną albo za rozkaz
   dla straży z gildii) lub dzięki umiejętności kupca (`scripts/npc/castle_gate.gd`, `scripts/tavern/castle_menu.gd`).
 - **Gildia:** mistrz daje zlecenia za złoto (list, rozkaz dla straży, wieści), a wykonane zlecenia podnoszą rangę.
@@ -78,7 +78,7 @@ i postęp, `dungeon_themes.gd` opisuje wyglądy i bossów). Grafikę robi `tools
 Joystick jest na stałe w lewym dolnym rogu, a osiem kwadracików skilli w prawym dolnym.
 W **Menu**, w „Układ przycisków”, można je przesunąć i zmienić ich wielkość.
 
-Na komputerze działa mysz oraz klawisze: WASD albo strzałki (ruch), 1–8 (skille), spacja (podstawowy cios), Shift (Zryw),
+Na komputerze działa mysz oraz klawisze: WASD albo strzałki (ruch), 1–8 (skille), spacja (podstawowy cios),
 E (rozmowa), K (postać), I (ekwipunek), M (mapa).
 
 ## Uruchomienie

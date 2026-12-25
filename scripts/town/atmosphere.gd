@@ -1,6 +1,6 @@
 class_name Atmosphere
 extends Node2D
-## Nastrój świata: słoneczny dzień, a na cmentarzach i bagnach mrok, w którym świecą lampy i lata żar.
+## Nastrój świata: słoneczny dzień złotej godziny z lekko przyciemnionymi brzegami, a na cmentarzach i bagnach mrok, w którym świecą lampy i lata żar.
 
 const DAY := Color(1.0, 1.0, 1.0)
 ## Rysunki budynków są jasne, więc światła z opisów osłabiamy.
@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	dark = move_toward(dark, _gloom(), delta * 0.5)
 	_sky.color = DAY.lerp(NIGHT, dark)
-	(_edges.material as ShaderMaterial).set_shader_parameter(&"strength", 0.8 * dark)
+	(_edges.material as ShaderMaterial).set_shader_parameter(&"strength", lerpf(0.34, 0.8, dark))
 	flicker(get_tree(), _time)
 
 

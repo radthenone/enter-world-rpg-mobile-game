@@ -2,12 +2,11 @@
 
 Użycie: python camp.py KATALOG_ROBOCZY   renderuje i dopisuje do assets/world
 """
-import json, math, os, random, sys
+import json, math, os, random, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scenery, world
 from common import *
 from scenery import P, cloth, iron, wood
-from install import clean
 
 def bedroll(color, hair=None):
     """Śpiwór wzdłuż osi x, głowa od strony -x. Z włosami ktoś w nim śpi."""
@@ -63,7 +62,7 @@ if __name__ == "__main__":
         scenery.material.__globals__["_cache"].clear()
         scenery.render(name, out)
         ox, oy = json.load(open(os.path.join(out, name + ".json")))["origin"]
-        world.soften(clean(os.path.join(out, name + ".png"))).save(os.path.join(folder, name + ".png"))
+        shutil.copy(os.path.join(out, name + ".png"), os.path.join(folder, name + ".png"))
         offsets[name] = [round(-ox), round(-oy)]
         print("gotowe", name, flush=True)
     json.dump(offsets, open(table, "w"), indent=1)
