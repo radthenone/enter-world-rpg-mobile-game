@@ -25,3 +25,8 @@
 - **Nie zmniejszaj** przycisków (przy 1280×720: skill 114 px, joystick 290, kulka 136) i nie stawiaj na nich
   nowych elementów: właściciel nie trafiał w mniejsze. Przycisk działania jest na dole na środku.
 - Klawiatura: WASD/strzałki, 1–8, spacja, Shift (Zryw), E, K, I, M.
+
+## Efekty
+
+`scripts/rpg/fx.gd` rysuje cięcia, kręgi i pociski pełnym kolorem z ciemną obwódką. Nie używaj sumowania świateł
+(`BLEND_MODE_ADD`): na jasnej trawie takie efekty znikają. `Fx.vivid()` nasyca kolor skilla.

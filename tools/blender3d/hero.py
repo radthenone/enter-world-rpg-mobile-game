@@ -84,10 +84,11 @@ P_V, P_F, P_M, P_W, COUNT = [], [], [], [], [0]
 PALETTE = dict(steel=("#c4cfde", 1), dark=("#59647c", 1), gold=("#ffffff", 1), leather=("#94603c", 0), cloth=("#ffffff", 0), lining=("#9a92a8", 0), mail=("#8d97a8", 1), ember=("#ffffff", 0), void=("#1d1826", 0),
                black=("#4b4252", 0), wool=("#f0e6d2", 0), pants=("#5f5a72", 0), skin=("#ffffff", 0), hair=("#ffffff", 0), hair2=("#d2ccd8", 0), white=("#fbfaf6", 0), iris=("#ffffff", 0), iris2=("#5d5870", 0), lash=("#2c2130", 0), mouth=("#a4544a", 0), blush=("#f2a08c", 0),
                linen=("#e6dfd0", 0), greycloth=("#a3a0a8", 0), darkcloth=("#6d6a76", 0), brown=("#8a6547", 0), dkbrown=("#5e4333", 0), wood=("#c4925c", 0), woodd=("#94683f", 0), rope=("#d8bd8c", 0), rust=("#9a9aa2", 1), feather=("#f2efe6", 0),
-               fur=("#ffffff", 0), metal1=("#ffffff", 1), metal2=("#ffffff", 1), wood1=("#ffffff", 0), wood3=("#ffffff", 0), leather3=("#ffffff", 0), face2=("#ffffff", 0))
+               fur=("#ffffff", 0), metal1=("#ffffff", 1), metal2=("#ffffff", 1), wood1=("#ffffff", 0), wood3=("#ffffff", 0), leather3=("#ffffff", 0), face2=("#ffffff", 0),
+               item1=("#ffffff", 0), item1d=("#b9b0b4", 0), item2=("#ffffff", 0), item3=("#ffffff", 0), item3d=("#b9b0b4", 0))
 MAT = list(PALETTE)
 ## Grupa barwienia w grze: main zostaje jak jest, reszta to biel mnożona przez kolor z kreatora albo przedmiotu.
-GROUP = dict(cloth="cloth", lining="cloth", gold="trim", ember="ember", skin="skin", hair="hair", hair2="hair", iris="iris", iris2="iris", metal1="c1", wood1="c1", face2="c1", metal2="c2", wood3="c3", leather3="c3", fur="c3")
+GROUP = dict(cloth="cloth", lining="cloth", gold="trim", ember="ember", skin="skin", hair="hair", hair2="hair", iris="iris", iris2="iris", metal1="c1", wood1="c1", face2="c1", metal2="c2", wood3="c3", leather3="c3", fur="c3", item1="c1", item1d="c1", item2="c2", item3="c3", item3d="c3")
 P_P, PARTS, PART = [], [], [0]
 def part(name):
     if name not in PARTS: PARTS.append(name)
@@ -315,7 +316,7 @@ def leg(s, c):
         surf(lambda u, v, y=y: boot(y - L_ * v, .16 + (math.pi - .32) * u, .009 - .005 * v + .0015), 14, 3, "steel" if q % 2 == 0 else "dark", lambda u, v, y=y: fw(y - L_ * v), out=Z)
         if q < 5: tube([boot(y - L_, .16 + (math.pi - .32) * u, .0065) for u in np.linspace(0, 1, 15)], .0038, "gold", bone_w(fw(y - L_), 15), 5)
 
-def cape(length=1.0, trim="gold"):
+def cape(length=1.0, trim="gold", mat="cloth", lining="lining"):
     """Peleryna; length: jaka część pełnej długości."""
     ks = [np.array([HD["cape%d_%d" % (k, i)] for i in range(CAPE_N)] + [HD["cape%d_end" % k]]) for k in range(4)]
     def fn(u, v, off=0.0):
@@ -326,7 +327,7 @@ def cape(length=1.0, trim="gold"):
         for x, wx in ((i, 1 - fa), (i + 1, fa)):
             for y, wy in ((j, 1 - fb), (j + 1, fb)): d["cape%d_%d" % (x, y)] = d.get("cape%d_%d" % (x, y), 0) + wx * wy
         return d
-    surf(fn, 36, 34, "cloth", wt, out=Y); surf(lambda u, v: fn(u, v, -.009), 36, 34, "lining", wt, out=-Y)
+    surf(fn, 36, 34, mat, wt, out=Y); surf(lambda u, v: fn(u, v, -.009), 36, 34, lining, wt, out=-Y)
     pts = [(0, v) for v in np.linspace(0, 1, 30)] + [(u, 1) for u in np.linspace(.03, .97, 32)] + [(1, v) for v in np.linspace(1, 0, 30)]
     tube([fn(u, v, -.004) for u, v in pts], .0085, trim, np.array([bone_w(wt(u, v), 1)[0] for u, v in pts]), 6)
     for s in (-1, 1): ball((s * .165, -.075, 1.385), .026, "gold", "spine_03", 12, (1, .6, 1))
@@ -511,6 +512,13 @@ def attack_keys():
     e2 = dict(h2, pelvis=rz(-26) @ rx(5), spine_01=rz(-16) @ rx(5), spine_02=rz(-16) @ rx(4), spine_03=rz(-10), head=rz(48) @ rx(-10), arm_r=((1, .15, -.05), (1, .35, .05)), blade=(.75, .85, .15))
     return a, [(0, end, "s"), (.13, w2, "out"), (.21, h2, "in"), (.3, e2, "out"), (.42, e2, "l"), (.7, i, "s")]
 
+def sit(t, ride=False):
+    """Siedzi na stołku (48 cm) albo w siodle: wtedy nogi obejmują boki konia, a ciało lekko podskakuje."""
+    b = math.sin(2 * math.pi * t); i = idle(t); drop = -(HD["thigh_l"][2] - (.52 if not ride else .60))
+    arms = dict(arm_l=((.32, -.35, -1), (-.1, -1, -.12 + .02 * b)), arm_r=((.32, -.35, -1), (-.1, -1, -.12 - .02 * b))); body = dict(i, pelvis=rx(-4), spine_01=rx(3 + .8 * b), spine_02=rx(2 + b), spine_03=rx(1), head=rx(4 - b), neck=rx(1), clav_l=np.eye(3), clav_r=np.eye(3), blade=(0, -1, -.2), curl_l=30, **arms)
+    if ride: return dict(body, root=(0, 0, drop + .02 * b), foot_l=(-.10, .20, -8, .24, 14), foot_r=(-.10, .20, -8, -.24, -14))
+    return dict(body, root=(0, .02, drop + .004 * b), foot_l=(-.40, 0, 0, .02, 8), foot_r=(-.36, 0, 0, -.03, -10))
+
 DASH = lambda: dict(idle(0), root=(0, -.1, -.3), pelvis=rx(26) @ rz(-14), spine_01=rx(16), spine_02=rx(12), spine_03=rx(6), neck=rx(-18), head=rx(-26) @ rz(12), foot_l=(-.5, .06, -6, 0, 0), foot_r=(.62, .16, 52, 0, 0), arm_r=((.6, .85, -.5), (.4, 1, -.42)), blade=(.42, .92, -.1), arm_l=((.5, .55, -.75), (.3, .15, -1)))
 
 def spin_keys():
@@ -566,7 +574,7 @@ def bow_shot(t, up=0.0, slow=1.0):
 def clips():
     a, a2 = attack_keys(); i = idle(0); d = DASH(); r0 = gait(0, True)
     dk = [(0, i, "s"), (.1, d, "out"), (.24, lerp_pose(d, r0, .15), "l"), (.4, r0, "s")]
-    return dict(idle=(3.2, True, 1.2, idle), walk=(1.0, True, 5.0, lambda t: gait(t, False)), run=(.66, True, 17.0, lambda t: gait(t, True)),
+    return dict(idle=(3.2, True, 1.2, idle), sit=(3.2, True, 1.0, sit), ride=(.6, True, 5.0, lambda t: sit(t, True)), walk=(1.0, True, 5.0, lambda t: gait(t, False)), run=(.66, True, 17.0, lambda t: gait(t, True)),
                 attack=(.7, False, 3, lambda t: keyed(t * .7, a)), attack2=(.7, False, 3, lambda t: keyed(t * .7, a2)), dash=(.4, False, 34, lambda t: keyed(t * .4, dk)),
                 spin=(.75, False, 14, lambda t: keyed(t * .75, spin_keys())), cast=(.85, False, 3, lambda t: keyed(t * .85, cast_keys())), death=(1.3, False, 1, lambda t: keyed(t * 1.3, death_keys())),
                 staff_idle=(3.2, True, 1.2, lambda t: staff_hold(idle(t))), staff_walk=(1.0, True, 5.0, lambda t: staff_hold(gait(t, False), math.cos(2 * math.pi * t))), staff_run=(.66, True, 17.0, lambda t: staff_hold(gait(t, True), math.cos(2 * math.pi * t), .75)),

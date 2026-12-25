@@ -99,7 +99,7 @@ func _ready() -> void:
 	_offsets = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interiors/offsets.json"))
 	RenderingServer.set_default_clear_color(Color(0.03, 0.025, 0.035))
 	var night := CanvasModulate.new()
-	night.color = Color(0.72, 0.68, 0.74)
+	night.color = Color(0.93, 0.88, 0.86)
 	add_child(night)
 	var shell := _sprite("pokoj_" + room_name, ROOMS_DIR % room_name)
 	shell.z_index = -2
@@ -111,7 +111,7 @@ func _ready() -> void:
 	player.position = Travel.iso(size.x / 2.0, size.y - 0.8)
 	add_child(player)
 	var camera: Camera2D = player.get_node(^"Camera")
-	camera.zoom = Vector2(2.0, 2.0)
+	camera.zoom = Vector2(2.3, 2.3)
 	camera.reset_smoothing.call_deferred()
 	Atmosphere.light(player, Vector2(0, -28), Color(0.9, 0.85, 1.0), 0.45, 1.4).name = "HeroLight"
 	if room_name == "karczma" and Travel.from_upstairs:

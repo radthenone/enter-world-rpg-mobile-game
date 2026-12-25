@@ -1,20 +1,13 @@
 # Postać i ekwipunek
 
-## Wygląd (2D)
+## Kreator
 
-- Kreator (`scripts/creator/`): fryzura, strój, kolory skóry, włosów, stroju i dodatków. Strój to zarazem **rola**.
-  Opcje i zapis: `scripts/character/appearance.gd`. Zmiana w grze: Menu, „Wygląd i rola”.
-- Postać (`scripts/character/character.gd`) składa się z warstw: ciało, strój, włosy, przedmioty. Warstwy barwi
-  `character.gdshader` (R to jasność, G i B to udział koloru 1 i 2). Grafiki postaci nie importuj jako lossy.
-- Cios to na razie sam ruch ciała w `Character.attack()`, bez osobnych klatek zamachu.
-
-## Kreator 3D
-
-- `scripts/view3d/creator_3d.gd`, scena `scenes/view3d/creator.tscn` (`Travel.CREATOR`). Najpierw płeć i rola, potem
-  karty Sylwetka, Twarz, Oczy i Włosy. „Losuj” zmienia wygląd, nie rolę. Wraca się tu z gry przez Menu, „Wygląd i rola”.
-- Wybór: 2 płcie, 4 role, budowa ciała, biust (u kobiet), 5 twarzy, 8 ust, 4 kształty i 8 kolorów oczu, 10 fryzur,
-  kolory włosów, skóry i ubrania. Liczby są w `CharacterAppearance.COUNTS`.
-- Zapis jest wspólny z 2D. Wersja 2D ma mniej fryzur i kolorów, więc bierze najbliższe (`FLAT_COUNTS`, `FLAT_HAIR`).
+- `scripts/figures/creator.gd`, scena `scenes/creator.tscn` (`Travel.CREATOR`). Najpierw płeć i rola, potem karty
+  Sylwetka, Twarz, Usta, Oczy, Włosy, Kolory. „Losuj” zmienia wygląd, nie rolę. Wraca się tu z gry przez Menu, „Wygląd i rola”.
+- Panel ma być czytelny na telefonie: ciemny tekst na kremowym tle, napisy od 28 px, przyciski od 72 px (przy 1280×720).
+  Układ zmienia się sam na pionowy.
+- Wybór: 2 płcie, 4 role (strój to zarazem **rola**), budowa ciała, biust (u kobiet), 5 twarzy, 8 ust, 4 kształty i 8 kolorów
+  oczu, 10 fryzur, kolory włosów, skóry i ubrania. Liczby i zapis: `scripts/character/appearance.gd` (`COUNTS`).
 - Nowe kształty dodaje się w `tools/blender3d/vroid.py` (`MOUTHS`, `HAIRS`), zob. [grafika.md](grafika.md).
 
 ## Ekwipunek
@@ -23,10 +16,15 @@
 - Początek jest skromny: proste ubranie, drewniany miecz z tarczą z desek, kawał patyka, prosty łuk albo stary nóż.
   Plecak jest pusty.
 - Spis przedmiotów i zestawy startowe (`STARTING`): `scripts/items/items.gd`. Ekran: `scripts/ui/inventory_screen.gd`.
+- **Założone rzeczy widać na postaci** w ekwipunku, na portrecie i w świecie (poza pierścieniem). `model` to nazwa części
+  z `people.py`, `colors` to jej trzy barwy. Hełm chowa fryzurę, chyba że przedmiot ma `keeps_hair`.
+- Ikona to rysunek tej samej części (`assets/items/<id>.png`). Nowy przedmiot to wpis w `items.gd` i `tools/bake_icons.gd`.
 - Statystyki przedmiotów liczą się w walce (`Hero.stats()`), rzecz z plecaka można rozbić na złoto.
-- Nowy przedmiot w innych kolorach nie wymaga renderu, wystarczy wpis w `items.gd`.
 
-Na modelu 3D widać na razie tylko strój i broń startową roli, zdobyte rzeczy zmieniają same statystyki.
+## Przedmioty a role
 
-Po zmianie modelu lub ruchu postaci 2D trzeba od nowa wyrenderować ekwipunek i siedzące pozy
-(zob. [grafika.md](grafika.md)).
+- `classes` w `items.gd` mówi, kto może nosić rzecz (bez tego pola każdy). Każda rola ma swoją broń, nakrycie głowy
+  i ubranie: rycerz płyty i tarcze, mag szaty, kapelusze i kostury, łowca łuki i kaptur, łotrzyk sztylet, chustę i skórę.
+- Łup pasuje do roli gracza (`scripts/loot/loot.gd`). Dopóki na którymś miejscu jest pustka albo rzecz startowa, przedmioty
+  wypadają częściej (40% zamiast 16%) i trafiają właśnie w to miejsce: najpierw broń, ubranie, nakrycie głowy.
+  Od poziomu 8 co piąty łup jest dla innej roli, na sprzedaż.

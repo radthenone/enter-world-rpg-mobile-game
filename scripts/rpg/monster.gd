@@ -7,18 +7,7 @@ extends CharacterBody2D
 
 signal died(monster: Monster)
 
-## Arkusz: 5 kierunków w wierszach (dół, dół-lewo, lewo, góra-lewo, góra), pozostałe 3 to odbicia.
-const IDLE := 3
-const WALK := 8
-const ATTACK := 5
-const DEATH := 4
-const COLUMNS := IDLE + WALK + ATTACK + DEATH
-const ROWS := 5
-## Tyle pikseli arkusza ma jeden piksel świata.
-const DENSITY := 1.7
-## Tyle pikseli arkusza jest od dołu klatki do stóp.
-const FEET := 34.0
-
+const MonsterFigure := preload("res://scripts/figures/monster_figure.gd")
 const NOTICE := 250.0
 const LEASH := 620.0
 const PIXELS_PER_CYCLE := 70.0
@@ -35,12 +24,10 @@ var level: int:
 	get: return fighter.level
 
 var _home := Vector2.ZERO
-var _sprite := Sprite2D.new()
+var _figure: MonsterFigure
 var _bar := Node2D.new()
 var _speed := 100.0
 var _skills: Array = []
-var _direction := 0
-var _phase := 0.0
 var _attack_left := 0.0
 var _attack_time := 0.4
 var _death_time := -1.0
@@ -100,27 +87,18 @@ func _ready() -> void:
 	collision_mask = Combat.WALLS
 	_home = position
 	_wander_left = randf_range(0.5, 4.0)
-	_direction = randi() % 8
-	_phase = randf()
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = minf(fighter.radius, 20.0)
 	shape.shape = circle
 	add_child(shape)
-	var path: String = Monsters.ART % Monsters.ALL[kind]["art"]
-	if ResourceLoader.exists(path):
-		_sprite.texture = load(path)
-		_sprite.hframes = COLUMNS
-		_sprite.vframes = ROWS
-		_sprite.scale = Vector2(_size, _size) / float(Monsters.ALL[kind].get("density", DENSITY))
-		_sprite.offset.y = FEET - _sprite.texture.get_height() / float(ROWS) / 2.0
-	add_child(_sprite)
+	_figure = MonsterFigure.new(self)
+	add_child(_figure)
 	_bar.material = Fx.unshaded(false)
 	_bar.z_index = 6
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
 	fighter.changed.connect(_bar.queue_redraw)
-	_update_frame()
 
 
 ## Zaczyna gonić wskazany cel, nawet gdy go jeszcze nie widzi.
@@ -152,8 +130,6 @@ func _physics_process(delta: float) -> void:
 	if _detour <= 0.0 and wanted.length() > 30.0 and position.distance_to(before) < wanted.length() * delta * 0.3 and not fighter.is_busy():
 		_detour = 0.6
 		_detour_side = -_detour_side
-	if wanted.length() > 5.0 and _attack_left <= 0.0:
-		_face(wanted)
 
 
 func _look_around() -> void:
@@ -246,50 +222,18 @@ func _spread() -> Vector2:
 
 
 ## Wołane przez Fighter przy każdym ciosie.
-func attack(aim: Vector2, time: float) -> void:
-	_face(aim)
+func attack(_aim: Vector2, time: float) -> void:
 	_attack_time = time
 	_attack_left = time
 
 
-func _face(way: Vector2) -> void:
-	_direction = posmod(roundi((way.angle() - PI / 2.0) / (TAU / 8.0)), 8)
-
-
 func _process(delta: float) -> void:
+	_flash = maxf(0.0, _flash - delta * 6.0)
 	if _death_time >= 0.0:
 		_death_time += delta
-		_sprite.modulate.a = clampf((3.2 - _death_time) / 1.2, 0.0, 1.0)
+		queue_redraw()
 		if _death_time > 3.2:
 			queue_free()
-	elif velocity.length() > 8.0:
-		_phase = fposmod(_phase + delta * velocity.length() / (PIXELS_PER_CYCLE * _size), 1.0)
-	else:
-		_phase = fposmod(_phase + delta * 0.7, 1.0)
-	_flash = maxf(0.0, _flash - delta * 6.0)
-	var tint := _tint
-	if fighter.has_effect("slow"):
-		tint *= Color(0.65, 0.85, 1.25)
-	tint = tint.lerp(Color(3.0, 2.6, 2.4), _flash)
-	_sprite.modulate = Color(tint, _sprite.modulate.a)
-	_update_frame()
-
-
-func _update_frame() -> void:
-	if _sprite.texture == null:
-		return
-	var column := 0
-	if _death_time >= 0.0:
-		column = IDLE + WALK + ATTACK + mini(int(_death_time * 9.0), DEATH - 1)
-	elif _attack_left > 0.0:
-		column = IDLE + WALK + mini(int((1.0 - _attack_left / _attack_time) * ATTACK), ATTACK - 1)
-	elif velocity.length() > 8.0:
-		column = IDLE + int(_phase * WALK)
-	else:
-		column = [0, 1, 2, 1][int(_phase * 4.0)]
-	var row := _direction if _direction <= 4 else 8 - _direction
-	_sprite.flip_h = _direction > 4
-	_sprite.frame_coords = Vector2i(column, row)
 
 
 func _on_hurt(_amount: int, from: Fighter) -> void:
@@ -319,12 +263,8 @@ func _on_died(from: Fighter) -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, fighter.radius * 1.25, Color(0.03, 0.01, 0.05, 0.4), true, -1.0, true)
-	if _sprite.texture == null:
-		# brak grafiki: prosta sylwetka, żeby było widać, gdzie stoi
-		draw_set_transform(Vector2(0, -fighter.chest), 0.0, Vector2(0.6, 1.0))
-		draw_circle(Vector2.ZERO, fighter.chest, _tint.darkened(0.3))
+	if _death_time < 2.0:
+		Figure.shade(self, fighter.radius * 1.1)
 
 
 func _draw_bar() -> void:

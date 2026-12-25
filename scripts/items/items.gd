@@ -1,8 +1,7 @@
 class_name Items
 extends RefCounted
-## Spis przedmiotów i miejsc na postaci. Model to nazwa grafiki w assets/equipment.
+## Spis przedmiotów i miejsc na postaci. Model to nazwa części z tools/blender3d/people.py.
 
-const ART := "res://assets/equipment/"
 
 const SLOTS: Array[String] = ["helm", "amulet", "cloak", "chest", "belt", "weapon", "shield", "gloves", "ring", "boots"]
 const SLOT_NAMES := {
@@ -32,7 +31,7 @@ const ALL := {
 		"colors": ["9a9ea8", "8a6a34", "4a3020"], "stats": {"damage": 12}},
 	"sword_black": {"classes": ["traveler", "knight"], "name": "Ostrze Czarnej Straży", "slot": "weapon", "model": "sword", "rarity": 3,
 		"colors": ["4b4553", "a3262a", "241a1e"], "stats": {"damage": 31, "life": 20}},
-	"axe_headsman": {"classes": ["traveler", "knight", "ranger"], "name": "Topór kata", "slot": "weapon", "model": "axe", "rarity": 2,
+	"axe_headsman": {"classes": ["traveler", "knight"], "name": "Topór kata", "slot": "weapon", "model": "axe", "rarity": 2,
 		"colors": ["7d8088", "6e2a26", "4a3222"], "stats": {"damage": 24}},
 	"staff_ash": {"classes": ["mage"], "name": "Kostur popiołów", "slot": "weapon", "model": "staff", "rarity": 1,
 		"colors": ["4a382c", "a8843c", "e8641e"], "stats": {"damage": 15, "mana": 40}},
@@ -48,13 +47,33 @@ const ALL := {
 		"colors": ["85878f", "7a5f34", "4a3020"], "stats": {"armor": 6}},
 	"helm_horned": {"classes": ["knight"], "name": "Hełm rogatego", "slot": "helm", "model": "helm_horned", "rarity": 2,
 		"colors": ["55525c", "8a6a34", "b5a27e"], "stats": {"armor": 14, "damage": 4}},
-	"crown_ash": {"classes": ["mage", "knight"], "name": "Korona popiołów", "slot": "helm", "model": "helm_crown", "rarity": 3, "keeps_hair": true,
+	"crown_ash": {"classes": ["mage"], "name": "Korona popiołów", "slot": "helm", "model": "helm_crown", "rarity": 3, "keeps_hair": true,
 		"colors": ["b08a40", "b3232a", "4a3020"], "stats": {"armor": 9, "mana": 60}},
-	"chest_leather": {"classes": ["traveler", "knight", "ranger"], "name": "Skórzany kaftan", "slot": "chest", "model": "chest_leather", "rarity": 0,
+	"chest_leather": {"classes": ["traveler", "knight"], "name": "Skórzany kaftan", "slot": "chest", "model": "chest_leather", "rarity": 0,
 		"colors": ["5c3c26", "8c8a88", "3c281c"], "stats": {"armor": 10}},
 	"chest_plate": {"classes": ["knight"], "name": "Płyty strażnika", "slot": "chest", "model": "chest_plate", "rarity": 2,
 		"colors": ["767a85", "a8843c", "3a3436"], "stats": {"armor": 28, "life": 25}},
-	"gloves_leather": {"name": "Skórzane rękawice", "slot": "gloves", "model": "gloves_leather", "rarity": 0,
+	"dagger_steel": {"classes": ["traveler", "ranger"], "name": "Sztylet włóczęgi", "slot": "weapon", "model": "dagger", "rarity": 1,
+		"colors": ["b4bac6", "a8843c", "5a3524"], "stats": {"damage": 16}},
+	"staff_moon": {"classes": ["mage"], "name": "Księżycowy kostur", "slot": "weapon", "model": "staff", "rarity": 2,
+		"colors": ["6a7488", "b9bfcc", "4a78c8"], "stats": {"damage": 25, "mana": 50}},
+	"hat_witch": {"classes": ["mage"], "name": "Kapelusz ucznia", "slot": "helm", "model": "helm_hat", "rarity": 0, "keeps_hair": true,
+		"colors": ["3c3f7a", "b08a40", "2c2440"], "stats": {"armor": 3, "mana": 15}},
+	"hood_forest": {"classes": ["ranger"], "name": "Leśny kaptur", "slot": "helm", "model": "helm_hood", "rarity": 0,
+		"colors": ["2f5a36", "8a6a34", "2a3a2c"], "stats": {"armor": 5}},
+	"bandana_road": {"classes": ["traveler"], "name": "Chusta włóczęgi", "slot": "helm", "model": "helm_bandana", "rarity": 0, "keeps_hair": true,
+		"colors": ["a83a2e", "8c8a88", "4a3020"], "stats": {"armor": 4, "life": 5}},
+	"robe_apprentice": {"classes": ["mage"], "name": "Szata adepta", "slot": "chest", "model": "chest_robe", "rarity": 0,
+		"colors": ["3f4f8c", "b08a40", "2a2a4a"], "stats": {"armor": 6, "mana": 20}},
+	"robe_ember": {"classes": ["mage"], "name": "Szata żaru", "slot": "chest", "model": "chest_robe", "rarity": 2,
+		"colors": ["7a2230", "c8963a", "3a1c28"], "stats": {"armor": 14, "mana": 55}},
+	"chest_hunter": {"classes": ["ranger"], "name": "Kaftan tropiciela", "slot": "chest", "model": "chest_leather", "rarity": 1,
+		"colors": ["3f5a34", "8a6a34", "5a3a24"], "stats": {"armor": 13, "damage": 3}},
+	"gloves_silk": {"classes": ["mage"], "name": "Rękawiczki adepta", "slot": "gloves", "model": "gloves_leather", "rarity": 0,
+		"colors": ["4a4f86", "b08a40", "c8963a"], "stats": {"armor": 2, "mana": 8}},
+	"boots_mage": {"classes": ["mage"], "name": "Trzewiki adepta", "slot": "boots", "model": "boots_leather", "rarity": 0,
+		"colors": ["3a3560", "b08a40", "a8843c"], "stats": {"armor": 3, "mana": 8}},
+	"gloves_leather": {"classes": ["traveler", "knight", "ranger"], "name": "Skórzane rękawice", "slot": "gloves", "model": "gloves_leather", "rarity": 0,
 		"colors": ["4c3222", "8c8a88", "3c281c"], "stats": {"armor": 3}},
 	"gloves_plate": {"classes": ["knight"], "name": "Stalowe pięści", "slot": "gloves", "model": "gloves_plate", "rarity": 1,
 		"colors": ["767a85", "a8843c", "3a3436"], "stats": {"armor": 7, "damage": 3}},
@@ -101,6 +120,7 @@ const NOUNS := {
 	"helm_iron": "Szyszak", "helm_horned": "Rogaty hełm", "helm_crown": "Korona", "chest_leather": "Kaftan", "chest_plate": "Zbroja",
 	"gloves_leather": "Rękawice", "gloves_plate": "Pancerne rękawice", "boots_leather": "Buty", "boots_plate": "Nagolenniki",
 	"belt_heavy": "Pas", "cloak_long": "Płaszcz", "cloak_fur": "Futro", "amulet": "Amulet", "ring_band": "Pierścień",
+	"dagger": "Sztylet", "helm_hat": "Kapelusz", "helm_hood": "Kaptur", "helm_bandana": "Chusta", "chest_robe": "Szata",
 }
 const ENDS: Array[String] = ["kruka", "wilka", "popiołów", "głodu", "zimy", "burzy", "krwi", "cieni", "grobów", "żaru", "mgły", "wartownika"]
 const LEGENDS: Array[String] = ["Zguba Królów", "Ostatni Świt", "Szept Otchłani", "Żelazna Przysięga", "Łza Nocy", "Gniew Zmierzchu",
@@ -125,14 +145,17 @@ static func exists(id: String) -> bool:
 	return ALL.has(id) or not data(id).is_empty()
 
 
-## Nowy losowy przedmiot z łupu.
-static func roll(level: int, rarity: int, outfit := "") -> String:
-	# łup zawsze pasuje do postaci, którą gracz gra
-	if outfit.is_empty():
-		var look := CharacterAppearance.load_saved()
-		outfit = CharacterAppearance.OUTFITS[look.values["outfit"]]
-	var bases := ALL.keys().filter(func(base: String) -> bool: return usable(base, outfit))
-	return "%s~%d~%d~%d" % [bases[randi() % bases.size()], maxi(1, level), clampi(rarity, 0, 3), randi()]
+## Proste rzeczy startowe nie wypadają z potworów, bo łup ma być lepszy od nich także z wyglądu.
+const SIMPLE: Array[String] = ["knife_old", "stick", "sword_wood", "bow_plain", "shield_plank"]
+
+
+## Nowy losowy przedmiot dla roli outfit, najlepiej na miejsce slot (pusty napis to dowolne).
+static func roll(level: int, rarity: int, outfit: String, slot := "") -> String:
+	var bases := ALL.keys().filter(func(base: String) -> bool: return usable(base, outfit) and base not in SIMPLE)
+	var fitting := bases.filter(func(base: String) -> bool: return ALL[base]["slot"] == slot)
+	if not fitting.is_empty():
+		bases = fitting
+	return "%s~%d~%d~%d" % [bases.pick_random(), maxi(1, level), clampi(rarity, 0, 3), randi()]
 
 
 ## Ile złota jest wart przedmiot.
@@ -181,13 +204,6 @@ static func slot_of(id: String) -> String:
 	return data(id)["slot"]
 
 
+## Ikona to rysunek tej samej części, którą widać na postaci. Losowy łup bierze ikonę swojego wzoru.
 static func icon(id: String) -> Texture2D:
-	return load(ART + "icons/%s.png" % data(id)["model"])
-
-
-## Barwi grafikę przedmiotu jego kolorami. Działa dla ikon i warstw postaci.
-static func tint(material: ShaderMaterial, id: String) -> void:
-	var colors: Array = data(id)["colors"]
-	material.set_shader_parameter("color_1", Color(colors[0]))
-	material.set_shader_parameter("color_2", Color(colors[1]))
-	material.set_shader_parameter("color_fixed", Color(colors[2]))
+	return load("res://assets/items/%s.png" % id.get_slice("~", 0))

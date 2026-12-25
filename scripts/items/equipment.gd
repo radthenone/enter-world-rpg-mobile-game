@@ -43,13 +43,17 @@ static func load_saved(outfit := "traveler", path := SAVE_PATH) -> Equipment:
 		result._fill_with_start()
 		return result
 	var seen := {}
+	var lost: Array[String] = []        # rzeczy, których ta rola już nie nosi, wracają do plecaka
 	var saved_worn: Variant = file.get_value(SECTION + outfit, "worn", {})
 	if saved_worn is Dictionary:
 		for slot: Variant in saved_worn:
 			var id: Variant = saved_worn[slot]
-			if id is String and Items.exists(id) and Items.slot_of(id) == slot and Items.usable(id, outfit):
-				result.worn[slot] = id
+			if id is String and Items.exists(id) and Items.slot_of(id) == slot:
 				seen[id] = true
+				if Items.usable(id, outfit):
+					result.worn[slot] = id
+				else:
+					lost.append(id)
 	var saved_bag: Variant = file.get_value(SECTION + outfit, "bag", [])
 	if saved_bag is Array:
 		for i in mini(saved_bag.size(), BAG_SIZE):
@@ -57,6 +61,8 @@ static func load_saved(outfit := "traveler", path := SAVE_PATH) -> Equipment:
 			if id is String and Items.exists(id) and not seen.has(id):
 				result.bag[i] = id
 				seen[id] = true
+	for id in lost:
+		result.add(id)
 	return result
 
 

@@ -25,9 +25,9 @@ static func launch(from: Fighter, aim: Vector2, skill: Dictionary) -> void:
 	shot._velocity = aim / Combat.ground(aim).length() * float(skill["speed"])
 	shot._left = float(skill["range"]) / float(skill["speed"])
 	shot._height = from.chest
-	shot._color = Color(skill["color"])
+	shot._color = Fx.vivid(Color(skill["color"]))
 	shot._size = skill.get("size", 1.0)
-	shot.material = Fx.unshaded(not skill.get("arrow", false))
+	shot.material = Fx.unshaded(false)
 	var parent := from.body.get_parent()
 	parent.add_child(shot)
 	shot.global_position = from.body.global_position + aim * 8.0

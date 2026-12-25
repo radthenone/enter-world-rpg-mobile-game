@@ -55,7 +55,7 @@ Ceny, nagrody i zapis postępu są w `scripts/tavern/`.
 - **Obóz:** poza miastem, z dala od potworów, przycisk **Obóz** rozbija namiot i ognisko. Można tam ugotować gulasz,
   usiąść, przespać się i zapisać grę. W karczmie też można usiąść, zjeść, spać i zapisać.
 
-Kod: `scripts/party/`, `scripts/quests/`, `scripts/camp/`. Siedzące postacie robi `tools/blender/poses.py`,
+Kod: `scripts/party/`, `scripts/quests/`, `scripts/camp/`. Śpiwory i kociołek robi `tools/blender/camp.py`,
 rzeczy obozowe `tools/blender/camp.py`.
 
 ## Lochy
@@ -99,23 +99,20 @@ godot --path .            # gra
 | --- | --- |
 | `scenes/` | sceny (`.tscn`), startowa to `boot.tscn`, miasteczko to `main.tscn` |
 | `scripts/` | skrypty GDScript |
-| `assets/characters/` | grafika postaci |
-| `assets/equipment/` | przedmioty: warstwy na postać i ikony |
+| `assets/3d/` | modele postaci, przedmiotów i potworów |
+| `assets/items/` | ikony przedmiotów |
 | `assets/npc/` | mieszkańcy, straż, konie i pojazdy |
-| `assets/monsters/` | potwory |
 | `assets/tiles/` | kafelki izometryczne i budynki |
 | `assets/interiors/` | pokoje i meble |
 | `assets/ui/` | grafika interfejsu |
-| `assets/3d/` | modele i tekstury wersji 3D |
 
 Pliki `.import` i `.uid` tworzy Godot. Trzeba je commitować razem z plikami, których dotyczą.
 
 ## Grafika i licencje
 
 Budynki, rekwizyty, wnętrza i podłoże powstają z własnych modeli renderowanych skryptami
-w `tools/blender/` (licencja MIT jak kod). Postacie zbudowane są na modelu człowieka
-MakeHuman na licencji CC0 (`tools/blender/makehuman/LICENSE.md`); stroje i włosy są własne. Postacie 3D powstały z przykładowych
-modeli VRoid Studio (pixiv Inc.) na ich własnej licencji (`assets/3d/models/hero/LICENSE.md`).
+w `tools/blender/` (licencja MIT jak kod). Postacie powstały z przykładowych modeli VRoid Studio (pixiv Inc.)
+na ich własnej licencji (`assets/3d/models/hero/LICENSE.md`), stroje i przedmioty są własne.
 
 ## Ustawienia dla telefonu
 
@@ -124,17 +121,6 @@ modeli VRoid Studio (pixiv Inc.) na ich własnej licencji (`assets/3d/models/her
 - Renderer Compatibility (OpenGL), który działa też na starszych telefonach.
 - Kompresja tekstur ETC2/ASTC, wymagana przy eksporcie na telefony.
 - Mysz udaje dotyk, więc sterowanie można testować na komputerze.
-
-## Wersja 3D
-
-Gra przechodzi etapami na 3D z modelami z Blendera. Logika (ruch, walka, skille, łupy, interfejs) jest wspólna
-i dalej liczy wszystko w pikselach rzutu izometrycznego, a `scripts/view3d/` pokazuje to jako scenę 3D z takim samym
-kadrem kamery. Dopóki 3D nie dorówna wersji 2D, są to dwa osobne eksporty.
-
-- Uruchomienie na komputerze: `godot --path . -- --3d`. Paczka przeglądarkowa: `tools/build_web.sh 3d` (do `build/web3d`).
-- Styl jest rysunkowy, z postaciami jak z anime, jasnym dniem i ciemnymi strefami, w których czają się potwory.
-- Gotowe: rozbudowany kreator postaci, cztery role, rynek z karczmą, cmentarz, las za bramą, potwory i wszystkie skille.
-- Szczegóły techniczne: [docs/3d.md](docs/3d.md), budowanie modeli: [docs/grafika.md](docs/grafika.md).
 
 ## Wersja w przeglądarce
 

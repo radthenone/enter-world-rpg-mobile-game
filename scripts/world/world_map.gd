@@ -230,6 +230,17 @@ static func snow(x: float, y: float) -> float:
 
 
 ## 0 to zwykła ziemia, 1 to środek bagien przy opactwie.
+## Mrok miejsca: 0 to słoneczny dzień, 1 to cmentarz albo serce bagien. Tam są potwory, a lampy świecą.
+static func gloom(x: float, y: float) -> float:
+	var result := swamp(x, y)
+	for zone: Array in WILDS:
+		if zone[2] == "cmentarz":
+			var r: Rect2 = zone[1]
+			var gap := maxf(maxf(r.position.x - x, x - r.end.x), maxf(r.position.y - y, y - r.end.y))
+			result = maxf(result, clampf(1.0 - (gap + 1.0) / 5.0, 0.0, 1.0))
+	return result
+
+
 static func swamp(x: float, y: float) -> float:
 	return clampf(1.6 - Vector2((x - 80.0) / 24.0, (y - 18.0) / 22.0).length() * 1.5, 0.0, 1.0)
 
@@ -251,7 +262,7 @@ static func place_name(cell: Vector2) -> String:
 		return "Śnieżne Turnie"
 	if swamp(cell.x, cell.y) > 0.4:
 		return "Krucze Bagna"
-	return "Mroczne Ostępy"
+	return "Zielone Ostępy"
 
 
 static func build() -> void:
@@ -650,7 +661,7 @@ static func picture() -> ImageTexture:
 	build()
 	var size := RECT.size / 2
 	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var colors := {COBBLE: Color("8d8478"), DIRT: Color("7a5c3c"), WATER: Color("1d3d4c"), FIELD: Color("5a4326")}
+	var colors := {COBBLE: Color("d3c8ba"), DIRT: Color("e0c08e"), WATER: Color("4fa3d8"), FIELD: Color("b07c50")}
 	for y in size.y:
 		for x in size.x:
 			var cx := x * 2 + RECT.position.x
@@ -658,11 +669,11 @@ static func picture() -> ImageTexture:
 			var kind := maxi(at(cx, cy), at(cx + 1, cy + 1))
 			if x == 0 or y == 0 or x == size.x - 1 or y == size.y - 1:
 				# ciemna ramka, bo mapka przy granicy świata rozciąga skrajne piksele
-				image.set_pixel(x, y, Color("0c0a10"))
+				image.set_pixel(x, y, Color("2b3a5c"))
 			elif kind != SOIL:
 				image.set_pixel(x, y, colors[kind])
 			else:
-				var color := (Color("2f3325") * land_tint(cx, cy)).lerp(Color("8d98a6"), snow(cx, cy) * 0.85).lerp(Color("262f33"), swamp(cx, cy) * 0.6)
+				var color := (Color("7dbb55") * land_tint(cx, cy)).lerp(Color("eef3fb"), snow(cx, cy) * 0.85).lerp(Color("4d6650"), gloom(cx, cy) * 0.75)
 				image.set_pixel(x, y, color.darkened(clampf(_density.get_noise_2d(cx, cy) * 0.5, 0.0, 0.3)))
 	for zone: Array in TOWNS:
 		var area := Rect2i(zone[1])
@@ -670,15 +681,15 @@ static func picture() -> ImageTexture:
 			var frame := Rect2i((area.position - RECT.position) / 2, area.size / 2)
 			for side: Rect2i in [Rect2i(frame.position, Vector2i(frame.size.x, 1)), Rect2i(frame.position, Vector2i(1, frame.size.y)),
 					Rect2i(frame.position + Vector2i(0, frame.size.y), Vector2i(frame.size.x, 1)), Rect2i(frame.position + Vector2i(frame.size.x, 0), Vector2i(1, frame.size.y + 1))]:
-				image.fill_rect(side, Color("77747f"))
-	image.fill_rect(Rect2i((Vector2i(7, 9) - RECT.position) / 2, Vector2i(8, 2)), Color("8d8478"))
+				image.fill_rect(side, Color("8a8494"))
+	image.fill_rect(Rect2i((Vector2i(7, 9) - RECT.position) / 2, Vector2i(8, 2)), Color("d3c8ba"))
 	var houses: Array[Vector2] = [Vector2(11, 5), Vector2(5, 10), Vector2(16, 7), Vector2(5, 3), Vector2(9, 16), Vector2(14, 15), Vector2(16, 2)]
 	for item: Array in BUILDINGS:
 		if item[0] == "zamek":
-			image.fill_rect(Rect2i((Vector2i(floori(item[1]), floori(item[2])) - RECT.position) / 2 - Vector2i(2, 2), Vector2i(4, 4)), Color("d8c79a"))
+			image.fill_rect(Rect2i((Vector2i(floori(item[1]), floori(item[2])) - RECT.position) / 2 - Vector2i(2, 2), Vector2i(4, 4)), Color("c8574a"))
 		else:
 			houses.append(Vector2(item[1], item[2]))
 	for house in houses:
-		image.fill_rect(Rect2i((Vector2i(house.floor()) - RECT.position) / 2, Vector2i(2, 2)), Color("c2a477"))
+		image.fill_rect(Rect2i((Vector2i(house.floor()) - RECT.position) / 2, Vector2i(2, 2)), Color("b5563f"))
 	_image = ImageTexture.create_from_image(image)
 	return _image

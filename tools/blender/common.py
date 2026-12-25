@@ -1,34 +1,60 @@
-"""Wspólne narzędzia do renderowania grafiki w Blenderze (moduł bpy)."""
-import math, random
+"""Wspólne narzędzia do renderowania grafiki w Blenderze (moduł bpy).
+
+Świat ma styl rysunkowy: słoneczny dzień, czyste kolory i kontur. Modele opisują barwy w mrocznej palecie,
+a `day()` zamienia je na dzienne. Lochy i stare postacie zostają przy mrocznej: `common.DAY = False` przed budową modelu.
+"""
+import colorsys, math, os, random
 import bpy
+import numpy as np
+from PIL import Image
+from scipy.ndimage import maximum_filter
 from mathutils import Vector, Matrix
 
 def reset(samples, threads=1):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    _cache.clear()
     s = bpy.context.scene
     s.render.engine = "CYCLES"
-    s.cycles.samples = samples
-    s.cycles.use_denoising = False
+    s.cycles.samples = max(6, samples // 2) if DAY else samples
+    s.cycles.use_denoising = DAY       # gładkie, malowane plamy i dwa razy mniej próbek
     s.cycles.max_bounces = 3
     s.render.film_transparent = True
     s.render.threads_mode = "FIXED"
     s.render.threads = threads
     s.render.use_persistent_data = True
     s.view_settings.view_transform = "Standard"
+    s.view_layers[0].material_override = None
     s.render.image_settings.file_format = "PNG"
     s.render.image_settings.color_mode = "RGBA"
     return s
 
+DAY = True
+
+def day(color):
+    """Barwa z mrocznej palety jako dzienna: jaśniejsza i nasycona. Czerń (wnęki) zostaje czarna."""
+    r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)); h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    if v < 0.1: return color
+    if s < 0.13: h, s, v = h, s * 0.75, min(0.93, 0.42 + v * 0.82)         # kamień: jasny, prawie biały
+    elif 0.2 < h < 0.52: h, s, v = min(h, 0.37), min(0.62, s + 0.24), min(0.9, 0.34 + v * 1.2)      # liście: żywa zieleń
+    else: s, v = min(0.72, s * 1.1 + 0.02), min(0.96, 0.3 + v * 1.12)
+    return "#" + "".join("%02x" % round(c * 255) for c in colorsys.hsv_to_rgb(h, s, v))
+
 def lights(sun=3.2, ambient=0.55):
+    if DAY: sun, ambient = sun * 0.86, ambient * 1.35
     s = bpy.context.scene
     w = bpy.data.worlds.new("w"); s.world = w
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (0.35, 0.4, 0.62, 1); bg.inputs[1].default_value = ambient
-    for energy, color, rot in ((sun, (1.0, 0.86, 0.68), (48, 0, -18)), (sun * 0.28, (0.45, 0.55, 1.0), (60, 0, 120))):
+    bg.inputs[0].default_value = (0.56, 0.63, 0.9, 1) if DAY else (0.35, 0.4, 0.62, 1); bg.inputs[1].default_value = ambient
+    for energy, color, rot in ((sun, (1.0, 0.93, 0.8) if DAY else (1.0, 0.86, 0.68), (38, 0, -26) if DAY else (48, 0, -18)), (sun * 0.28, (0.45, 0.55, 1.0), (60, 0, 120))):
         l = bpy.data.lights.new("sun", "SUN"); l.energy = energy; l.color = color; l.angle = math.radians(4)
         o = bpy.data.objects.new("sun", l); s.collection.objects.link(o)
         o.rotation_euler = [math.radians(a) for a in rot]
+
+def shade_reach(p):
+    """Miejsce na ziemi, w które pada cień punktu p (słońce z lights())."""
+    d = Matrix.Rotation(math.radians(-26), 3, "Z") @ Matrix.Rotation(math.radians(38), 3, "X") @ Vector((0, 0, -1))
+    return p + d * (max(0, p.z) / -d.z)
 
 def lin(hexcolor):
     def f(c):
@@ -39,6 +65,7 @@ _cache = {}
 
 def material(color, rough=0.85, var=0.25, scale=6.0, bump=0.25, metal=0.0, bricks=None, stretch=(1, 1, 1)):
     """Materiał z plamami koloru i nierównością; bricks=(szerokość, wysokość) daje mur."""
+    if DAY: color, rough, var, scale, bump, metal = day(color), 0.95, var * 0.42, scale * 0.7, bump * 0.12, 0.0
     key = (color, rough, var, scale, bump, metal, bricks, stretch)
     if key in _cache and _cache[key].name in bpy.data.materials:
         return _cache[key]
@@ -55,6 +82,9 @@ def material(color, rough=0.85, var=0.25, scale=6.0, bump=0.25, metal=0.0, brick
     ramp = n.new("ShaderNodeValToRGB")
     base = lin(color)
     ramp.color_ramp.elements[0].position = 0.32; ramp.color_ramp.elements[1].position = 0.7
+    if DAY:      # malowane plamy zamiast ziarna
+        noise.inputs["Detail"].default_value = 2; noise.inputs["Roughness"].default_value = 0.4
+        ramp.color_ramp.elements[0].position = 0.44; ramp.color_ramp.elements[1].position = 0.54
     ramp.color_ramp.elements[0].color = tuple(c * (1 - var * 1.6) for c in base[:3]) + (1,)
     ramp.color_ramp.elements[1].color = tuple(min(1, c * (1 + var)) for c in base[:3]) + (1,)
     L(noise.outputs["Fac"], ramp.inputs["Fac"])
@@ -70,6 +100,9 @@ def material(color, rough=0.85, var=0.25, scale=6.0, bump=0.25, metal=0.0, brick
         br.inputs["Mortar Size"].default_value = bricks[1] * 0.09
         br.inputs["Color1"].default_value = (1.15, 1.12, 1.1, 1); br.inputs["Color2"].default_value = (0.62, 0.64, 0.68, 1)
         br.inputs["Mortar"].default_value = (0.3, 0.28, 0.27, 1)
+        if DAY:
+            br.inputs["Color1"].default_value = (1.08, 1.06, 1.02, 1); br.inputs["Color2"].default_value = (0.78, 0.79, 0.86, 1)
+            br.inputs["Mortar"].default_value = (0.5, 0.46, 0.5, 1); br.inputs["Mortar Size"].default_value = bricks[1] * 0.07
         L(comb.outputs[0], br.inputs["Vector"])
         mix = n.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 1
         L(color_out, mix.inputs[6]); L(br.outputs["Color"], mix.inputs[7]); color_out = mix.outputs[2]
@@ -98,7 +131,8 @@ def mesh(verts, faces, mat, smooth=False, name="o"):
 BOX_F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
 
 def box(center, size, mat, rot=(0, 0, 0), bevel=0.0):
-    hx, hy, hz = (s / 2 for s in size)
+    # ściany dwóch brył w jednej płaszczyźnie dają czarne plamy, więc każda bryła jest odrobinę większa od innej
+    more = 0.0003 + 0.00012 * (len(bpy.data.objects) * 7 % 11); hx, hy, hz = (s / 2 + more for s in size)
     vs = [Vector((x * hx, y * hy, z * hz)) for z in (-1, 1) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     R = Matrix.Rotation(rot[2], 3, "Z") @ Matrix.Rotation(rot[1], 3, "Y") @ Matrix.Rotation(rot[0], 3, "X")
     o = mesh([R @ v + Vector(center) for v in vs], BOX_F, mat)
@@ -135,3 +169,39 @@ def ball(center, r, mat, sub=3, jitter=0.0, scale=(1, 1, 1), rng=random):
         for p in me.polygons: p.use_smooth = True
     o = bpy.data.objects.new("b", me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat)
     return o
+
+# ---------- kontur ----------
+def _normals():
+    """Materiał zastępczy: normalna i odległość od kamery zamiast koloru."""
+    m = bpy.data.materials.new("n"); m.use_nodes = True; nt = m.node_tree; n = nt.nodes; L = nt.links.new
+    geo = n.new("ShaderNodeNewGeometry"); tr = n.new("ShaderNodeVectorTransform"); tr.vector_type = "NORMAL"; tr.convert_from = "WORLD"; tr.convert_to = "CAMERA"
+    L(geo.outputs["Normal"], tr.inputs[0]); cam = n.new("ShaderNodeCameraData"); sep = n.new("ShaderNodeSeparateXYZ"); L(tr.outputs[0], sep.inputs[0])
+    comb = n.new("ShaderNodeCombineXYZ")
+    for i in (0, 1):
+        k = n.new("ShaderNodeMath"); k.operation = "MULTIPLY_ADD"; k.inputs[1].default_value = 0.5; k.inputs[2].default_value = 0.5; L(sep.outputs[i], k.inputs[0]); L(k.outputs[0], comb.inputs[i])
+    k = n.new("ShaderNodeMath"); k.operation = "MULTIPLY_ADD"; k.inputs[1].default_value = 1 / 40; k.inputs[2].default_value = -10 / 40; L(cam.outputs["View Z Depth"], k.inputs[0]); L(k.outputs[0], comb.inputs[2])
+    e = n.new("ShaderNodeEmission"); L(comb.outputs[0], e.inputs[0]); L(e.outputs[0], n["Material Output"].inputs["Surface"])
+    return m
+
+def render_drawn(path, step=0.07, ink=0.62, rim=True):
+    """Render z cienkim, ciemnym konturem na krawędziach brył. step: od jakiego uskoku w głąb jest kreska."""
+    s = bpy.context.scene; s.render.filepath = path; bpy.ops.render.render(write_still=True)
+    if not DAY: return
+    raw = path[:-4] + "_n.png"; samples = s.cycles.samples; s.cycles.samples = 1; s.cycles.use_denoising = False; s.view_layers[0].material_override = _normals()
+    s.view_settings.view_transform = "Raw"; s.render.image_settings.color_depth = "16"; s.render.filter_size = 0.01
+    for o in s.collection.objects:
+        if o.is_shadow_catcher: o.hide_render = True
+    s.render.filepath = raw; bpy.ops.render.render(write_still=True)
+    s.cycles.samples = samples; s.cycles.use_denoising = True; s.view_layers[0].material_override = None; s.view_settings.view_transform = "Standard"; s.render.image_settings.color_depth = "8"
+    img = bpy.data.images.load(raw); W, H = img.size; img.colorspace_settings.name = "Non-Color"; buf = np.empty(W * H * 4, np.float32); img.pixels.foreach_get(buf)
+    n = buf.reshape(H, W, 4)[::-1]; bpy.data.images.remove(img); os.remove(raw)
+    solid = n[..., 3] > 0.5; z = np.where(solid, n[..., 2] * 40, 60.0); nx, ny = n[..., 0] * 2 - 1, n[..., 1] * 2 - 1; edge = np.zeros((H, W), np.float32)
+    for dy, dx in ((0, 1), (1, 0)):
+        a = (slice(0, H - dy), slice(0, W - dx)); b = (slice(dy, H), slice(dx, W)); dz = z[b] - z[a]
+        far = np.clip((np.abs(dz) - step) / step, 0, 1) * (rim | (solid[a] & solid[b])); bend = np.clip((np.hypot(nx[b] - nx[a], ny[b] - ny[a]) - 0.75) * 1.2, 0, 0.45) * (solid[a] & solid[b])
+        e = np.maximum(far, bend); near_a = dz > 0       # kreska leży na bliższej bryle
+        edge[a] = np.maximum(edge[a], np.where(near_a | (far == 0), e, 0)); edge[b] = np.maximum(edge[b], np.where(near_a, 0, e))
+    edge = np.maximum(edge, 0.55 * maximum_filter(edge, 3)) * solid
+    c = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32); line = c[..., :3] * 0.34 + np.array([26, 14, 34]) * 0.5
+    c[..., :3] += (line - c[..., :3]) * (edge * ink / 0.62 * 0.8)[..., None]
+    Image.fromarray(np.clip(c, 0, 255).astype(np.uint8), "RGBA").save(path)

@@ -2,7 +2,6 @@ class_name LootPiece
 extends Node2D
 ## Złoto albo przedmiot na ziemi. Bohater podnosi go, gdy podejdzie; przy pełnym plecaku pomagają towarzysze.
 
-const SHADER := preload("res://scripts/character/character.gdshader")
 const REACH := 40.0
 const GOLD_REACH := 80.0
 const SIDE := 34.0
@@ -34,10 +33,6 @@ func _show_item() -> void:
 	icon.texture = Items.icon(item)
 	icon.scale = Vector2.ONE * SIDE / maxf(icon.texture.get_width(), icon.texture.get_height())
 	icon.position.y = -12.0
-	var look := ShaderMaterial.new()
-	look.shader = SHADER
-	Items.tint(look, item)
-	icon.material = look
 	add_child(icon)
 	if int(data["rarity"]) > 0:
 		Atmosphere.light(self, Vector2(0, -10), _color, 0.8, 0.35 + 0.12 * int(data["rarity"]))

@@ -576,7 +576,8 @@ def soften(img, reach=70):
 def install(src):
     from install import clean
     out = os.path.join(ROOT, "assets/world"); os.makedirs(out, exist_ok=True)
-    offsets = {}
+    path = os.path.join(out, "offsets.json")
+    offsets = json.load(open(path)) if os.path.exists(path) else {}
     for meta in sorted(glob.glob(os.path.join(src, "*.json"))):
         name = os.path.basename(meta)[:-5]
         ox, oy = json.load(open(meta))["origin"]
@@ -587,7 +588,7 @@ def install(src):
             img = img.resize((round(img.width * k), round(img.height * k)))
             offsets[name] = [round(-ox * k), round(-oy * k), k]
         img.save(os.path.join(out, name + ".png"))
-    json.dump(offsets, open(os.path.join(out, "offsets.json"), "w"), indent=1)
+    json.dump(dict(sorted(offsets.items())), open(path, "w"), indent=1)
 
 if __name__ == "__main__":
     if sys.argv[1] == "--install":

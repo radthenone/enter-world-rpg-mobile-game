@@ -3,11 +3,11 @@
 ## Start i sceny
 
 - `scenes/boot.tscn` (`scripts/boot.gd`): bez zapisanego wyglądu otwiera kreator, inaczej ostatnio zapisane miejsce
-  (`SavePoint.resume()`). W 3D pierwsze uruchomienie zaczyna się w kreatorze (`Travel.CREATOR`), kolejne w miasteczku.
-- `scenes/main.tscn`: świat 2D. Węzły: `World` (duża mapa), `Town` (Popielny Rynek, `scenes/town/town.tscn`),
+  (`SavePoint.resume()`).
+- `scenes/main.tscn`: świat. Węzły: `World` (duża mapa), `Town` (Popielny Rynek, `scenes/town/town.tscn`),
   `DungeonSites`, `Crowd`, `Wilds`, `Player`, `Atmosphere`, `HUD`, `GateWatch`, `Doors`.
-- `scenes/interior.tscn` (wnętrza), `scenes/dungeon.tscn` (poziom lochu), `scenes/view3d/town.tscn` (świat 3D).
-- Przejścia między scenami zawsze przez `Travel` (`scripts/world/travel.gd`). `Travel.TOWN` wybiera miasteczko 2D albo 3D.
+- `scenes/interior.tscn` (wnętrza), `scenes/dungeon.tscn` (poziom lochu), `scenes/creator.tscn` (kreator).
+- Przejścia między scenami zawsze przez `Travel` (`scripts/world/travel.gd`).
 
 ## Układ kodu
 
@@ -15,13 +15,13 @@
 | --- | --- |
 | `scripts/rpg/` | walka, role, skille, potwory, poziomy |
 | `scripts/items/`, `scripts/loot/` | przedmioty, ekwipunek, łupy |
-| `scripts/character/`, `scripts/creator/` | wygląd i kreator |
+| `scripts/character/` | wygląd bohatera i jego zapis |
 | `scripts/ui/` | HUD, ekrany, mapa |
 | `scripts/world/`, `scripts/town/` | mapa świata, wnętrza, potwory w terenie, miasteczko |
 | `scripts/npc/`, `scripts/tavern/` | mieszkańcy, pojazdy, karczma, gildia, zamek, złoto |
 | `scripts/party/`, `scripts/quests/`, `scripts/camp/` | towarzysze, misje, obóz, głód |
 | `scripts/dungeon/` | lochy |
-| `scripts/view3d/` | widok 3D |
+| `scripts/figures/` | żywe modele postaci i potworów, kreator |
 | `tools/` | generatory grafiki i skrypty buildów (Godot ich nie importuje) |
 
 Klasy mają `class_name` i komentarz `##` na górze pliku. Autoloadów nie ma: stan trzymają statyczne
