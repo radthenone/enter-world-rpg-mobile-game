@@ -184,91 +184,7 @@ def hall_carpet():
     from scenery import rug
     rug(1.3, 5.0, "#5a1620")
 
-# ---------- pokoje ----------
-def room(w, d, H, low, up=None, floor="deski", windows=(), extra=None, clutter=()):
-    """Podłoga i dwie tylne ściany z modułów wioski. Punkt (0,0) to tylny róg. low, up: rodzaj ścian na dole i u góry."""
-    rows = [low] + ([up] if up else []); tall = H / len(rows)
-    box(P(w / 2, d / 2, -0.09), (w, d, 0.1), wood("#32221a"))
-    if floor == "deski":
-        r = random.Random(w * 10 + d); n = round(w / 0.17)
-        for i in range(n):
-            y = -r.uniform(0, 0.9)
-            while y < d:
-                a, b = max(y, 0), min(d, y + 1.25); y += 1.25
-                if b - a > 0.05: box(P((i + 0.5) * w / n, (a + b) / 2, -0.02), (w / n - 0.014, b - a - 0.014, 0.04), wood(r.choice(("#38220f", "#2e1c0e", "#432912", "#33200f"))), bevel=0.005)
-    else:
-        for i in range(w):
-            for j in range(d): V(floor, i + 0.5, j + 0.5, 0, M, 90 * ((i * 7 + j * 3) % 4))
-    open_ = {(side, min(int(u), (w if side == "n" else d) - 1)) for side, u in windows}
-    for side, n in (("n", w), ("w", d)):
-        for i in range(n):
-            x, y, rot = (i + 0.5, -0.02, 0) if side == "n" else (-0.02, i + 0.5, 90)
-            for f, kind in enumerate(rows):
-                s = (M, M, tall / 3); z = f * tall; win = (side, i) in open_ and f == len(rows) - 1; family = "Plaster" if kind == "WoodGrid" else kind
-                V(f"Wall_{family}_Window_Wide_Round" if win else "Wall_Plaster_WoodGrid" if kind == "WoodGrid" else f"Wall_{family}_Straight", x, y, z, s, rot)
-                if win: V("Window_Wide_Round1", x, y, z, s, rot)
-    t = wood("#4a3022")
-    beam(P(0, 0.05, H), P(w, 0.05, H), 0.13, t); beam(P(0.05, 0, H), P(0.05, d, H), 0.13, t); beam(P(0.05, 0.05, 0), P(0.05, 0.05, H), 0.14, t)
-    if extra: extra(w, d)
-    for c in clutter: K(*c[:1], *c[1:])
-    box(P(w / 2, d - 0.16, 0.022), (0.9, 0.3, 0.02), cloth("#4a1c1c")); box(P(w / 2, d + 0.03, 0.0), (1.1, 0.1, 0.06), rock(), bevel=0.01)
-
-def lantern(f, u, z=1.35):
-    """Świecznik ścienny z płomykiem."""
-    a = f.p(u, z, 0.09); x, y = a.x, -a.y; K("Torch_Metal", x, y, z - 0.1, 0.62, 0 if f.side == "l" else 90)
-    b = f.p(u, z + 0.16, 0.2); ball(b, 0.055, emission("#ff9a30", 1.5), 1, scale=(1, 1, 1.8))
-
-def hang(f, u, z, name="Banner_2_Cloth", s=0.6, dye=None):
-    a = f.p(u, z, 0.12); K(name, a.x, -a.y, z, s, 0 if f.side == "l" else 90, dye=dye, only="Banner")
-
-def shelf(f, u, z, goods, seed=1):
-    a = f.p(u, z, 0.1); r = random.Random(seed); K("Shelf_Simple", a.x, -a.y, z, 0.62, 0 if f.side == "l" else 90)
-    for i, n in enumerate(goods): b = f.p(u - 0.26 + i * 0.17, z + 0.07, 0.2); K(n, b.x, -b.y, z + 0.07, 0.6, r.uniform(-20, 20) + (0 if f.side == "l" else 90))
-
 BOTTLES = ("Bottle_1", "SmallBottle", "Potion_1", "Bottle_1")
-
-def home(w, d):
-    n, we = walls_of(w, d); shelf(n, 1.0, 1.35, ("Pot_1", "Mug", "Vase_4", "Mug")); hang(we, 3.3, 1.75, dye=(0.55, 0.8, 0.9)); lantern(n, 2.95)
-
-def tavern(w, d):
-    n, we = walls_of(w, d)
-    for u, z in ((3.1, 1.25), (3.1, 1.75), (1.9, 2.0)): shelf(n, u, z, BOTTLES, int(z * 9))
-    for u in (4.2, 6.3, 8.4): lantern(n, u, 1.3)
-    for u in (3.4, 5.4, 7.4): lantern(we, u, 1.3)
-    hang(we, 4.5, 2.4, dye=(0.55, 0.8, 0.9)); hang(we, 6.5, 2.4); hang(n, 5.2, 2.55)
-
-def forge_room(w, d):
-    n, we = walls_of(w, d); shelf(n, 4.0, 1.5, ("Pickaxe_Bronze", "Key_Metal")); shelf(we, 5.2, 1.4, ("Pot_1", "Bucket_Metal"))
-    for u, k in ((5.0, "Shield_Wooden"), (5.6, "Shield_Wooden")): a = n.p(u, 1.75, 0.12); K(k, a.x, -a.y, 1.75, 0.8)
-    lantern(n, 6.5); lantern(we, 4.4)
-
-def castle_hall(dye):
-    def extra(w, d):
-        n, we = walls_of(w, d)
-        for u in (2.0, w - 2.0): hang(n, u, 2.6, "Banner_1_Cloth", 0.95, dye)
-        for u in (3.0, 6.0): hang(we, u, 2.6, "Banner_1_Cloth", 0.95, dye)
-        for u in (0.6, 3.2, w - 3.2, w - 0.6): lantern(n, u, 1.4)
-        for u in (1.6, 4.5, d - 1.4): lantern(we, u, 1.4)
-        for u in (w / 2 - 0.55, w / 2 + 0.55): a = n.p(u, 2.3, 0.12); K("Shield_Wooden", a.x, -a.y, 2.3, 1.0)
-    return extra
-
-def guild_hall(w, d):
-    n, we = walls_of(w, d); green = (0.4, 0.7, 0.8)
-    for u in (4.5, 5.6): hang(n, u, 2.4, "Banner_2_Cloth", 0.85, green)
-    for u in (3.4, 6.6): hang(we, u, 2.4, "Banner_2_Cloth", 0.85, green)
-    for u in (2.6, 6.3, 8.6): lantern(n, u)
-    for u in (2.4, 5.0, 7.6): lantern(we, u)
-    a = n.p(5.05, 2.35, 0.12); K("Shield_Wooden", a.x, -a.y, 2.35, 1.1); shelf(n, 1.5, 1.65, ("Scroll_1", "Book_Stack_1", "Scroll_2", "Potion_4"))
-
-ROOMS = {
-    "pokoj_dom": lambda: room(4, 4, 2.1, "Plaster", windows=[("n", 3.2), ("w", 1.4)], extra=home),
-    "pokoj_pokoik": lambda: room(4, 4, 2.1, "WoodGrid", windows=[("n", 1.1), ("w", 3.0)], extra=lambda w, d: (lantern(walls_of(w, d)[0], 2.9), hang(walls_of(w, d)[1], 1.9, 1.75))),
-    "pokoj_karczma": lambda: room(9, 8, 2.7, "UnevenBrick", "WoodGrid", windows=[("n", 7.2), ("w", 1.2), ("w", 3.9), ("w", 5.9)], extra=tavern),
-    "pokoj_gildia": lambda: room(9, 8, 2.9, "WoodGrid", "Plaster", windows=[("w", 1.2), ("w", 4.9), ("n", 3.1), ("n", 7.4)], extra=guild_hall),
-    "pokoj_kuznia": lambda: room(7, 6, 2.5, "UnevenBrick", floor="Floor_UnevenBrick", windows=[("w", 3.2)], extra=forge_room),
-    "pokoj_ratusz": lambda: room(10, 9, 3.2, "UnevenBrick", "Plaster", floor="Floor_Brick", windows=[("n", 1.0), ("n", 8.5), ("w", 1.6), ("w", 4.5), ("w", 7.4)], extra=castle_hall(None)),
-    "pokoj_warownia": lambda: room(9, 9, 3.1, "UnevenBrick", "UnevenBrick", floor="Floor_UnevenBrick", windows=[("n", 3.5), ("n", 5.5), ("w", 1.5), ("w", 4.4), ("w", 7.5)], extra=castle_hall((0.55, 0.8, 0.9))),
-}
 
 # ---------- runo: drobne rośliny i kamyki w jednym atlasie, rysowane płasko pod postaciami ----------
 RUNO = {
@@ -294,7 +210,7 @@ BUILD_TOWN = {
     "swiecznik": lambda: K("CandleStick_Stand", 0, 0, 0, 0.62), "lada": bar, "bron": weapon_rack, "szafka": cabinet, "zyrandol": chandelier,
     "worki": lambda: (K("Bag", -0.12, 0, 0, 0.5), K("Bag", 0.2, 0.1, 0, 0.42, 70), K("FarmCrate_Carrot", 0.05, 0.36, 0, 0.5, 10)), "krzeslo": lambda: K("Chair_1", 0, 0, 0, 0.52),
     "warsztat": lambda: (K("Workbench", 0, 0, 0, (0.55, 0.5, 0.5)), K("Whetstone", 0.95, 0.1, 0, 0.45, 20), K("Pickaxe_Bronze", -0.1, 0, 0.46, 0.5, 60)),
-    **ROOMS, **{"runo_" + n: (lambda m=m, k=k: N(m, 0, 0, 0, k, 25)) for n, (m, k) in RUNO.items()},
+    **{"runo_" + n: (lambda m=m, k=k: N(m, 0, 0, 0, k, 25)) for n, (m, k) in RUNO.items()},
 }
 BUILD_WORLD = {
     "stajnia": stajnia,

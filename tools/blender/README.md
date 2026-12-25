@@ -3,8 +3,10 @@
 ```sh
 uv venv -p 3.13 /tmp/bl && uv pip install -p /tmp/bl/bin/python bpy numpy pillow scipy OpenEXR
 export KIT=/tmp/kit                                        # modele Quaternius: village/, nature/, props/ z plikami glTF
-/tmp/bl/bin/python tools/blender/scenery.py /tmp/sc        # budynki, rekwizyty, meble, pokoje
+/tmp/bl/bin/python tools/blender/scenery.py /tmp/sc        # budynki, rekwizyty, meble
 /tmp/bl/bin/python tools/blender/install.py /tmp/sc        # kopiuje do assets/ i ustawia sceny
+/tmp/bl/bin/python tools/blender/rooms.py /tmp/ro          # ściany, podłogi, drzwi i meble wnętrz (ok. 4 min w 4 procesach)
+/tmp/bl/bin/python tools/blender/rooms.py --install /tmp/ro
 /tmp/bl/bin/python tools/blender/runo.py /tmp/sc            # atlas trawy, kwiatów i kamyków
 /tmp/bl/bin/python tools/blender/world.py /tmp/wr           # miasta i rekwizyty dużej mapy
 /tmp/bl/bin/python tools/blender/world.py --install /tmp/wr # kopiuje je do assets/world

@@ -1,165 +1,664 @@
 extends Node2D
-## Wnętrze budynku złożone z danych: pokój, meble, światła i wyjście.
+## Wnętrze budynku: składa plan z FloorPlans z modułów ścian, podłóg i mebli, a gracz przechodzi przez drzwi i po schodach.
+##
+## Każdy pokój to osobny węzeł. Pokoje rysują się od tylnego do przedniego, a pokój gracza ma z_index 0 dla mebli i postaci.
+## Ściana, która zasłoniłaby pokój gracza, zamienia się w niski skrawek. Pozostałe pokoje są przyciemnione.
 
 const PLAYER := preload("res://scenes/player.tscn")
 const HUD := preload("res://scenes/hud.tscn")
-const ROOMS_DIR := "res://assets/interiors/rooms/pokoj_%s.png"
+const ART := "res://assets/interiors/%s/%s.png"
+const GRASS := "res://assets/tiles/ground/grass.png"
 const FIRE := Color(1.0, 0.55, 0.22)
 const CANDLE := Color(1.0, 0.72, 0.4)
 
-## Mebel: połowa podstawy w kafelkach (x, y). Zero oznacza brak kolizji.
-const SIZE := {
-	"lozko": Vector2(0.42, 0.68), "stol": Vector2(0.48, 0.31), "stol_dlugi": Vector2(1.1, 0.35),
-	"stolek": Vector2(0.12, 0.12), "regal": Vector2(0.46, 0.16), "kufer": Vector2(0.32, 0.2),
-	"kominek": Vector2(0.74, 0.34), "lada": Vector2(1.1, 0.28), "stojak_beczek": Vector2(0.42, 0.2),
-	"palenisko": Vector2(0.56, 0.4), "bron": Vector2(0.56, 0.1), "kowadlo": Vector2(0.2, 0.14),
-	"swiecznik": Vector2(0.12, 0.12), "skrzynie": Vector2(0.4, 0.4), "beczka": Vector2(0.2, 0.2),
-	"lawka": Vector2(0.45, 0.14), "dywan": Vector2.ZERO, "chodnik": Vector2.ZERO,
-	"chodnik_dlugi": Vector2.ZERO, "filar": Vector2(0.24, 0.24), "slup": Vector2(0.14, 0.14),
-	"schody": Vector2(1.25, 0.42), "oltarz": Vector2(1.0, 0.45), "lawa": Vector2(0.66, 0.2),
-	"tron": Vector2(0.5, 0.45), "zbroja": Vector2(0.22, 0.2), "koryto": Vector2(0.52, 0.24),
-	"wegiel": Vector2(0.45, 0.4), "kuchnia": Vector2(0.78, 0.25), "tablica": Vector2(0.6, 0.12),
-	"szafka": Vector2(0.42, 0.14), "zyrandol": Vector2.ZERO, "worki": Vector2(0.32, 0.26), "krzeslo": Vector2(0.15, 0.15), "warsztat": Vector2(0.62, 0.3),
-}
-
-const ROOMS := {
-	"dom": {"size": Vector2(4, 4), "items": [
-		["dywan", 2.1, 1.9], ["kominek", 2.0, 0.36], ["regal", 3.4, 0.2], ["lozko", 0.55, 1.0],
-		["kufer", 0.45, 2.3], ["stol", 2.7, 2.0], ["stolek", 2.05, 2.0], ["stolek", 3.4, 2.0],
-		["worki", 3.6, 3.2], ["beczka", 0.35, 3.3], ["szafka", 0.75, 0.2]]},
-	"karczma": {"size": Vector2(9, 8), "items": [
-		["schody", 1.35, 0.45], ["kominek", 5.2, 0.36], ["kuchnia", 7.7, 0.3], ["dywan", 5.2, 1.5],
-		["stojak_beczek", 0.45, 1.8], ["beczka", 0.35, 2.6], ["lada", 2.3, 2.1], ["stolek", 1.6, 2.75],
-		["stolek", 2.3, 2.75], ["stolek", 3.0, 2.75], ["slup", 4.0, 3.4], ["slup", 6.6, 3.4],
-		["slup", 4.0, 5.9], ["slup", 6.6, 5.9], ["stol_dlugi", 2.0, 4.6], ["stolek", 1.3, 4.0],
-		["stolek", 2.6, 4.0], ["stolek", 1.3, 5.2], ["stolek", 2.6, 5.2], ["stol", 5.3, 2.6],
-		["stolek", 4.6, 2.6], ["stolek", 6.0, 2.6], ["stol", 7.8, 2.6], ["stolek", 7.1, 2.6],
-		["stolek", 8.5, 2.6], ["stol", 7.8, 4.7], ["stolek", 7.1, 4.7], ["stolek", 8.5, 4.7],
-		["stol", 2.0, 6.8], ["stolek", 1.3, 6.8], ["stolek", 2.7, 6.8], ["stol", 7.6, 6.7],
-		["stolek", 6.9, 6.7], ["stolek", 8.3, 6.7], ["swiecznik", 8.6, 0.6], ["beczka", 0.35, 7.5],
-		["zyrandol", 5.3, 4.6], ["worki", 0.5, 3.4], ["beczka", 0.8, 7.65], ["skrzynie", 8.5, 7.5], ["krzeslo", 5.3, 6.4], ["krzeslo", 3.2, 4.6], ["szafka", 6.45, 0.2]]},
-	"kuznia": {"size": Vector2(7, 6), "items": [
-		["palenisko", 2.0, 0.55], ["wegiel", 0.65, 0.7], ["koryto", 3.45, 1.2], ["kowadlo", 2.1, 2.1],
-		["kowadlo", 3.6, 2.7], ["bron", 4.6, 0.18], ["bron", 6.0, 0.18], ["zbroja", 6.55, 1.3],
-		["zbroja", 6.55, 2.3], ["stol_dlugi", 1.6, 4.4], ["stolek", 1.6, 5.0], ["beczka", 0.4, 2.0],
-		["beczka", 0.4, 2.55], ["skrzynie", 6.4, 3.8], ["skrzynie", 6.4, 5.3], ["kufer", 0.45, 3.4],
-		["warsztat", 4.0, 4.5], ["worki", 0.5, 5.3]]},
-	"ratusz": {"size": Vector2(10, 9), "items": [
-		["chodnik_dlugi", 5.0, 5.0], ["tron", 5.0, 0.6], ["regal", 0.9, 0.2], ["regal", 1.9, 0.2],
-		["regal", 8.1, 0.2], ["regal", 9.1, 0.2], ["stol_dlugi", 5.0, 2.0], ["stolek", 3.6, 2.0],
-		["stolek", 6.4, 2.0], ["stolek", 4.4, 1.35], ["stolek", 5.6, 1.35], ["swiecznik", 3.2, 0.9],
-		["swiecznik", 6.8, 0.9], ["filar", 2.6, 3.4], ["filar", 7.4, 3.4], ["filar", 2.6, 6.2],
-		["filar", 7.4, 6.2], ["stol", 0.9, 3.4], ["stolek", 1.6, 3.4], ["kufer", 0.45, 5.0],
-		["regal", 0.9, 6.0], ["lawka", 8.9, 3.6], ["lawka", 8.9, 4.8], ["lawka", 8.9, 6.0],
-		["zbroja", 3.3, 8.0], ["zbroja", 6.7, 8.0],
-		["zyrandol", 5.0, 4.8], ["szafka", 3.0, 0.2], ["szafka", 7.0, 0.2], ["skrzynie", 0.6, 7.8], ["worki", 9.4, 7.8]]},
-	"katedra": {"size": Vector2(10, 12), "items": [
-		["chodnik_dlugi", 5.0, 7.6], ["oltarz", 5.0, 1.3], ["swiecznik", 3.2, 1.2], ["swiecznik", 6.8, 1.2],
-		["filar", 2.4, 2.8], ["filar", 7.6, 2.8], ["filar", 2.4, 5.4], ["filar", 7.6, 5.4],
-		["filar", 2.4, 8.0], ["filar", 7.6, 8.0], ["filar", 2.4, 10.6], ["filar", 7.6, 10.6],
-		["lawa", 3.6, 4.0], ["lawa", 6.4, 4.0], ["lawa", 3.6, 5.2], ["lawa", 6.4, 5.2],
-		["lawa", 3.6, 6.4], ["lawa", 6.4, 6.4], ["lawa", 3.6, 7.6], ["lawa", 6.4, 7.6],
-		["lawa", 3.6, 8.8], ["lawa", 6.4, 8.8], ["swiecznik", 0.7, 2.0], ["swiecznik", 0.7, 7.0],
-		["kufer", 0.5, 0.5]]},
-	"warownia": {"size": Vector2(9, 9), "items": [
-		["chodnik_dlugi", 4.5, 5.0], ["tron", 4.5, 0.6], ["bron", 1.6, 0.18], ["bron", 7.4, 0.18],
-		["zbroja", 3.0, 0.6], ["zbroja", 6.0, 0.6], ["filar", 2.4, 3.0], ["filar", 6.6, 3.0],
-		["filar", 2.4, 6.0], ["filar", 6.6, 6.0], ["stol_dlugi", 1.6, 4.5], ["stolek", 1.0, 5.1],
-		["stolek", 2.2, 5.1], ["kominek", 7.6, 0.36], ["skrzynie", 0.6, 7.6], ["beczka", 0.4, 1.3],
-		["kufer", 0.45, 2.4], ["zbroja", 8.5, 3.0], ["zbroja", 8.5, 4.5], ["zbroja", 8.5, 6.0],
-		["zyrandol", 4.5, 4.5], ["stol_dlugi", 7.2, 7.4], ["krzeslo", 6.5, 6.9], ["krzeslo", 7.8, 6.9], ["worki", 1.4, 7.8], ["beczka", 0.4, 6.6]]},
-	"gildia": {"size": Vector2(9, 8), "items": [
-		["chodnik_dlugi", 4.5, 4.2], ["stol_dlugi", 4.5, 2.0], ["regal", 0.9, 0.2], ["regal", 1.9, 0.2],
-		["tablica", 7.3, 0.25], ["bron", 3.1, 0.18], ["swiecznik", 2.9, 1.9], ["swiecznik", 6.1, 1.9],
-		["filar", 1.8, 3.4], ["filar", 7.3, 3.4], ["filar", 1.8, 6.0], ["filar", 7.3, 6.0],
-		["kufer", 0.45, 1.8], ["zbroja", 0.5, 3.0], ["stol", 1.0, 4.6], ["stolek", 1.0, 5.2], ["stolek", 1.7, 4.6],
-		["stol", 8.0, 4.6], ["stolek", 7.3, 4.6], ["stolek", 8.0, 5.2], ["skrzynie", 8.4, 7.2], ["lawka", 1.0, 7.0],
-		["zyrandol", 4.5, 4.8], ["szafka", 5.6, 0.2], ["worki", 0.5, 7.6], ["beczka", 8.6, 1.4], ["krzeslo", 3.1, 2.4], ["krzeslo", 5.9, 2.4]]},
-	"pokoik": {"size": Vector2(4, 4), "items": [
-		["dywan", 2.1, 2.1], ["lozko", 0.55, 1.0], ["kufer", 0.45, 2.3], ["regal", 2.0, 0.2], ["stol", 3.2, 0.9],
-		["stolek", 3.2, 1.45], ["swiecznik", 3.7, 2.6],
-		["szafka", 3.3, 0.2], ["worki", 0.5, 3.4]]},
-}
+## Warstwy w obrębie pokoju.
+const Z_WALL := 1
+const Z_THINGS := 3
+const Z_FRONT := 4
+const Z_STEP := 6
+## Jak daleko w górę ekranu sięga ściana, w kafelkach po obu osiach.
+const WALL_REACH := 3.1
+const DIM := Color(0.5, 0.47, 0.52)
+const UNKNOWN := Color(0.2, 0.18, 0.24)
+## Krypty i lochy są mroczniejsze od reszty budynku.
+const GLOOM := Color(0.56, 0.56, 0.68)
+const GLOOMY := ["krypta", "loch", "cela", "piwnica", "grobowiec"]
+const STAIRS_UP := 2.4
 
 ## Światło mebla: kolor, siła, wielkość, wysokość w pikselach.
 const LIGHTS := {
-	"kominek": [FIRE, 1.3, 1.9, 24.0], "palenisko": [FIRE, 1.4, 1.9, 44.0],
-	"swiecznik": [CANDLE, 0.8, 1.3, 90.0], "stol": [CANDLE, 0.5, 0.8, 52.0],
-	"stol_dlugi": [CANDLE, 0.7, 1.2, 52.0],
-	"zyrandol": [CANDLE, 0.8, 2.4, 110.0], "slup": [CANDLE, 0.7, 1.4, 95.0], "oltarz": [CANDLE, 1.1, 2.2, 80.0],
+	"kominek": [FIRE, 1.2, 1.8, 24.0], "palenisko": [FIRE, 1.4, 1.9, 44.0], "kociol": [FIRE, 0.9, 1.1, 14.0],
+	"swiecznik": [CANDLE, 0.7, 1.2, 90.0], "zyrandol": [CANDLE, 0.8, 2.6, 110.0], "oltarz": [CANDLE, 1.0, 2.0, 80.0],
 }
 
-## Gość na stołku: miejsce stołka i środek stołu, przy którym siedzi.
-const SEATS := {
-	"karczma": [[1.3, 4.0, 2.0, 4.6], [2.6, 5.2, 2.0, 4.6], [4.6, 2.6, 5.3, 2.6], [8.5, 2.6, 7.8, 2.6], [7.1, 4.7, 7.8, 4.7],
-		[8.5, 4.7, 7.8, 4.7], [1.3, 6.8, 2.0, 6.8], [8.3, 6.7, 7.6, 6.7], [2.3, 2.75, 2.3, 2.1]],
-	"gildia": [[1.0, 5.2, 1.0, 4.6], [7.3, 4.6, 8.0, 4.6], [8.0, 5.2, 8.0, 4.6]],
-}
-
+var _plan: Dictionary
 var _offsets: Dictionary
+var _player: Player
+var _hud: TalkHud
+var _level := 0
+## Wszystko, co należy do bieżącego piętra.
+var _floor: Node2D
+## Nazwa pokoju -> {node, area, order, lights, near, title}.
+var _rooms := {}
+## Ściany: [pełny duszek, środek w kafelkach, drzwi albo null].
+var _walls: Array = []
+## Wyższe meble: [węzeł, środek w kafelkach, jak daleko zasłaniają]. Te z przednich pokoi blakną, gdy wchodzą na pokój gracza.
+var _tall: Array = []
+var _doors: Array[RoomDoor] = []
+var _stairs: Array = []
+var _here := ""
+var _moving := false
+var _seen := {}
+var _curtain := ColorRect.new()
+
 
 
 func _ready() -> void:
 	y_sort_enabled = true
-	var room_name := Travel.room if ROOMS.has(Travel.room) else "dom"
-	var room: Dictionary = ROOMS[room_name]
-	var size: Vector2 = room["size"]
+	var room := Travel.room
+	# dawne zapisy pamiętają pokój na górze jako osobne wnętrze
+	if room == "pokoik":
+		room = "karczma"
+		Travel.arrive = "sen"
+	if not FloorPlans.has(room):
+		room = "dom"
+	if WorldMap.BUILDINGS.is_empty():
+		WorldMap.build()
+	_plan = FloorPlans.pick(room, Travel.place, Travel.return_position)
 	_offsets = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interiors/offsets.json"))
 	RenderingServer.set_default_clear_color(Color(0.03, 0.025, 0.035))
 	var night := CanvasModulate.new()
-	night.color = Color(0.93, 0.88, 0.86)
+	night.color = Color(1.0, 0.96, 0.93)
 	add_child(night)
-	var shell := _sprite("pokoj_" + room_name, ROOMS_DIR % room_name)
-	shell.z_index = -2
-	add_child(shell)
-	_walls(size)
-	for item: Array in room["items"]:
-		_furniture(item[0], Travel.iso(item[1], item[2]))
-	var player: Player = PLAYER.instantiate()
-	player.position = Travel.iso(size.x / 2.0, size.y - 0.8)
-	add_child(player)
-	var camera: Camera2D = player.get_node(^"Camera")
-	camera.zoom = Vector2(2.3, 2.3)
-	camera.reset_smoothing.call_deferred()
-	Atmosphere.light(player, Vector2(0, -28), Color(0.9, 0.85, 1.0), 0.45, 1.4).name = "HeroLight"
-	if room_name == "karczma" and Travel.from_upstairs:
-		player.position = Travel.iso(3.4, 1.35)
-	Travel.from_upstairs = false
-	var way_out := Travel.downstairs if room_name == "pokoik" else Travel.leave
-	Travel.trigger(self, Travel.iso(size.x / 2.0, size.y - 0.08), 16.0, way_out.bind(get_tree()))
-	_people(room_name)
-	add_child(HUD.instantiate())
+	_player = PLAYER.instantiate()
+	add_child(_player)
+	Atmosphere.light(_player, Vector2(0, -28), Color(0.9, 0.85, 1.0), 0.4, 1.3).name = "HeroLight"
+	var hud := HUD.instantiate()
+	add_child(hud)
+	_hud = get_tree().get_first_node_in_group(&"talk_hud")
+	_curtain.color = Color(0.02, 0.015, 0.025, 0.0)
+	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.add_child(_curtain)
+	hud.move_child(_curtain, 0)
+	if Travel.arrive == "sen" and _plan["kind"] == "karczma":
+		_show_level(1)
+		for spot: TalkSpot in _floor.find_children("*", "TalkSpot", true, false):
+			if spot.label == "Śpij":
+				_place_player(WorldMap.cell_of(spot.position) + Vector2(0.15, 0.25))
+	else:
+		_show_level(0)
+		_place_player(Vector2(_plan["exit"][0] + 0.5, _plan["exit"][1] + 0.25))
+	Travel.arrive = ""
 
 
-## Gospodarz, goście i miejsca, w których można coś zrobić.
-func _people(room_name: String) -> void:
-	var seats: Array = SEATS.get(room_name, []).duplicate()
-	seats.shuffle()
-	var guests := mini(seats.size(), 4 if room_name == "karczma" else 2)
-	for i in guests:
-		var seat: Array = seats[i]
-		var guest := Resident.make("gosc_%d" % (1 + i % 3))
-		guest.seated = true
-		guest.position = Travel.iso(seat[0], seat[1]) + Vector2(0, 0.5)
-		guest.face(NpcSheet.towards(Travel.iso(seat[2] - seat[0], seat[3] - seat[1])))
-		add_child(guest)
-	if room_name == "karczma":
-		_fill_free_seats(seats.slice(guests))
-	match room_name:
-		"karczma":
-			_host("karczmarz", Vector2(2.6, 1.55))
-			_spot("Karczmarz", Vector2(2.7, 2.6), TavernMenu.open)
-			_spot("Na górę", Vector2(1.5, 1.2), _go_upstairs)
-		"gildia":
-			_host("mistrz", Vector2(4.5, 1.3))
-			_spot("Mistrz gildii", Vector2(4.5, 2.5), GuildMenu.open)
-			_spot("Zlecenia", Vector2(7.3, 0.7), GuildMenu.open)
-		"pokoik":
-			_spot("Śpij", Vector2(1.15, 1.2), _sleep)
+func _place_player(cell: Vector2) -> void:
+	_player.position = Travel.iso(cell.x, cell.y)
+	_player.reset_physics_interpolation()
+	(_player.get_node(^"Camera") as Camera2D).reset_smoothing.call_deferred()
+	_update_place(true)
+
+
+func _physics_process(_delta: float) -> void:
+	if _moving:
+		return
+	_update_place(false)
+	_climb()
+
+
+# ---------- budowa piętra ----------
+func _show_level(index: int) -> void:
+	if _floor:
+		_floor.free()
+	_level = index
+	_floor = Node2D.new()
+	_floor.y_sort_enabled = true
+	add_child(_floor)
+	_rooms.clear()
+	_walls.clear()
+	_tall.clear()
+	_doors.clear()
+	_stairs.clear()
+	_here = ""
+	var level: Dictionary = _plan["levels"][index]
+	var doors := FloorPlans.arcade(_plan, level) if index == 0 else level["doors"] as Array
+	var openings := {}
+	for door: Array in doors:
+		openings["%d,%d,%s" % [door[0], door[1], door[2]]] = door
+	var owner_of := {}
+	for id: String in level["rooms"]:
+		var room: Array = level["rooms"][id]
+		for x in range(room[0], room[0] + room[2]):
+			for y in range(room[1], room[1] + room[3]):
+				owner_of[Vector2i(x, y)] = id
+	var way_out: Variant = _plan["exit"] if index == 0 else null
+	var solid: Array[Rect2] = []
+	var number := 0
+	for id: String in _back_to_front(level["rooms"]):
+		var room: Array = level["rooms"][id]
+		var decor := RoomDecor.make(_plan, id, room, doors, level.get("stairs", []), way_out)
+		_build_room(id, room, decor, number, openings, owner_of, way_out, solid)
+		number += 1
+	for stair: Array in level.get("stairs", []):
+		_build_stairs(stair, owner_of, solid)
+	var body := StaticBody2D.new()
+	for mark in _merged(solid):
+		body.add_child(_block(mark))
+	_floor.add_child(body)
+	if way_out:
+		Travel.trigger(_floor, Travel.iso(way_out[0] + 0.5, way_out[1] + 1.12), 14.0, _leave)
+
+
+func _leave() -> void:
+	if not _moving:
+		_moving = true
+		Travel.leave(get_tree())
+
+
+## Kolejność rysowania: pokój bardziej na północ albo na zachód jest z tyłu.
+static func _back_to_front(rooms: Dictionary) -> Array:
+	var left := rooms.keys()
+	var result: Array = []
+	while not left.is_empty():
+		var chosen: String = left[0]
+		for id: String in left:
+			var area := _area(rooms[id])
+			var last := left.all(func(other: String) -> bool:
+				return other == id or not _behind(_area(rooms[other]), area))
+			if last:
+				chosen = id
+				break
+		result.append(chosen)
+		left.erase(chosen)
+	return result
+
+
+static func _behind(a: Rect2, b: Rect2) -> bool:
+	var north := a.end.y <= b.position.y or a.end.x <= b.position.x
+	var south := b.end.y <= a.position.y or b.end.x <= a.position.x
+	return north and not south
+
+
+static func _area(room: Array) -> Rect2:
+	return Rect2(room[0], room[1], room[2], room[3])
+
+
+func _build_room(id: String, room: Array, decor: RoomDecor, order: int, openings: Dictionary, owner_of: Dictionary,
+		way_out: Variant, solid: Array[Rect2]) -> void:
+	var node := Node2D.new()
+	node.name = id
+	node.y_sort_enabled = true
+	_floor.add_child(node)
+	var area := _area(room)
+	var theme: String = room[4]
+	var info := {"node": node, "area": area, "order": order, "lights": [], "near": {id: true}, "title": room[5], "theme": theme, "tone": GLOOM if theme in GLOOMY else Color.WHITE}
+	_rooms[id] = info
+	var look: Array = _plan["look"]
+	var own: Array = RoomDecor.OWN_LOOK.get(theme, ["", ""])
+	var wall: String = own[0] if own[0] != "" else look[0]
+	var ground: String = own[1] if own[1] != "" else look[1]
+	var tint: Color = look[2] if own[0] == "" else Color.WHITE
+	if _plan["kind"] == "zamek" and RoomDecor.NOBLE.has(theme):
+		wall = "boazeria"
+		ground = "parkiet"
+		tint = (_plan["cloth"] as Color).lightened(0.72)
+	_ground(node, area, ground)
+	for item: Array in decor.carpets:
+		_carpet(node, item[0], item[1])
+	# ściany: północna i zachodnia pełne, od strony kamery tylko niski brzeg budynku
+	var ornaments := decor.decor
+	var turn := decor.rng.randi() % 7
+	for side: String in ["n", "w"]:
+		var count := int(area.size.x if side == "n" else area.size.y)
+		for i in count:
+			var cell := Vector2i(int(area.position.x) + i, int(area.position.y)) if side == "n" else Vector2i(int(area.position.x), int(area.position.y) + i)
+			var beyond: String = owner_of.get(cell + (Vector2i.UP if side == "n" else Vector2i.LEFT), "")
+			var door: Array = openings.get("%d,%d,%s" % [cell.x, cell.y, side], [])
+			if not door.is_empty() and beyond != "":
+				info["near"][beyond] = true
+				if _rooms.has(beyond):
+					_rooms[beyond]["near"][id] = true
+				if door[3] == "otwarte":
+					continue
+			turn += 1
+			var extra := ""
+			var window := false
+			if door.is_empty() and not _behind_board(theme, cell, side):
+				window = beyond == "" and turn % 3 == 0 and not RoomDecor.DARK.has(theme)
+				if not window and turn % 3 == 1 and not ornaments.is_empty():
+					extra = ornaments[(turn / 3) % ornaments.size()]
+			_wall(info, cell, side, wall, tint, door, window, extra, i == 0, i == count - 1, solid)
+	for x in int(area.size.x):
+		var cell := Vector2i(int(area.position.x) + x, int(area.end.y))
+		if not owner_of.has(cell):
+			var gate: bool = way_out is Array and way_out[0] == cell.x and way_out[1] == cell.y - 1
+			_low_edge(node, Vector2(cell.x + 0.5, cell.y), "niskie_przejscie_" + wall if gate else "niski_" + wall, tint)
+			_solid_edge(solid, cell, "n", gate)
+			if gate:
+				_carpet(node, Rect2(cell.x + 0.12, cell.y - 0.62, 0.76, 0.56), Color(0.45, 0.12, 0.13))
+	for y in int(area.size.y):
+		var cell := Vector2i(int(area.end.x), int(area.position.y) + y)
+		if not owner_of.has(cell):
+			_low_edge(node, Vector2(cell.x, cell.y + 0.5), "niski_" + wall + "_w", tint)
+			_solid_edge(solid, cell, "w", false)
+	for item: Array in decor.items:
+		_furniture(info, item[0], Travel.iso(item[1].x, item[1].y))
+	if theme == "ogrod":
+		_light(info, Travel.iso(area.get_center().x, area.get_center().y), [Color(1.0, 0.93, 0.78), 0.3, 5.0, 0.0])
+	_people(info, decor)
+
+
+func _behind_board(theme: String, cell: Vector2i, side: String) -> bool:
+	if theme != "gildia" or _plan["board"][2] != side:
+		return false
+	return absf((cell.x if side == "n" else cell.y) + 0.5 - _plan["board"][0 if side == "n" else 1]) < 2.4
+
+
+func _wall(info: Dictionary, cell: Vector2i, side: String, style: String, tint: Color, door: Array, window: bool, ornament: String,
+		first: bool, last: bool, solid: Array[Rect2]) -> void:
+	var node: Node2D = info["node"]
+	var tail := "" if side == "n" else "_w"
+	var middle := Vector2(cell.x + 0.5, cell.y) if side == "n" else Vector2(cell.x, cell.y + 0.5)
+	var kind: String = door[3] if not door.is_empty() else ""
+	var passage := kind != "" and kind != "okienko"
+	var name_ := "okienko_" + ("krata" if style == "krata" else "boazeria") if kind == "okienko" else "przejscie_" + style if passage else ("okno_" if window else "mur_") + style
+	var base := _piece(node, "walls", ("niskie_przejscie_" if passage else "niski_") + style + tail, middle, Z_WALL)
+	base.modulate = tint
+	var full := _piece(node, "walls", name_ + tail, middle, Z_WALL)
+	full.self_modulate = tint
+	# słupki domykają narożniki
+	for end: float in ([-0.5] if first else []) + ([0.5] if last else []):
+		var corner := middle + (Vector2(end, 0) if side == "n" else Vector2(0, end))
+		var stub := _piece(node, "walls", "niski_slupek_" + style, corner, Z_WALL)
+		stub.modulate = tint
+		var post := _piece(node, "walls", "slupek_" + style, corner, Z_WALL)
+		post.modulate = tint
+		post.reparent(full)
+	var leaf: RoomDoor = null
+	if passage:
+		_solid_edge(solid, cell, side, true)
+		if kind != "luk":
+			leaf = _door(node, middle, side, {"drzwi": "drewno", "ozdobne": "ozdobne", "krata": "krata"}[kind], door[4] if door.size() > 4 else "")
+	else:
+		_solid_edge(solid, cell, side, false)
+	if ornament != "":
+		var thing := _piece(node, "props", ornament + tail, middle, Z_WALL)
+		if ornament in ["d_sztandar", "d_proporzec"]:
+			var cloth: Color = _plan["cloth"]
+			thing.modulate = Color(cloth.r * 2.0, cloth.g * 2.0, cloth.b * 2.0)
+		thing.reparent(full)
+		if ornament == "d_pochodnia":
+			_light(info, Travel.iso(middle.x, middle.y) + Vector2(0 if side == "n" else 8, -112), [FIRE, 0.75, 1.35, 0.0])
+	_walls.append([full, middle, leaf])
+
+
+func _door(node: Node2D, middle: Vector2, side: String, kind: String, lock: String) -> RoomDoor:
+	var tail := "" if side == "n" else "_w"
+	var door := RoomDoor.new()
+	door.lock = lock
+	door.building = Travel.place
+	door.cell = middle
+	door.position = Travel.iso(middle.x, middle.y)
+	door.z_index = Z_WALL
+	var body := StaticBody2D.new()
+	var shape := _block(Rect2(-0.5, -0.12, 1.0, 0.16) if side == "n" else Rect2(-0.12, -0.5, 0.16, 1.0))
+	body.add_child(shape)
+	door.add_child(body)
+	node.add_child(door)
+	var sprites: Array = []
+	for state: String in ["zamkniete", "otwarte", "niski"]:
+		sprites.append(_sprite("drzwi_%s_%s%s" % [kind, state, tail], "walls"))
+	var padlock := _sprite("klodka", "props")
+	padlock.position = Vector2(0, -62)
+	padlock.z_index = 2
+	door.setup(sprites, padlock, shape)
+	_doors.append(door)
+	return door
+
+
+func _build_stairs(stair: Array, owner_of: Dictionary, solid: Array[Rect2]) -> void:
+	var x: float = stair[0]
+	var y: float = stair[1]
+	var info: Dictionary = _rooms[owner_of[Vector2i(stair[0], stair[1])]]
+	var stony: bool = _plan["kind"] in ["zamek", "katedra", "warownia", "ratusz"]
+	var kind := "kamien" if stony else "drewno"
+	if stair[2] == "gora":
+		_piece(info["node"], "props", "schody_" + kind, Vector2(x + 0.5, y), Z_WALL)
+		solid.append(Rect2(x + 0.98, y, 0.12, 2.3))
+	else:
+		_piece(info["node"], "props", "otwor_" + kind, Vector2(x + 0.5, y + 1.0), Z_WALL)
+		_piece(info["node"], "props", "porecz_dluga_w", Vector2(x + 1.05, y + 2.0), Z_THINGS)
+		_piece(info["node"], "props", "porecz", Vector2(x + 0.52, y + 3.05), Z_THINGS)
+		solid.append(Rect2(x + 1.0, y + 1.0, 0.1, 2.1))
+		solid.append(Rect2(x, y + 3.0, 1.1, 0.1))
+	_stairs.append([Rect2(x, y, 1.0, STAIRS_UP) if stair[2] == "gora" else Rect2(x, y + 1.0, 1.0, 2.0), stair[2] == "gora", stair[3]])
+
+
+# ---------- części ----------
+func _sprite(key: String, folder: String) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = load(ART % [folder, key])
+	sprite.centered = false
+	sprite.scale = Vector2(0.5, 0.5)
+	sprite.offset = Vector2(_offsets[key][0], _offsets[key][1])
+	return sprite
+
+
+func _piece(node: Node2D, folder: String, key: String, cell: Vector2, layer: int) -> Sprite2D:
+	var sprite := _sprite(key, folder)
+	sprite.position = Travel.iso(cell.x, cell.y)
+	sprite.z_index = layer
+	node.add_child(sprite)
+	return sprite
+
+
+func _low_edge(node: Node2D, cell: Vector2, key: String, tint: Color) -> void:
+	_piece(node, "walls", key, cell, Z_FRONT).modulate = tint
+
+
+static func _corners(mark: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([Travel.iso(mark.position.x, mark.position.y), Travel.iso(mark.end.x, mark.position.y),
+			Travel.iso(mark.end.x, mark.end.y), Travel.iso(mark.position.x, mark.end.y)])
+
+
+func _ground(node: Node2D, area: Rect2, kind: String) -> void:
+	var ground := _patch(node, area, load(GRASS if kind == "trawa" else ART % ["floors", "podloga_" + kind]), 7.0 if kind == "trawa" else 4.0)
+	ground.z_index = 0
+	# miękki cień pod ścianami
+	for strip: Rect2 in [Rect2(area.position, Vector2(area.size.x, 0.6)), Rect2(area.position, Vector2(0.6, area.size.y))]:
+		var shade := Polygon2D.new()
+		shade.polygon = _corners(strip)
+		var dark := Color(0.03, 0.01, 0.05, 0.42)
+		var clear := Color(dark, 0.0)
+		shade.vertex_colors = PackedColorArray([dark, dark, clear, clear] if is_equal_approx(strip.size.y, 0.6) else [dark, clear, clear, dark])
+		node.add_child(shade)
+
+
+func _patch(node: Node2D, mark: Rect2, texture: Texture2D, tiles: float) -> Polygon2D:
+	var patch := Polygon2D.new()
+	patch.polygon = _corners(mark)
+	patch.texture = texture
+	patch.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	patch.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var unit := texture.get_size() / tiles
+	patch.uv = PackedVector2Array([mark.position * unit, Vector2(mark.end.x, mark.position.y) * unit, mark.end * unit, Vector2(mark.position.x, mark.end.y) * unit])
+	node.add_child(patch)
+	return patch
+
+
+func _carpet(node: Node2D, mark: Rect2, color: Color) -> void:
+	var cloth: Texture2D = load(ART % ["floors", "podloga_sukno"])
+	var step := 0
+	for part: Array in [[0.0, color.darkened(0.45)], [0.05, color * 1.1], [0.13, Color(0.85, 0.62, 0.28)], [0.16, color * 0.98]]:
+		if mark.size.x > part[0] * 2.4 and mark.size.y > part[0] * 2.4:
+			var patch := _patch(node, mark.grow(-part[0]), cloth, 4.0)
+			patch.color = Color(part[1], 1.0)
+			patch.z_index = Z_WALL
+			step += 1
+
+
+func _furniture(info: Dictionary, item: String, at: Vector2) -> void:
+	var half := RoomDecor.half(item)
+	var path := ART % ["props", item]
+	if not ResourceLoader.exists(path):
+		# rekwizyt wspólny z miasteczkiem
+		var scene: Node2D = load("res://scenes/town/props/%s.tscn" % item).instantiate()
+		scene.position = at
+		scene.z_index = Z_THINGS
+		info["node"].add_child(scene)
+		return
+	var node: Node2D = StaticBody2D.new() if half != Vector2.ZERO else Node2D.new()
+	node.position = at
+	node.add_child(_sprite(item, "props"))
+	node.z_index = Z_THINGS
+	if item.begins_with("tablica"):
+		node.z_index = Z_WALL      # wisi na ścianie, więc nie zasłania stojących przed nią
+	elif half == Vector2.ZERO:
+		node.z_index = Z_THINGS + 1 if item == "zyrandol" else Z_WALL      # żyrandol wisi nad głowami
+	if item == "zyrandol":
+		node.modulate.a = 0.85
+	if half != Vector2.ZERO:
+		node.add_child(_block(Rect2(-half, half * 2.0)))
+	info["node"].add_child(node)
+	if node.z_index >= Z_THINGS:
+		var sprite := node.get_child(0) as Sprite2D
+		_tall.append([node, WorldMap.cell_of(at), (-sprite.offset.y * 0.5 - 16.0) / 64.0, node.modulate.a])
+	var light: Array = LIGHTS.get(item.trim_suffix("_w"), [])
+	if not light.is_empty():
+		_light(info, at + Vector2(0, -light[3]), light)
+
+
+func _light(info: Dictionary, at: Vector2, light: Array) -> void:
+	info["lights"].append(Atmosphere.light(info["node"], at, light[0], light[1], light[2]))
+
+
+static func _block(mark: Rect2) -> CollisionPolygon2D:
+	var shape := CollisionPolygon2D.new()
+	shape.polygon = _corners(mark)
+	return shape
+
+
+## Kolizja krawędzi kafelka; przejście zostawia tylko ościeża.
+static func _solid_edge(solid: Array[Rect2], cell: Vector2i, side: String, passage: bool) -> void:
+	for span: Array in ([[0.0, 0.08], [0.92, 1.0]] if passage else [[0.0, 1.0]]):
+		solid.append(Rect2(cell.x + span[0], cell.y - 0.12, span[1] - span[0], 0.16) if side == "n"
+				else Rect2(cell.x - 0.12, cell.y + span[0], 0.16, span[1] - span[0]))
+
+
+## Łączy stykające się odcinki, żeby postać nie zahaczała o łączenia.
+static func _merged(parts: Array[Rect2]) -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for part in parts:
+		var joined := false
+		for i in result.size():
+			var other := result[i]
+			var row := is_equal_approx(other.position.y, part.position.y) and is_equal_approx(other.size.y, part.size.y) \
+					and (is_equal_approx(other.end.x, part.position.x) or is_equal_approx(part.end.x, other.position.x))
+			var column := is_equal_approx(other.position.x, part.position.x) and is_equal_approx(other.size.x, part.size.x) \
+					and (is_equal_approx(other.end.y, part.position.y) or is_equal_approx(part.end.y, other.position.y))
+			if row or column:
+				result[i] = other.merge(part)
+				joined = true
+				break
+		if not joined:
+			result.append(part)
+	return result
+
+
+# ---------- gdzie jest gracz ----------
+func _update_place(at_once: bool) -> void:
+	var cell := WorldMap.cell_of(_player.position)
+	for door in _doors:
+		door.update(cell)
+	var now := _here
+	for id: String in _rooms:
+		if (_rooms[id]["area"] as Rect2).has_point(cell):
+			now = id
+	if now == _here or now == "":
+		return
+	_here = now
+	var here: Dictionary = _rooms[now]
+	for id: String in _rooms:
+		var room: Dictionary = _rooms[id]
+		var node: Node2D = room["node"]
+		node.z_index = (room["order"] - here["order"]) * Z_STEP - Z_THINGS
+		# przez okienka gildii widać urzędników w kantorze
+		var glimpse: bool = room["theme"] == "kantor" and here["theme"] == "gildia"
+		var known: bool = glimpse or here["near"].has(id) and not _locked_between(id)
+		for light: PointLight2D in room["lights"]:
+			light.visible = known
+		_fade(node, "modulate", room["tone"] if id == now or glimpse else DIM if known or _seen.has("%d%s" % [_level, id]) else UNKNOWN, at_once)
+	for wall: Array in _walls:
+		var low := _covers(wall[1], here["area"])
+		if wall[2]:
+			(wall[2] as RoomDoor).set_low(low)
+		_fade(wall[0], "modulate", Color(1, 1, 1, 0.0 if low else 1.0), at_once)
+	for thing: Array in _tall:
+		var inside: bool = (here["area"] as Rect2).has_point(thing[1])
+		var shown: float = 0.22 if not inside and _covers(thing[1], here["area"], thing[2]) else thing[3]
+		_fade(thing[0], "modulate", Color(1, 1, 1, shown), at_once)
+	var key := "%d%s" % [_level, now]
+	if not _seen.has(key):
+		_seen[key] = true
+		if _hud and _rooms.size() > 1:
+			_hud.get_parent().toast(here["title"])
+
+
+func _locked_between(id: String) -> bool:
+	var area: Rect2 = (_rooms[id]["area"] as Rect2).grow(0.05)
+	var mine: Rect2 = (_rooms[_here]["area"] as Rect2).grow(0.05)
+	for door in _doors:
+		if area.has_point(door.cell) and mine.has_point(door.cell):
+			return door.locked()
+	return false
+
+
+## Czy ściana w tym miejscu zasłoniłaby kawałek pokoju, stojąc między nim a kamerą.
+static func _covers(wall: Vector2, area: Rect2, reach := WALL_REACH) -> bool:
+	var inner := area.grow(-0.05)
+	var step := 0.2
+	while step < reach:
+		if inner.has_point(wall - Vector2(step, step)):
+			return true
+		step += 0.2
+	return false
+
+
+func _fade(node: Node, property: String, value: Color, at_once: bool) -> void:
+	if at_once:
+		node.set(property, value)
+	elif node.get(property) != value:
+		create_tween().tween_property(node, property, value, 0.22)
+
+
+# ---------- schody ----------
+## Na schodach postać unosi się ze stopniami, a w połowie biegu przechodzi na drugie piętro.
+func _climb() -> void:
+	if _player.seated:
+		return
+	var cell := WorldMap.cell_of(_player.position)
+	var lift := 0.0
+	for stair: Array in _stairs:
+		var area: Rect2 = stair[0]
+		if cell.x < area.position.x - 0.2 or cell.x > area.end.x or cell.y < area.position.y or cell.y > area.end.y:
+			continue
+		var part := (area.end.y - cell.y) / area.size.y if stair[1] else (cell.y - area.position.y) / area.size.y
+		lift = part * (148.0 if stair[1] else -110.0)
+		if part > 0.6:
+			_change_level(stair[2], stair[1])
+			break
+	(_player.get_node(^"Visual") as Node2D).position.y = -lift
+
+
+func _change_level(target: int, up: bool) -> void:
+	_moving = true
+	_player.set_physics_process(false)
+	var tween := create_tween()
+	tween.tween_property(_curtain, "color:a", 1.0, 0.16)
+	tween.tween_callback(func() -> void:
+		var from := _level
+		_show_level(target)
+		(_player.get_node(^"Visual") as Node2D).position.y = 0.0
+		for stair: Array in _plan["levels"][target]["stairs"]:
+			if stair[3] == from:
+				# z dołu wychodzi się przed otworem w podłodze, z góry u stóp schodów
+				_place_player(Vector2(stair[0] + 0.5, stair[1] + (0.5 if up else 2.85)))
+		_player.set_physics_process(true)
+		_moving = false)
+	tween.tween_property(_curtain, "color:a", 0.0, 0.22)
+
+
+# ---------- ludzie i miejsca, w których można coś zrobić ----------
+func _people(info: Dictionary, decor: RoomDecor) -> void:
+	var node: Node2D = info["node"]
+	var cells: AStarGrid2D = null
+	for someone: Array in decor.people:
+		var spot: Vector2 = someone[2]
+		var figure: Node2D
+		if someone[1] == "":
+			var sheet := NpcSheet.make(someone[0])
+			sheet.direction = 1 if someone[4] == Vector2(0.5, 1) else NpcSheet.towards(Travel.iso(someone[4].x, someone[4].y))
+			figure = sheet
+		else:
+			var resident := Resident.make(someone[0])
+			resident.role = someone[1]
+			figure = resident
+			if someone[3]:
+				if cells == null:
+					cells = _walkable(decor)
+				spot = spot.floor() + Vector2(0.5, 0.5)
+				resident.stay_inside(cells)
+			else:
+				resident.add_body()
+				resident.face(NpcSheet.towards(Travel.iso(someone[4].x, someone[4].y)) if someone[4] != Vector2(0.5, 1) else decor.rng.randi() % 8)
+		figure.position = Travel.iso(spot.x, spot.y)
+		figure.z_index = Z_THINGS
+		node.add_child(figure)
+	var actions := {"karczmarz": TavernMenu.open, "sen": _sleep, "tablica": GuildMenu.open, "okienko": GuildMenu.open, "mistrz": GuildMenu.open,
+		"szambelan": _chamberlain, "krol": _speak.bind("krol"), "krolowa": _speak.bind("krolowa")}
+	for item: Array in decor.spots:
+		_spot(node, item[0], item[1], actions[item[2]])
+	if decor.theme in ["karczma", "biesiada", "gildia"]:
+		var seats := decor.seats.duplicate()
+		seats.shuffle()
+		var guests := mini(seats.size() / 2, 5 if decor.theme == "karczma" else 3)
+		for i in guests:
+			var seat: Array = seats[i]
+			var guest := Resident.make("gosc_%d" % (1 + i % 3))
+			guest.seated = true
+			guest.position = Travel.iso(seat[0], seat[1]) + Vector2(0, 0.5)
+			guest.z_index = Z_THINGS
+			guest.face(_seat_direction(seat))
+			node.add_child(guest)
+		if decor.theme == "karczma":
+			_fill_free_seats(node, seats.slice(guests))
+
+
+## Wolne kafelki pokoju dla tych, którzy po nim chodzą.
+func _walkable(decor: RoomDecor) -> AStarGrid2D:
+	var cells := AStarGrid2D.new()
+	cells.region = Rect2i(decor.area)
+	cells.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	cells.update()
+	var blocked: Array[Rect2] = []
+	for item: Array in decor.items:
+		var half := RoomDecor.half(item[0])
+		if half != Vector2.ZERO:
+			blocked.append(Rect2(item[1] - half, half * 2.0).grow(0.12))
+	for stair: Array in _plan["levels"][_level].get("stairs", []):
+		blocked.append(Rect2(stair[0], stair[1], 1.1, 3.0))
+	for x in range(cells.region.position.x, cells.region.end.x):
+		for y in range(cells.region.position.y, cells.region.end.y):
+			for mark in blocked:
+				if mark.intersects(Rect2(x + 0.3, y + 0.3, 0.4, 0.4)):
+					cells.set_point_solid(Vector2i(x, y))
+	return cells
+
+
+func _speak(hud: TalkHud, role: String) -> void:
+	hud.say(IndoorLines.title(role), IndoorLines.pick(role))
+
+
+## Szambelan ma klucz do komnaty gościnnej.
+func _chamberlain(hud: TalkHud) -> void:
+	var state := Adventure.current()
+	if state.opens("goscinna", Travel.place):
+		hud.say("Szambelan", "Komnata gościnna jest twoja, drzwi po prawej stronie holu. Król przyjmuje w sali tronowej, za ogrodem.")
+		return
+	var panel := MenuPanel.new()
+	panel.title = "Szambelan"
+	panel.note = "Szambelan: Witaj na zamku. Sala tronowa jest na północ, za ogrodem. Życzysz sobie komnaty?"
+	panel.rows = func() -> Array:
+		return [["Klucz do komnaty gościnnej", "Na stałe, tylko w tym zamku", "%d zł" % Adventure.CHAMBER_PRICE, state.gold >= Adventure.CHAMBER_PRICE, func() -> void:
+			if state.pay(Adventure.CHAMBER_PRICE):
+				state.give_key("goscinna", Travel.place)
+				panel.close()
+				hud.say("Szambelan", "Oto klucz. Drzwi po prawej stronie holu.")]]
+	hud.open_panel(panel)
 
 
 ## Towarzysze, którzy akurat nie są na misji, siedzą w karczmie. Jedno miejsce zostaje dla gracza.
-func _fill_free_seats(seats: Array) -> void:
+func _fill_free_seats(node: Node2D, seats: Array) -> void:
 	var team := Roster.current()
 	var here: Array[Companion] = []
 	if team.state != Roster.COMING:
@@ -176,19 +675,20 @@ func _fill_free_seats(seats: Array) -> void:
 		holder.position = Travel.iso(seat[0], seat[1]) + Player.SEAT_FRONT
 		figure.position = Player.seat_offset(direction)
 		holder.add_child(figure)
-		add_child(holder)
+		holder.z_index = Z_THINGS
+		node.add_child(holder)
 		figure.apply(someone.appearance())
 		figure.wear(someone.gear())
 		figure.seated = true
 		figure.direction = direction
 		var spot := TalkSpot.make(someone.name, TeamScreen.open.bind(someone.id))
 		spot.position = holder.position
-		add_child(spot)
+		node.add_child(spot)
 	for seat: Array in seats:
 		var spot := TalkSpot.make("Usiądź", Callable())
 		spot.action = _sit.bind(seat, spot)
 		spot.position = Travel.iso(seat[0], seat[1])
-		add_child(spot)
+		node.add_child(spot)
 
 
 func _seat_direction(seat: Array) -> int:
@@ -205,24 +705,10 @@ func _sit(hud: TalkHud, seat: Array, spot: TalkSpot) -> void:
 	hud.player.stood_up.connect(func() -> void: spot.label = "Usiądź", CONNECT_ONE_SHOT)
 
 
-func _host(look: String, at: Vector2) -> void:
-	var sheet := NpcSheet.make(look)
-	sheet.position = Travel.iso(at.x, at.y)
-	sheet.direction = 1
-	add_child(sheet)
-
-
-func _spot(label: String, at: Vector2, action: Callable) -> void:
+func _spot(node: Node2D, label: String, at: Vector2, action: Callable) -> void:
 	var spot := TalkSpot.make(label, action)
 	spot.position = Travel.iso(at.x, at.y)
-	add_child(spot)
-
-
-func _go_upstairs(hud: TalkHud) -> void:
-	if Adventure.current().nights(Travel.place) > 0:
-		Travel.upstairs(get_tree())
-	else:
-		hud.say("Karczmarz", "Hola! Pokoje są dla gości. Noc kosztuje %d złota." % Adventure.NIGHT_PRICE)
+	node.add_child(spot)
 
 
 func _sleep(hud: TalkHud) -> void:
@@ -234,53 +720,3 @@ func _sleep(hud: TalkHud) -> void:
 		hud.player.fighter.revive()
 		SavePoint.save("karczma", Travel.return_position)
 		hud.say("Poranek", "Wypoczęty i zdrowy! Przez 15 minut skille odnawiają się o jedną piątą szybciej. Gra zapisana."))
-
-
-func _sprite(key: String, path: String) -> Sprite2D:
-	var sprite := Sprite2D.new()
-	sprite.texture = load(path)
-	sprite.centered = false
-	sprite.scale = Vector2(0.5, 0.5)
-	sprite.offset = Vector2(_offsets[key][0], _offsets[key][1])
-	return sprite
-
-
-func _furniture(item: String, at: Vector2) -> void:
-	var half: Vector2 = SIZE[item]
-	var path := "res://assets/interiors/props/%s.png" % item
-	var sprite: Sprite2D
-	if ResourceLoader.exists(path):
-		sprite = _sprite(item, path)
-	else:
-		# rekwizyt wspólny z miasteczkiem
-		var scene: Node2D = load("res://scenes/town/props/%s.tscn" % item).instantiate()
-		scene.position = at
-		add_child(scene)
-		return
-	var node: Node2D = StaticBody2D.new() if half != Vector2.ZERO else Node2D.new()
-	node.position = at
-	node.add_child(sprite)
-	if half == Vector2.ZERO:
-		node.z_index = 2 if item == "zyrandol" else -1      # żyrandol wisi nad głowami, dywan leży pod nogami
-	else:
-		var shape := CollisionPolygon2D.new()
-		shape.polygon = PackedVector2Array([Travel.iso(-half.x, -half.y), Travel.iso(half.x, -half.y),
-				Travel.iso(half.x, half.y), Travel.iso(-half.x, half.y)])
-		node.add_child(shape)
-	add_child(node)
-	if LIGHTS.has(item):
-		var light: Array = LIGHTS[item]
-		Atmosphere.light(self, at + Vector2(0, -light[3]), light[0], light[1], light[2])
-
-
-## Niewidzialne ściany wokół podłogi.
-func _walls(size: Vector2) -> void:
-	var body := StaticBody2D.new()
-	for side: Rect2 in [Rect2(-1, -1, size.x + 2, 1.05), Rect2(-1, 0, 1.05, size.y + 1),
-			Rect2(size.x, 0, 1, size.y + 1), Rect2(0, size.y, size.x, 1)]:
-		var shape := CollisionPolygon2D.new()
-		shape.polygon = PackedVector2Array([Travel.iso(side.position.x, side.position.y),
-				Travel.iso(side.end.x, side.position.y), Travel.iso(side.end.x, side.end.y),
-				Travel.iso(side.position.x, side.end.y)])
-		body.add_child(shape)
-	add_child(body)

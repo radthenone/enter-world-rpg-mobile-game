@@ -1,8 +1,6 @@
 extends Node2D
 ## Drzwi budynków: wejście w nie przenosi do wnętrza.
 
-const Interior := preload("res://scripts/world/interior.gd")
-
 ## Popielny Rynek. Nazwa węzła budynku: [drzwi w siatce względem środka, kierunek od ściany, wnętrze, nazwa].
 const DOORS := {
 	"DomCzerwony": [Vector2(0, 1.5), Vector2(0, 1), "dom", "Dom przy bramie"],
@@ -37,9 +35,9 @@ func _ready() -> void:
 func _add(centre: Vector2, wall: Vector2, out: Vector2, room: String, title: String) -> void:
 	var at := wall + out * 0.14
 	var back := wall + out * 0.65
-	# duże budynki bez własnego wnętrza otwierają na razie salę ratusza
+	# duże budynki bez własnego wnętrza otwierają salę ratusza
 	_sign(centre, at, room, title)
-	var target := room if Interior.ROOMS.has(room) else "ratusz"
+	var target := room if FloorPlans.has(room) else "ratusz"
 	Travel.trigger(self, centre + Travel.iso(at.x, at.y), 12.0,
 			Travel.enter.bind(get_tree(), target, title, centre + Travel.iso(back.x, back.y)))
 

@@ -16,6 +16,7 @@ tools/check.sh      # import i krótkie uruchomienie gry
 
 Skrypt sam pobiera Godota (albo używa zmiennej `GODOT`), wypisuje tylko błędy, a pełne logi zostawia w `build/logs/`.
 
+- Wnętrza: `godot --headless --path . -s tools/check_interiors.gd` (dojście do wszystkich pokoi).
 - Zrzuty i testy dotyku: `xvfb-run -s "-screen 0 1280x720x24"` z `--resolution 1280x720`
   (w `--headless` dotyk nie trafia w joystick).
 - Ostrzeżenie o V-Sync pochodzi z kontenera.

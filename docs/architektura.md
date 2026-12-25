@@ -6,7 +6,7 @@
   (`SavePoint.resume()`).
 - `scenes/main.tscn`: świat. Węzły: `World` (duża mapa), `Town` (Popielny Rynek, `scenes/town/town.tscn`),
   `DungeonSites`, `Crowd`, `Wilds`, `Player`, `Atmosphere`, `HUD`, `GateWatch`, `Doors`.
-- `scenes/interior.tscn` (wnętrza), `scenes/dungeon.tscn` (poziom lochu), `scenes/creator.tscn` (kreator).
+- `scenes/interior.tscn` (wnętrza, układane z planów `FloorPlans`), `scenes/dungeon.tscn` (poziom lochu), `scenes/creator.tscn` (kreator).
 - Przejścia między scenami zawsze przez `Travel` (`scripts/world/travel.gd`).
 
 ## Układ kodu
