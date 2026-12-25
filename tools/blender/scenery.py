@@ -388,7 +388,7 @@ def well():
 def lamp():
     tube((0, 0, 0), (0, 0, 0.14), 0.13, 0.08, rock(), 8, smooth=False)
     tube((0, 0, 0.1), (0, 0, 1.12), 0.035, 0.028, iron(), 8)
-    box((0, 0, 1.25), (0.15, 0.15, 0.22), material("#b08a4a", 0.95, 0.1, 3, 0))     # w dzień zgaszona, blask dodaje gra
+    pane = material("#b08a4a", 0.95, 0.1, 3, 0); pane.pass_index = 1; box((0, 0, 1.25), (0.15, 0.15, 0.22), pane)     # w dzień zgaszona, blask dodaje glow.py
     for x in (-0.08, 0.08):
         for y in (-0.08, 0.08): beam((x, y, 1.13), (x, y, 1.37), 0.018, iron())
     for z, a, b in ((1.14, 0.09, 0.12), (1.38, 0.17, 0.0)):

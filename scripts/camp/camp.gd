@@ -75,6 +75,7 @@ static func pitch(player_: Player, at: Vector2) -> Camp:
 
 func _ready() -> void:
 	_prop("ognisko", Vector2.ZERO, Vector2(0.35, 0.35))
+	add_child(Flame.new(true))
 	_prop("kociol", Vector2(0.02, 0.02))
 	_prop("kloda", Vector2(0, -1.2), Vector2(0.62, 0.14))
 	_prop("kloda", Vector2(0, 1.2), Vector2(0.62, 0.14))

@@ -131,6 +131,7 @@ func _draw() -> void:
 	draw_circle(middle, 6.0, Color("ff5a3c"))
 	draw_circle(middle, 2.5, Color.WHITE)
 	draw_arc(middle, RADIUS, 0, TAU, 64, GOLD, 5.0, true)
+	_draw_clock(Vector2(30, size.y - 20.0))
 	# strzałka prowadzi do celu wybranego na dużej mapie, a bez niego do śledzonej misji
 	var target := goal if not goal.is_empty() else QuestMarks.tracked(cell)
 	if not target.is_empty():
@@ -158,6 +159,29 @@ func _draw_goal(target: Dictionary, to_screen: Transform2D, middle: Vector2, cel
 		draw_string_outline(font, left, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, line[1], 8, Color.BLACK)
 		draw_string(font, left, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, line[1], line[2])
 		y += 24.0
+
+
+## Zegar przy mapce: słońce albo księżyc i godzina.
+func _draw_clock(at: Vector2) -> void:
+	var font := get_theme_default_font()
+	var dark := DayTime.night()
+	var plate := Rect2(at - Vector2(30, 15), Vector2(92, 30))
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("2c4a6e").lerp(Color("12152c"), dark)
+	style.border_color = GOLD
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(15)
+	draw_style_box(style, plate)
+	var disc := at - Vector2(14, 0)
+	if dark > 0.5:
+		draw_circle(disc, 8.0, Color("e9ecff"), true, -1.0, true)
+		draw_circle(disc + Vector2(4, -3), 7.0, style.bg_color, true, -1.0, true)
+	else:
+		draw_circle(disc, 6.0, Color("ffd23c"), true, -1.0, true)
+		for i in 8:
+			var ray := Vector2.from_angle(i * TAU / 8.0)
+			draw_line(disc + ray * 8.0, disc + ray * 10.5, Color("ffd23c"), 2.0, true)
+	draw_string(font, at + Vector2(2, 6), DayTime.text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PARCHMENT)
 
 
 func _diamond(at: Vector2, radius: float) -> void:

@@ -15,6 +15,8 @@ func _ready() -> void:
 	scale = Vector2.ONE / FINE
 	# zawsze nad budynkami i drzewami
 	z_index = 20
+	# czytelne także w nocy
+	material = Fx.unshaded(false)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 

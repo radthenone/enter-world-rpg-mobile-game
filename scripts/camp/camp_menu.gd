@@ -38,7 +38,11 @@ static func open(hud: TalkHud) -> void:
 			rows.append(["Usiądź przy ogniu", "Ruch joystickiem wstaje", "Siadaj", not hud.player.seated, func() -> void:
 				panel.close()
 				camp.seat_player()])
-		rows.append(["Połóż się spać", "Pełne życie i many, drużyna wypoczęta przez %d min%s" % [REST_MINUTES,
+		if DayTime.is_day():
+			rows.append(["Posiedź do wieczora", "Czas minie do zmierzchu, a w miastach zapalą się światła", "Czekaj", true, func() -> void:
+				panel.close()
+				hud.blink(DayTime.wait_for_evening)])
+		rows.append(["Połóż się spać", "Do rana. Pełne życie i many, drużyna wypoczęta przez %d min%s" % [REST_MINUTES,
 				". Zapisuje grę" if camp else ""], "Śpij", true, func() -> void:
 					panel.close()
 					if camp:
@@ -71,6 +75,7 @@ static func food_rows(panel: MenuPanel) -> Array:
 
 ## Skutki snu: leczenie gracza i drużyny oraz wypoczynek.
 static func rest(hud: TalkHud) -> void:
+	DayTime.sleep()
 	hud.player.fighter.revive()
 	var crew := hud.player.get_parent().get_node_or_null(^"PartyCrew") as PartyCrew
 	if crew:

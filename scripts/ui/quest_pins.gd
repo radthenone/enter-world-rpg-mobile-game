@@ -13,6 +13,8 @@ var _time := 0.0
 func _ready() -> void:
 	# nad szyldami i budynkami
 	z_index = 21
+	# czytelne także w nocy
+	material = Fx.unshaded(false)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 

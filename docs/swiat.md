@@ -4,9 +4,7 @@
 
 - Jedna mapa 400×320 kafelków: 7 dużych miast z murami i zamkiem, 8 wiosek, 4 mniejsze miasta, pola i cmentarze.
   Dane: `scripts/world/world_map.gd` (zawsze z tego samego ziarna), rysowanie kawałkami: `world.gd`. Popielny Rynek (kafelki 0–22) to osobna scena `scenes/town/town.tscn`.
-- **Dzień i mrok:** domyślnie jest ciepły dzień „złotej godziny”. Mrok jest tylko na cmentarzach i bagnach (`WorldMap.gloom`), tam rosną
-  suche drzewa, świecą lampy i lata żar. Gdzie indziej rosną zielone i jesienne drzewa, a lampy są zgaszone
-  (`scripts/town/atmosphere.gd`).
+- **Pory dnia:** zob. niżej. Cmentarze i bagna (`WorldMap.gloom`) są ciemne o każdej porze: rosną tam suche drzewa, świecą lampy i lata żar.
 - Duże miasta mają wspólny układ (`_city`), różnią się domami, kolorem i krainą. Dziedziniec zamku jest zabudowany: po lewej
   plac ćwiczeń, po prawej kuchnia i warsztaty, od bramy do drzwi czerwony dywan. Puste place zapełniaj przez `_scatter`.
 - **Lasy i łąki:** gęstość lasu daje `WorldMap.thicket`, drzewa i krzaki mają odmiany (`World.VARIANTS`), a trawę, paprocie, kwiaty
@@ -29,6 +27,18 @@
 - Budynki importujemy jako lossy (`compress/mode=1`, jakość 0.85).
 - `building.gd` robi budynek albo drzewo przezroczystym, gdy zasłania postać. Sortowanie po Y działa dla podstaw o bokach
   różniących się najwyżej o kafelek.
+
+## Pory dnia
+
+- `scripts/world/day_time.gd` (`DayTime`): doba trwa 20 minut gry. Dzień od ok. 7 do 18, zmierzch do 21, noc do 5, potem świt. Kolory nieba,
+  mrok i gaśnięcie okien to tabele godzin `SKY`, `DARK` i `ASLEEP`. Zegar chodzi w świecie, wnętrzach i lochach, a stoi, gdy stoi gra.
+- Sen (pokój, zamek, obóz, ognisko w lochu) kończy się o 7:00. W dzień można „Posiedzieć do wieczora” u karczmarza i w obozie.
+- `scripts/town/atmosphere.gd` barwi świat i zapala światła według `Atmosphere.dark` (noc albo złe miejsce). W dzień wszystkie lampy są zgaszone.
+- **Okna:** `NightGlow` (`night_glow.gd`) nakłada na budynek obrazek z `assets/glow`: szyby i odblask na ścianie. Nie używa świateł silnika.
+  Po 21 okna gasną po kolei, w karczmie najpóźniej, a po 1 w nocy świeci się ich mało. Latarnie i ogień świecą do rana.
+- **Ogniska:** `ognisko.png` jest zgaszone, płomień rysuje `Flame`. W świecie pali się po ciemku, w obozie i lochach zawsze.
+- Silnik rysuje najwyżej 16 świateł na jednej rzeczy, dlatego ziemia jest dzielona na płaty 5×5 kafelków. Limit pilnuje `tools/check_day.gd`.
+- Szyldy i znaczki nad głowami mają `Fx.unshaded()`, żeby były czytelne w nocy. Zegar jest przy mapce (`map_view.gd`).
 
 ## Wnętrza
 
