@@ -25,7 +25,8 @@ Skrypt sam pobiera Godota (albo używa zmiennej `GODOT`), wypisuje tylko błędy
 `GODOT=/ścieżka/godot tools/build_web.sh` buduje grę do `build/web`.
 Log eksportu jest obok (`build/web.log`), na ekran idą tylko błędy.
 Paczka gry jest dzielona na `pckNN.js`. Podmieniaj pliki w artefakcie „Enter World 3D”; artefakt dawnej
-gry 2D zostaje bez zmian (linki są w pamięci projektu). Limity artefaktu: 32 MB na plik i 64 MiB na jedną publikację,
+gry 2D zostaje bez zmian (linki są w pamięci projektu). Strona (`web/index.html`) wpuszcza do gry dopiero na pełnym ekranie i blokuje poziom;
+gdzie przeglądarka tego nie umie (iPhone), prosi tylko o obrócenie telefonu. Limity artefaktu: 32 MB na plik i 64 MiB na jedną publikację,
 więc paczkę wysyłaj na raty (najpierw nowe `pckNN`, potem `index.html` i reszta).
 
 ## Android

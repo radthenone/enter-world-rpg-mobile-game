@@ -9,10 +9,6 @@ const SPEED := 210.0
 ## Ruch w pionie ekranu jest wolniejszy, bo w rzucie izometrycznym
 ## ten sam odcinek na ekranie to większa odległość w świecie.
 const VERTICAL_RATIO := 0.7
-## Zryw: krótkie przyspieszenie z przycisku w interfejsie.
-const DASH_BOOST := 2.4
-const DASH_TIME := 0.22
-const DASH_COOLDOWN := 1.2
 ## Siedzący jest zawsze rysowany przed stołkiem lub kłodą, więc jego węzeł stoi trochę bliżej kamery.
 const SEAT_FRONT := Vector2(0, 13)
 
@@ -25,9 +21,6 @@ var _stand_at := Vector2.ZERO
 ## Życie, mana, skille i obrażenia.
 var fighter: HeroFighter
 
-var _dash_left := 0.0
-var _cooldown_left := 0.0
-
 @onready var _visual: Character = $Visual
 
 
@@ -37,21 +30,6 @@ func _ready() -> void:
 	fighter.visual = _visual
 	add_child(fighter)
 	_visual.fighter = fighter
-
-
-func can_dash() -> bool:
-	return _cooldown_left <= 0.0
-
-
-## Część odnowienia Zrywu, która jeszcze została.
-func dash_cooldown_part() -> float:
-	return clampf(_cooldown_left / DASH_COOLDOWN, 0.0, 1.0)
-
-
-func dash() -> void:
-	if can_dash():
-		_dash_left = DASH_TIME
-		_cooldown_left = DASH_COOLDOWN * Adventure.current().cooldown_factor()
 
 
 ## Siada w podanym miejscu, zwrócony w stronę direction (0-7, jak w Character).
@@ -85,7 +63,7 @@ static func seat_offset(direction: int) -> Vector2:
 	return Vector2(cos(angle) * 13.0, sin(angle) * 6.5) - SEAT_FRONT
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if seated:
 		if input.length() > 0.4:
@@ -93,10 +71,6 @@ func _physics_process(delta: float) -> void:
 		return
 	velocity = input * _speed_towards(input) * Adventure.current().speed_factor() * Survival.current().speed_factor() \
 			* (1.0 + 0.03 * fighter.hero.rank("zwinnosc"))
-	if _dash_left > 0.0:
-		velocity *= DASH_BOOST
-	_dash_left -= delta
-	_cooldown_left -= delta
 	fighter.look(input)
 	velocity = fighter.motion(velocity)
 	move_and_slide()

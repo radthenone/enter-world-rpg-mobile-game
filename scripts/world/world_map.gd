@@ -108,14 +108,14 @@ const OLD_BUILDINGS := [
 ]
 ## Gdzie budynek ma drzwi: [przesunięcie od środka, kierunek na zewnątrz].
 const DOORS := {
-	"karczma": [Vector2(2, 0), Vector2(1, 0)], "kuznia": [Vector2(1.5, 0), Vector2(1, 0)],
+	"karczma": [Vector2(2, 0.5), Vector2(1, 0)], "kuznia": [Vector2(1.5, 0), Vector2(1, 0)],
 	"chata_1": [Vector2(0, 1.36), Vector2(0, 1)], "chata_2": [Vector2(1.36, 0), Vector2(1, 0)],
 	"dom_kamienny_1": [Vector2(0, 1.45), Vector2(0, 1)], "dom_kamienny_2": [Vector2(1.45, 0), Vector2(1, 0)],
 	"dom_fioletowy": [Vector2(0, 1.5), Vector2(0, 1)], "dom_czerwony": [Vector2(0, 1.5), Vector2(0, 1)],
 	"dom_zielony": [Vector2(0, 1.5), Vector2(0, 1)], "dom_niebieski": [Vector2(1.5, 0), Vector2(1, 0)],
-	"kamienica_1": [Vector2(-0.46, 1.35), Vector2(0, 1)], "kamienica_2": [Vector2(1.35, -0.46), Vector2(1, 0)],
-	"kamienica_3": [Vector2(-0.46, 1.35), Vector2(0, 1)], "kamienica_4": [Vector2(1.35, -0.46), Vector2(1, 0)],
-	"gildia": [Vector2(0, 2), Vector2(0, 1)], "ratusz": [Vector2(0, 2), Vector2(0, 1)], "zamek": [Vector2(0, 3.8), Vector2(0, 1)],
+	"kamienica_1": [Vector2(0, 1.37), Vector2(0, 1)], "kamienica_2": [Vector2(1.37, 0), Vector2(1, 0)],
+	"kamienica_3": [Vector2(0, 1.37), Vector2(0, 1)], "kamienica_4": [Vector2(1.37, 0), Vector2(1, 0)],
+	"gildia": [Vector2(-0.51, 2.05), Vector2(0, 1)], "ratusz": [Vector2(-0.5, 2), Vector2(0, 1)], "zamek": [Vector2(0, 3.8), Vector2(0, 1)],
 	"warownia": [Vector2(0, 1.95), Vector2(0, 1)], "katedra": [Vector2(0, 2.3), Vector2(0, 1)],
 }
 
@@ -252,6 +252,11 @@ static func gloom(x: float, y: float) -> float:
 
 static func swamp(x: float, y: float) -> float:
 	return clampf(1.6 - Vector2((x - 80.0) / 24.0, (y - 18.0) / 22.0).length() * 1.5, 0.0, 1.0)
+
+
+## Jak gęsty jest las: 0 polana, 0.27 gęstwina.
+static func thicket(x: float, y: float) -> float:
+	return clampf(0.13 + _density.get_noise_2d(x, y) * 0.55, 0.02, 0.27)
 
 
 ## Odcień krainy w danym miejscu; biały to zwykłe niziny.
@@ -508,7 +513,7 @@ static func _city(title: String, cx: int, cy: int, style: Dictionary) -> void:
 	pave.call(22, 31, 26, 41)     # ulica do bramy południowej
 	pave.call(23, 41, 25, 43)
 	pave.call(23, 13, 25, 19)     # brama zamku
-	pave.call(16, 11, 32, 16)     # dziedziniec
+	pave.call(15, 1, 33, 16)      # dziedziniec wokół zamku
 	pave.call(3, 35, 45, 37)      # dolna ulica
 	pave.call(2, 10, 13, 12)      # górne uliczki i zaułki
 	pave.call(2, 12, 4, 19)
@@ -569,6 +574,20 @@ static func _city(title: String, cx: int, cy: int, style: Dictionary) -> void:
 	var side: Array = style["r"]
 	_house(side[random.randi() % side.size()], o.x + 41.2, o.y + 25.8, "dom", "Dom kupca")
 	_tint = Color.WHITE
+	# dziedziniec: po lewej plac ćwiczeń, po prawej kuchnia i warsztaty
+	_add("dywan_dwor", o.x + 24, o.y + 13.4)
+	_scatter(o, {
+		"sztandar": [22.4, 11.4, 25.6, 11.4, 15.2, 1.4, 32.8, 1.4], "manekin": [16.4, 4.0, 18.2, 4.6, 16.6, 6.4, 18.4, 7.0],
+		"stojak_broni": [16.6, 1.6, 18.6, 1.6], "siano": [15.6, 9.0], "lawka": [18.6, 9.4], "skrzynie": [15.6, 11.4, 32.3, 9.8],
+		"warsztat_dwor": [30.4, 1.6], "stol_dwor": [30.6, 5.6], "beczki": [32.4, 3.2, 32.4, 7.6], "beczka": [32.5, 4.0, 15.5, 13.0],
+		"worki_dwor": [29.4, 8.2, 31.6, 11.6], "wozek_dwor": [30.6, 13.6], "studnia": [17.6, 12.6], "krzak": [15.2, 15.2, 20.0, 15.2, 28.0, 15.2, 32.7, 15.2],
+	})
+	# przed domami i w zaułkach
+	_scatter(o, {
+		"beczki": [5.2, 9.9, 38.8, 9.9, 10.5, 34.9], "worki_dwor": [9.0, 10.0, 42.8, 9.8, 15.0, 34.9, 32.2, 34.9], "wozek_dwor": [29.6, 25.4, 6.2, 36.6],
+		"krzak": [1.0, 9.6, 13.2, 9.4, 34.9, 9.4, 47.0, 9.4, 1.0, 34.6, 6.5, 34.7, 20.4, 33.0, 27.5, 33.0, 36.6, 34.6, 41.4, 34.4, 46.8, 26.4, 1.0, 26.0, 13.4, 14.0, 35.0, 14.4],
+		"kwiaty_1": [5.0, 9.4, 40.6, 9.6, 10.6, 32.0, 32.2, 31.8], "kwiaty_2": [9.0, 9.4, 45.0, 9.7, 15.0, 32.2, 37.0, 32.2], "drzewo_3": [1.4, 38.8, 46.8, 38.4, 30.4, 38.6, 1.3, 15.0, 46.9, 16.0],
+	})
 	# rynek i ulice
 	_add(style["centre"], o.x + 24, o.y + 26)
 	_scatter(o, {
@@ -608,7 +627,8 @@ static func _village(title: String, cx: int, cy: int, style: Dictionary) -> void
 	_tint = Color.WHITE
 	_scatter(o, {"studnia": [19.0, 9.0], "latarnia": [11.4, 9.4, 20.4, 12.6, 1.0, 12.5, 25.2, 9.5, 12.5, 15.5], "siano": [9.4, 19.0, 10.6, 19.6],
 			"beczki": [16.0, 8.6 - 0.2], "skrzynie": [21.0, 9.3], "woz": [17.0, 19.2], "drogowskaz": [12.4, 12.6], "lawka": [16.4, 12.5],
-			"drzewo_1": [2.0, 3.6, 21.6, 19.6], "drzewo_3": [10.4, 3.0], "krzak": [6.4, 4.2, 24.4, 18.6], "kwiaty_1": [21.8, 4.4]})
+			"drzewo_1": [2.0, 3.6, 21.6, 19.6], "drzewo_3": [10.4, 3.0], "krzak": [6.4, 4.2, 24.4, 18.6, 1.6, 9.4, 6.0, 9.4, 21.0, 7.6, 3.0, 15.7, 7.6, 15.6, 12.2, 14.6, 17.0, 14.6, 21.4, 15.4],
+			"worki_dwor": [10.2, 9.2], "beczka": [6.0, 8.8, 21.0, 14.4], "wozek_dwor": [18.4, 11.2], "kwiaty_1": [21.8, 4.4]})
 
 
 static func _scatter(o: Vector2i, props: Dictionary) -> void:
@@ -636,9 +656,9 @@ static func items(key: Vector2i) -> Array:
 			var edge := mini(mini(x - RECT.position.x, RECT.end.x - 1 - x), mini(y - RECT.position.y, RECT.end.y - 1 - y))
 			var cold := snow(x, y)
 			var wet := swamp(x, y)
-			var trees := clampf(0.2 + _density.get_noise_2d(x, y) * 0.75, 0.03, 0.5)
+			var trees := thicket(x, y)
 			if edge < 3:
-				trees = 0.55 if edge >= 0 else 0.42
+				trees = 0.4 if edge >= 0 else 0.3
 			elif wet > 0.3:
 				trees *= 0.6
 			var kind := ""
@@ -649,8 +669,8 @@ static func items(key: Vector2i) -> Array:
 					kind = "drzewo_%d" % (1 + int(pick * 3.0))
 				else:
 					kind = "sosna" if pick < 0.62 else "drzewo_%d" % (1 + int((pick - 0.62) / 0.38 * 3.0))
-			elif roll < trees + 0.07:
-				kind = "kamien" if pick < 0.35 or cold > 0.4 else ("krzak" if pick < 0.75 else "kwiaty_%d" % (1 + int(pick * 40.0) % 2))
+			elif roll < trees + 0.17:
+				kind = "kamien" if pick < 0.14 or cold > 0.4 else ("krzak" if pick < 0.86 else "kwiaty_%d" % (1 + int(pick * 40.0) % 2))
 			if kind != "":
 				var green := kind.begins_with("sosna") or kind.begins_with("drzewo") or kind == "krzak"
 				result.append([kind, px, py, land_tint(px, py) if green else Color.WHITE])

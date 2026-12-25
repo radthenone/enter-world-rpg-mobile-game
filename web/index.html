@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Enter World</title>
-<meta name="claude:search" content="Enter World to grywalna w przeglądarce wczesna wersja mobilnego fantasy RPG w widoku izometrycznym. Gracz tworzy wygląd postaci i zwiedza ogromną mroczną mapę z miastami, zamkami i wioskami, walczy z potworami, zdobywa poziomy i skille oraz zbiera drużynę, sterując joystickiem dotykowym, myszą lub klawiaturą.">
+<meta name="claude:search" content="Enter World to grywalna w przeglądarce wczesna wersja mobilnego fantasy RPG w widoku izometrycznym. Gracz tworzy wygląd postaci i zwiedza ogromną malowaną mapę z miastami, zamkami i wioskami, walczy z potworami, zdobywa poziomy i skille oraz zbiera drużynę, sterując joystickiem dotykowym, myszą lub klawiaturą.">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0d0b10;touch-action:none;color:#e8dcc0;font:16px/1.4 system-ui,sans-serif}
@@ -12,14 +12,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0b10;touch-action:n
 .over[hidden]{display:none}
 button{font:inherit;color:#e8dcc0;background:#3a1f1c;border:1px solid #b08d57;border-radius:8px;padding:10px 18px}
 progress{width:min(60%,320px);accent-color:#b08d57}
-#full{position:fixed;left:30%;transform:translateX(-50%);top:6px;opacity:.7;padding:6px 10px;font-size:13px}
+#go{font-size:20px;padding:16px 30px}
+#turn{z-index:2}
 </style>
 </head>
 <body>
 <canvas id="canvas"></canvas>
 <div id="load" class="over"><strong>Enter World</strong><progress id="bar" max="1"></progress><span id="msg">Wczytuję grę…</span></div>
-<div id="turn" class="over" hidden><span>Obróć telefon poziomo.</span><button id="anyway">Graj pionowo</button></div>
-<button id="full" hidden>Pełny ekran</button>
+<div id="turn" class="over" hidden><span>Obróć telefon poziomo.</span></div>
+<div id="full" class="over" hidden><strong>Enter World</strong><button id="go">Graj na pełnym ekranie</button></div>
 <!-- PCK_PARTS -->
 <script>
 // Paczka gry jest w plikach pckNN.js jako base64, bo strona artefaktu nie podaje plików .pck.
@@ -31,19 +32,32 @@ window.fetch = (input, init) => String(input?.url ?? input).endsWith('index.pck'
 <script src="index.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+// Gra działa tylko poziomo i na pełnym ekranie. Bez pełnego ekranu widać przycisk, który go włącza i blokuje poziom.
+// Gdzie przeglądarka nie pozwala na pełny ekran (np. iPhone), zostaje samo poziome ustawienie telefonu.
 const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
-let forced = false;
-const turn = () => { $('turn').hidden = forced || !portrait.matches || !$('load').hidden; };
-portrait.addEventListener('change', turn);
-$('anyway').onclick = () => { forced = true; turn(); };
-$('full').onclick = () => { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
+const root = document.documentElement;
+let refused = false;
+const canFull = () => !refused && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const gate = () => {
+  const ready = $('load').hidden;
+  $('full').hidden = !ready || isFull() || !canFull();
+  $('turn').hidden = !ready || !portrait.matches || !$('full').hidden;
+};
+portrait.addEventListener('change', gate);
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, gate);
+$('go').onclick = async () => {
+  try { await (root.requestFullscreen ? root.requestFullscreen({navigationUI: 'hide'}) : root.webkitRequestFullscreen()); } catch { refused = true; }
+  try { await screen.orientation.lock('landscape'); } catch {}
+  gate(); $('canvas').focus();
+};
 const fail = e => { $('msg').textContent = 'Nie udało się uruchomić gry: ' + (e?.message || e); $('bar').hidden = true; };
 try {
   const engine = new Engine({executable: 'index', canvas: $('canvas'), canvasResizePolicy: 2, focusCanvas: true,
     args: [], experimentalVK: false, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false,
     fileSizes: {'index.pck': PCK_SIZE, 'index.wasm': WASM_SIZE}});
   engine.startGame({onProgress: (c, t) => { if (t > 0) $('bar').value = c / t; }})
-    .then(() => { $('load').hidden = true; $('full').hidden = !document.fullscreenEnabled; turn(); }, fail);
+    .then(() => { $('load').hidden = true; gate(); }, fail);
 } catch (e) { fail(e); }
 </script>
 </body>

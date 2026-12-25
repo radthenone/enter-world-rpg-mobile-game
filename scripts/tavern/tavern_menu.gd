@@ -34,7 +34,7 @@ static func open(hud: TalkHud) -> void:
 		rows.append(["Zapisz grę", "Po ponownym uruchomieniu zaczniesz w tej karczmie", "Zapisz", true, func() -> void:
 			panel.note = "Gra zapisana." if SavePoint.save("karczma", Travel.return_position) else "Nie udało się zapisać gry."])
 		var nights := state.nights(tavern)
-		rows.append(["Pokój na noc", "Opłacone noce: %d. Sen daje wypoczynek: Zryw odnawia się dwa razy szybciej" % nights,
+		rows.append(["Pokój na noc", "Opłacone noce: %d. Sen daje wypoczynek: skille odnawiają się o jedną piątą szybciej" % nights,
 				"%d zł" % Adventure.NIGHT_PRICE, state.gold >= Adventure.NIGHT_PRICE,
 				func() -> void:
 					if state.rent(tavern):

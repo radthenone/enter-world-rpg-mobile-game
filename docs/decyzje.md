@@ -13,8 +13,14 @@
 - Najpierw wersja do sprawdzenia w przeglądarce.
 - Lochy: 11 poziomów, odpoczynek na 6. i przed bossem, losowe miejsca poza miastami, losowi bossowie,
   coraz trudniej, różne wyglądy.
-- **Styl:** rysunkowy, mniej mroczny i lżejszy w renderowaniu, postacie w stylu anime, domyślnie dzień, ciemniejsze
+- **Styl:** lekki w renderowaniu, postacie w stylu anime, domyślnie dzień, ciemniejsze
   strefy z potworami, bandyci w jasnych. Klimat fantasy o poszukiwaczach przygód, bez kopiowania istniejących anime.
+- **Wygląd świata (2026-12-25):** jasna wersja była „cukierkowa”. Przyjęty styl to „malowana złota godzina” na modelach
+  Quaternius, z ciemniejszym kontrastem. Mapa zostaje ta sama, tylko dopasowana. Najsłabsze były ścieżki, wnętrza, puste miejsca
+  w zamkach oraz lasy i łąki. Postacie anime i panele zostają bez zmian.
+- **Pory dnia (następny etap):** dzień, zmierzch i ciemna noc ze światłem ognisk, pochodni wojownika (w drugiej ręce) i kulki nad
+  różdżką maga; nocą mieszkańcy idą do domów.
+- Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
 - **Postacie:** zaakceptowane 2026-12-24. Rozbudowany kreator: najpierw płeć i rola, potem sylwetka, twarz, oczy, usta,
   włosy i kolory. Skromny ekwipunek na start (proste szaty lub ubranie, drewniana broń).
 
@@ -22,6 +28,7 @@
 
 - Godot 4.8, orientacja pozioma, 1280×720, renderer Compatibility, nazwa „Enter World”.
 - Rola to strój z kreatora; poziomy odblokowań skilli; kara za śmierć 10%.
+- Sen przyspiesza skille o 20% (dawniej Zryw). Czerwony dywan i plac ćwiczeń na dziedzińcach zamków.
 - Ceny, nagrody, rangi gildii, działanie jedzenia i snu.
 - Nazwy i charakter miast, brak szybkiej podróży poza dorożką.
 - Głód tylko spowalnia; obóz tylko poza miastem.

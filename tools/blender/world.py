@@ -574,14 +574,14 @@ def soften(img, reach=70):
     return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 def install(src):
-    from install import clean
+    from PIL import Image
     out = os.path.join(ROOT, "assets/world"); os.makedirs(out, exist_ok=True)
     path = os.path.join(out, "offsets.json")
     offsets = json.load(open(path)) if os.path.exists(path) else {}
     for meta in sorted(glob.glob(os.path.join(src, "*.json"))):
         name = os.path.basename(meta)[:-5]
         ox, oy = json.load(open(meta))["origin"]
-        img = soften(clean(os.path.join(src, name + ".png")))
+        img = Image.open(os.path.join(src, name + ".png"))
         offsets[name] = [round(-ox), round(-oy)]
         if img.width > 1400:    # największe budynki w mniejszej gęstości, żeby oszczędzać pamięć telefonu
             k = 0.65
@@ -594,7 +594,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "--install":
         install(sys.argv[2])
     else:
-        scenery.BUILD.update(BUILD)
+        import kit
+        BUILD.update(kit.BUILD_WORLD); scenery.BUILD.update(BUILD)
         os.makedirs(sys.argv[1], exist_ok=True)
         for n in sys.argv[2:] or BUILD:
             scenery.material.__globals__["_cache"].clear()   # materiały znikają przy resecie sceny

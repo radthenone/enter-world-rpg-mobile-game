@@ -2,7 +2,7 @@
 
 Użycie: python install.py KATALOG_Z_RENDERAMI
 """
-import glob, json, os, re, sys
+import glob, json, os, re, shutil, sys
 import numpy as np
 from PIL import Image
 
@@ -26,11 +26,12 @@ def main(src):
     origins = {}
     for meta in glob.glob(os.path.join(src, "*.json")):
         name = os.path.basename(meta)[:-5]
+        if name.startswith("runo_"): continue     # składa je runo.py
         info = json.load(open(meta))
         folder = ("tiles/buildings" if name in BUILDINGS else "tiles/props" if name in TOWN_PROPS
                   else "interiors/rooms" if name.startswith("pokoj_") else "interiors/props")
         os.makedirs(os.path.join(ROOT, "assets", folder), exist_ok=True)
-        clean(os.path.join(src, name + ".png")).save(os.path.join(ROOT, "assets", folder, name + ".png"))
+        shutil.copy(os.path.join(src, name + ".png"), os.path.join(ROOT, "assets", folder, name + ".png"))
         ox, oy = info["origin"]
         if name == "brama":
             oy += 88    # węzeł bramy stoi 44 px niżej, żeby dobrze sortować się z postacią

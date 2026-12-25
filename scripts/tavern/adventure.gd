@@ -11,7 +11,7 @@ const NIGHT_PRICE := 15
 const ENTRY_PRICE := 12
 const PASS_PRICE := 45
 const FED_SPEED := 1.12
-const RESTED_COOLDOWN := 0.5
+const RESTED_COOLDOWN := 0.8
 const RESTED_TIME := 900.0
 const RANKS: Array[String] = ["Nowicjusz", "Czeladnik", "Towarzysz", "Mistrz szlaku"]
 ## Tyle wykonanych zleceń daje kolejną rangę.

@@ -1,13 +1,15 @@
 """Wspólne narzędzia do renderowania grafiki w Blenderze (moduł bpy).
 
-Świat ma styl rysunkowy: słoneczny dzień, czyste kolory i kontur. Modele opisują barwy w mrocznej palecie,
-a `day()` zamienia je na dzienne. Lochy i stare postacie zostają przy mrocznej: `common.DAY = False` przed budową modelu.
+Świat ma styl „malowanej złotej godziny”: Blender liczy tylko warstwy (kolor, słońce, normalne, głębia), a `golden()`
+składa z nich obraz: ciepłe światło w trzech tonach, chłodny cień, plamy farby i delikatny kontur.
+Własne modele opisują barwy w mrocznej palecie, a `day()` zamienia je na dzienne. Lochy i stare postacie zostają przy
+mrocznej: `common.DAY = False` przed budową modelu.
 """
 import colorsys, math, os, random
 import bpy
 import numpy as np
 from PIL import Image
-from scipy.ndimage import maximum_filter
+from scipy.ndimage import maximum_filter, binary_dilation, gaussian_filter, map_coordinates
 from mathutils import Vector, Matrix
 
 def reset(samples, threads=1):
@@ -15,8 +17,8 @@ def reset(samples, threads=1):
     _cache.clear()
     s = bpy.context.scene
     s.render.engine = "CYCLES"
-    s.cycles.samples = max(6, samples // 2) if DAY else samples
-    s.cycles.use_denoising = DAY       # gładkie, malowane plamy i dwa razy mniej próbek
+    s.cycles.samples = max(6, samples // 2) if DRAWN else samples
+    s.cycles.use_denoising = DRAWN
     s.cycles.max_bounces = 3
     s.render.film_transparent = True
     s.render.threads_mode = "FIXED"
@@ -29,31 +31,42 @@ def reset(samples, threads=1):
     return s
 
 DAY = True
+DRAWN = False     # lochy zostają przy jasnym rysunku, bo ciemność nadaje im gra (ustawia to dungeon.py)
 
 def day(color):
     """Barwa z mrocznej palety jako dzienna: jaśniejsza i nasycona. Czerń (wnęki) zostaje czarna."""
     r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)); h, s, v = colorsys.rgb_to_hsv(r, g, b)
     if v < 0.1: return color
-    if s < 0.13: h, s, v = h, s * 0.75, min(0.93, 0.42 + v * 0.82)         # kamień: jasny, prawie biały
-    elif 0.2 < h < 0.52: h, s, v = min(h, 0.37), min(0.62, s + 0.24), min(0.9, 0.34 + v * 1.2)      # liście: żywa zieleń
-    else: s, v = min(0.72, s * 1.1 + 0.02), min(0.96, 0.3 + v * 1.12)
+    if DRAWN:
+        if s < 0.13: h, s, v = h, s * 0.75, min(0.93, 0.42 + v * 0.82)         # kamień: jasny, prawie biały
+        elif 0.2 < h < 0.52: h, s, v = min(h, 0.37), min(0.62, s + 0.24), min(0.9, 0.34 + v * 1.2)      # liście: żywa zieleń
+        else: s, v = min(0.72, s * 1.1 + 0.02), min(0.96, 0.3 + v * 1.12)
+    elif s < 0.13: h, s, v = h, s * 0.75, min(0.8, 0.32 + v * 0.72)          # kamień
+    elif 0.2 < h < 0.52: h, s, v = min(h, 0.37), min(0.55, s + 0.16), min(0.75, 0.2 + v * 1.1)      # liście
+    else: s, v = min(0.66, s * 1.05), min(0.85, 0.2 + v * 1.0)
     return "#" + "".join("%02x" % round(c * 255) for c in colorsys.hsv_to_rgb(h, s, v))
 
 def lights(sun=3.2, ambient=0.55):
-    if DAY: sun, ambient = sun * 0.86, ambient * 1.35
     s = bpy.context.scene
-    w = bpy.data.worlds.new("w"); s.world = w
-    w.use_nodes = True
-    bg = w.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (0.56, 0.63, 0.9, 1) if DAY else (0.35, 0.4, 0.62, 1); bg.inputs[1].default_value = ambient
-    for energy, color, rot in ((sun, (1.0, 0.93, 0.8) if DAY else (1.0, 0.86, 0.68), (38, 0, -26) if DAY else (48, 0, -18)), (sun * 0.28, (0.45, 0.55, 1.0), (60, 0, 120))):
-        l = bpy.data.lights.new("sun", "SUN"); l.energy = energy; l.color = color; l.angle = math.radians(4)
+    w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]
+    if DRAWN:
+        bg.inputs[0].default_value = (0.56, 0.63, 0.9, 1); bg.inputs[1].default_value = ambient * 1.35
+        suns = ((sun * 0.86, (1.0, 0.93, 0.8), (38, 0, -26)), (sun * 0.24, (0.45, 0.55, 1.0), (60, 0, 120)))
+    elif DAY:        # jedno słońce o sile 1, kolory światła nadaje golden()
+        bg.inputs[1].default_value = 0; w.light_settings.distance = 0.6; suns = ((math.pi, (1, 1, 1), SUN),)
+    else:
+        bg.inputs[0].default_value = (0.35, 0.4, 0.62, 1); bg.inputs[1].default_value = ambient
+        suns = ((sun, (1.0, 0.86, 0.68), (48, 0, -18)), (sun * 0.28, (0.45, 0.55, 1.0), (60, 0, 120)))
+    for energy, color, rot in suns:
+        l = bpy.data.lights.new("sun", "SUN"); l.energy = energy; l.color = color; l.angle = math.radians(1 if DAY and not DRAWN else 4)
         o = bpy.data.objects.new("sun", l); s.collection.objects.link(o)
         o.rotation_euler = [math.radians(a) for a in rot]
 
+SUN = (37, 0, -24)       # słońce z lewej, trochę od przodu
+
 def shade_reach(p):
     """Miejsce na ziemi, w które pada cień punktu p (słońce z lights())."""
-    d = Matrix.Rotation(math.radians(-26), 3, "Z") @ Matrix.Rotation(math.radians(38), 3, "X") @ Vector((0, 0, -1))
+    d = Matrix.Rotation(math.radians(SUN[2]), 3, "Z") @ Matrix.Rotation(math.radians(SUN[0]), 3, "X") @ Vector((0, 0, -1))
     return p + d * (max(0, p.z) / -d.z)
 
 def lin(hexcolor):
@@ -117,6 +130,7 @@ def emission(color, strength=1.6):
     m = bpy.data.materials.new("e"); m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    if DAY: m.pass_index = 3
     b.inputs["Emission Color"].default_value = lin(color); b.inputs["Emission Strength"].default_value = strength
     return m
 
@@ -170,7 +184,75 @@ def ball(center, r, mat, sub=3, jitter=0.0, scale=(1, 1, 1), rng=random):
     o = bpy.data.objects.new("b", me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat)
     return o
 
-# ---------- kontur ----------
+# ---------- złota godzina ----------
+# pass_index materiału: 1 szyba, 2 liście, 3 ogień
+SUN_COLOR, SHADE_COLOR = (1.30, 0.96, 0.62), (0.27, 0.27, 0.44)
+ROOM_SUN, ROOM_SHADE = (1.05, 0.76, 0.50), (0.44, 0.34, 0.34)
+
+def layers(path, samples=16):
+    """Warstwy renderu jako słownik tablic numpy."""
+    import OpenEXR
+    s = bpy.context.scene; vl = s.view_layers[0]; c = s.cycles
+    s.render.engine = "CYCLES"; c.samples = samples; c.max_bounces = 0; c.diffuse_bounces = 0; c.transparent_max_bounces = 24; c.use_denoising = False
+    for a in ("diffuse_color", "diffuse_direct", "normal", "z", "position", "material_index", "ambient_occlusion", "emit"): setattr(vl, "use_pass_" + a, True)
+    f = s.render.image_settings
+    if hasattr(f, "media_type"): f.media_type = "MULTI_LAYER_IMAGE"
+    f.file_format = "OPEN_EXR_MULTILAYER"; f.color_depth = "32"
+    s.render.filepath = path; bpy.ops.render.render(write_still=True)
+    d = {k.split(".", 1)[1]: v.pixels for part in OpenEXR.File(path).parts for k, v in part.channels.items()}
+    os.remove(path); return d
+
+def _noise(pos, scale, seed):
+    """Szum w przestrzeni świata, więc plamy farby leżą na powierzchniach."""
+    r = np.random.default_rng(seed).random((256, 256)).astype(np.float32); p = pos * 2 / scale     # 2 metry modeli na kafelek
+    return map_coordinates(r, [(p[..., 1] + p[..., 2]) % 256, (p[..., 0] + p[..., 2] * 0.7) % 256], order=1, mode="grid-wrap") - 0.5
+
+def _step(x, t, soft): return np.clip((x - t) / soft + 0.5, 0, 1)
+
+def _srgb(c): c = np.clip(c, 0, 1); return np.where(c < 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+def golden(path, ground=None, room=False, snow=False, shadow=0.62):
+    """Render sceny w stylu złotej godziny. ground: płaszczyzna, która zbiera cień (osobny render), shadow: jego siła."""
+    s = bpy.context.scene; exr = path[:-4] + ".exr"
+    if ground: ground.hide_render = True
+    d = layers(exr); alpha = np.clip(d["Combined"][..., 3] if d["Combined"].shape[-1] > 3 else d["Combined.A"], 0, 1); k = 1 / np.maximum(alpha, 1e-4)
+    colour = d["Diffuse Color"][..., :3] * k[..., None]; emit = d["Emission"][..., :3] * k[..., None]
+    lit = gaussian_filter(d["Diffuse Direct"][..., 0], 0.7) / np.maximum(gaussian_filter((alpha > 0.02).astype(np.float32), 0.7), 0.3); ao = np.clip(d["Ambient Occlusion"][..., 0] * k, 0, 1)
+    nrm = np.stack([d["Normal." + c] for c in "XYZ"], -1); nrm = nrm / np.maximum(np.linalg.norm(nrm, axis=-1, keepdims=True), 1e-4)
+    pos = np.stack([d["Position." + c] for c in "XYZ"], -1) * k[..., None]; mid = np.rint(d["Material Index.X"]).astype(np.uint8)
+    z = np.where(alpha > 0.3, np.minimum(d["Depth.Z"], 90), 90)
+    paint = _noise(pos, 0.5, 1) * 0.7 + _noise(pos, 0.13, 2) * 0.3
+    colour = np.where((mid == 2)[..., None], colour * 1.45, colour)      # liście z paczek są ciemne
+    if snow:         # czapy śniegu na tym, co patrzy w górę
+        cap = _step(nrm[..., 2] + _noise(pos, 0.5, 4) * 0.7, 0.30, 0.25)[..., None]; colour = colour * (1 - cap) + np.array([0.72, 0.80, 0.92]) * cap
+    grey = (colour @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+    a = np.clip(grey + (colour - grey) * 0.95, 0, None) * (1 + paint[..., None] * 0.38 + _noise(pos, 0.06, 9)[..., None] * 0.12)
+    l = lit + _noise(pos, 0.22, 5) * 0.14
+    t = (_step(l, 0.10, 0.14) * 0.45 + _step(l, 0.38, 0.14) * 0.35 + _step(l, 0.68, 0.14) * 0.2)[..., None]
+    sun, shade = (ROOM_SUN, ROOM_SHADE) if room else (SUN_COLOR, SHADE_COLOR)
+    c = a * (np.array(shade) * (0.45 + 0.55 * ao[..., None]) * (1 - t) + np.array(sun) * t) + emit
+    edge = np.zeros(z.shape, bool)
+    for ax in (0, 1):
+        bend = (nrm * np.roll(nrm, 1, ax)).sum(-1) < 0.4
+        edge |= (np.abs(np.roll(z, 1, ax) + np.roll(z, -1, ax) - 2 * z) > 0.175) | (bend & (mid != 2))
+    edge &= ~((mid == 2) & ~binary_dilation(mid != 2, iterations=2))
+    c = c * (1 - gaussian_filter(edge.astype(np.float32), 0.45)[..., None] * 0.35)
+    out = np.dstack([_srgb(c) * 255, alpha * 255])
+    if ground:       # cień na ziemi: osobna warstwa pod rysunkiem
+        ground.hide_render = False
+        for o in s.collection.objects:
+            if o.type == "MESH" and o != ground: o.visible_camera = False
+        s.render.resolution_percentage = 50; g = layers(exr, 12); s.render.resolution_percentage = 100      # cień jest miękki, wystarczy połowa
+        free = g["Diffuse Direct"][..., 0]; dark = gaussian_filter(np.clip(1 - free / max(float(np.percentile(free, 99.5)), 1e-3), 0, 1), 0.5) * shadow
+        near = gaussian_filter(np.clip(1 - g["Ambient Occlusion"][..., 0], 0, 1), 1.5) * 0.45 - 0.05
+        dark = np.maximum(np.where(dark < 0.08, 0, dark), np.clip(near, 0, 0.4)).astype(np.float32)
+        dark = np.asarray(Image.fromarray(dark, "F").resize((alpha.shape[1], alpha.shape[0]), Image.BILINEAR))
+        total = alpha + dark * (1 - alpha); f = (alpha / np.maximum(total, 1e-4))[..., None]
+        out[..., :3] = out[..., :3] * f + np.array([13, 9, 28]) * (1 - f); out[..., 3] = total * 255
+    out[out[..., 3] < 6] = 0
+    Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8), "RGBA").save(path)
+
+# ---------- starszy, jasny styl rysunkowy (tylko lochy: DRAWN = True) ----------
 def _normals():
     """Materiał zastępczy: normalna i odległość od kamery zamiast koloru."""
     m = bpy.data.materials.new("n"); m.use_nodes = True; nt = m.node_tree; n = nt.nodes; L = nt.links.new

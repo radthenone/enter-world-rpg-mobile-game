@@ -8,7 +8,9 @@ import glob, json, math, os, random, sys
 import bpy
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common
 from common import *
+common.DRAWN = True
 from scenery import P, PPU, ZPX, Face, cloth, gold, iron, plank, rock, wood
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

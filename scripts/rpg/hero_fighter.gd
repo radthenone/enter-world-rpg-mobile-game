@@ -42,6 +42,10 @@ func _process(delta: float) -> void:
 		hero.save()
 
 
+func rest_factor() -> float:
+	return Adventure.current().cooldown_factor()
+
+
 func _refresh() -> void:
 	level = hero.progress.level
 	mana_regen = (2.0 + 0.12 * level) * (1.0 + 0.2 * hero.rank("medytacja"))
