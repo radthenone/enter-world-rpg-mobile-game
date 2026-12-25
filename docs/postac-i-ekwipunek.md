@@ -14,7 +14,8 @@
 
 - 10 miejsc na postaci, plecak 24. Każda rola ma własny zestaw (`scripts/items/equipment.gd`).
 - Początek jest skromny: proste ubranie, drewniany miecz z tarczą z desek, kawał patyka, prosty łuk albo stary nóż.
-  Plecak jest pusty.
+  Łowca ma też amulet „Świetliki lasu” (starsze zapisy dostają go raz). Światło łowcy działa także bez amuletu,
+  zob. [walka.md](walka.md). Plecak jest pusty.
 - Spis przedmiotów i zestawy startowe (`STARTING`): `scripts/items/items.gd`. Ekran: `scripts/ui/inventory_screen.gd`.
 - **Założone rzeczy widać na postaci** w ekwipunku, na portrecie i w świecie (poza pierścieniem). `model` to nazwa części
   z `people.py`, `colors` to jej trzy barwy. Hełm chowa fryzurę, chyba że przedmiot ma `keeps_hair`.

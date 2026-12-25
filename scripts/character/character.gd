@@ -39,6 +39,14 @@ var seated := false:
 			_doll.bare_hands = value
 			_dress()
 
+## Trzyma zapaloną pochodnię (na siedząco jest odłożona).
+var torch := false:
+	set(value):
+		if value != torch:
+			torch = value
+			_doll.torch = value
+			_doll.dress(_look, _worn)
+
 ## Kto walczy tą postacią. Bez niego postać tylko chodzi.
 var fighter: Fighter:
 	set(value):
@@ -94,6 +102,25 @@ func _dress() -> void:
 		return
 	_doll.dress(_look, _worn)
 	_play(&"sit" if seated else _styled(&"idle"), 0.0)
+
+
+func torch_shown() -> bool:
+	return torch and not seated and _figure.is_shown()
+
+
+func torch_tip() -> Vector3:
+	return _doll.torch_tip()
+
+
+## Miejsce na modelu (metry względem stóp, X w lewo, Z do przodu) jako punkt rysunku 2D.
+func spot(on_model: Vector3) -> Vector2:
+	var at := on_model.rotated(Vector3.UP, _figure.yaw) * Figures.VIEW
+	return Vector2(at.x, -at.y) * Figures.PIXELS
+
+
+## Czy to miejsce modelu jest bliżej kamery niż środek postaci.
+func is_front(on_model: Vector3) -> bool:
+	return (Vector3(on_model.x, 0.0, on_model.z).rotated(Vector3.UP, _figure.yaw) * Figures.VIEW).z > 0.0
 
 
 ## velocity w pikselach świata na sekundę, zero oznacza postój.

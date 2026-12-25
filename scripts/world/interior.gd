@@ -72,7 +72,7 @@ func _ready() -> void:
 	add_child(night)
 	_player = PLAYER.instantiate()
 	add_child(_player)
-	Atmosphere.light(_player, Vector2(0, -28), Color(0.9, 0.85, 1.0), 0.4, 1.3).name = "HeroLight"
+	_player.lamp.ambient = [Color(0.9, 0.85, 1.0), 0.24, 1.3]
 	var hud := HUD.instantiate()
 	add_child(hud)
 	_hud = get_tree().get_first_node_in_group(&"talk_hud")
@@ -478,6 +478,7 @@ func _update_place(at_once: bool) -> void:
 		return
 	_here = now
 	var here: Dictionary = _rooms[now]
+	_player.lamp.dark = 1.0 if here["theme"] in GLOOMY else 0.0
 	for id: String in _rooms:
 		var room: Dictionary = _rooms[id]
 		var node: Node2D = room["node"]

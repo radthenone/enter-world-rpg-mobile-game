@@ -20,6 +20,8 @@ var seated := false
 var _stand_at := Vector2.ZERO
 ## Życie, mana, skille i obrażenia.
 var fighter: HeroFighter
+## Pochodnia, kulka albo świetliki.
+var lamp: HeroLamp
 
 @onready var _visual: Character = $Visual
 
@@ -30,6 +32,8 @@ func _ready() -> void:
 	fighter.visual = _visual
 	add_child(fighter)
 	_visual.fighter = fighter
+	lamp = HeroLamp.new(_visual)
+	add_child(lamp)
 
 
 ## Siada w podanym miejscu, zwrócony w stronę direction (0-7, jak w Character).

@@ -19,6 +19,7 @@ var _boss: Monster
 var _toast := Label.new()
 var _toast_tween: Tween
 var _hero_button: Button
+var _lantern: PadButton
 ## Elementy, które można przesuwać w ustawieniach.
 var _movable := {}
 ## Dodatkowe pozycje menu: [nazwa, opis, działanie].
@@ -49,6 +50,7 @@ func _process(delta: float) -> void:
 	if _tick > 0.0:
 		return
 	_tick = 0.1
+	_lantern.active = _player.lamp.lit
 	_portrait.queue_redraw()   # mana rośnie cały czas
 	var text := "Poziom %d  •  %s" % [_player.fighter.level, Travel.place]
 	if _title.text != text:
@@ -121,10 +123,11 @@ func _add_pad() -> void:
 	skills.fighter = _player.fighter
 	_corner(skills, Vector2(-20, -20))
 	var lantern := PadButton.new(104.0)
-	lantern.text = "Latarnia"
-	lantern.pressed.connect(_toggle_lantern)
+	lantern.text = _player.lamp.title()
+	lantern.pressed.connect(_player.lamp.toggle)
 	lantern.round_shape = true
 	_corner(lantern, Vector2(-256, -264))
+	_lantern = lantern
 	var talk := TalkHud.new()
 	talk.player = _player
 	talk.button = _round_button("Rozmawiaj", 118.0, Vector2.ZERO)
@@ -236,14 +239,6 @@ func _text_on(on: Control, at: Vector2, text: String, font_size: int, color: Col
 	var left := at - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x / 2.0, 0)
 	on.draw_string_outline(font, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color.BLACK)
 	on.draw_string(font, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-
-
-func _toggle_lantern() -> void:
-	var light := _player.get_node_or_null(^"HeroLight") as PointLight2D
-	if light:
-		var bright := light.texture_scale < 2.0
-		light.texture_scale = 2.8 if bright else 1.6
-		light.energy = 1.0 if bright else 0.75
 
 
 func _style(button: Button, radius: int) -> void:
