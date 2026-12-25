@@ -10,7 +10,7 @@ const DOORS := {
 	"DomZielony": [Vector2(0, 1.5), Vector2(0, 1), "dom", "Dom pod lasem"],
 	"DomFioletowy": [Vector2(0, 1.5), Vector2(0, 1), "dom", "Dom wdowy"],
 	"Karczma": [Vector2(2, 0.5), Vector2(1, 0), "karczma", "Karczma Pod Krukiem"],
-	"Ratusz": [Vector2(-0.5, 2), Vector2(0, 1), "ratusz", "Ratusz"],
+	"Ratusz": [Vector2(0, 2), Vector2(0, 1), "ratusz", "Ratusz"],
 	"Kuznia": [Vector2(1.5, 0), Vector2(1, 0), "kuznia", "Kuźnia"],
 }
 

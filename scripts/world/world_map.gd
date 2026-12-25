@@ -65,21 +65,22 @@ const VILLAGE_PLANS := [
 	["Mglisko", 120, 75, "stolica"], ["Kruszec", 185, -70, "mroz"], ["Solny Folwark", 125, 140, "port"],
 	["Ostatni Popas", -30, -30, "las"], ["Sowie Siodło", 120, -30, "mroz"],
 ]
+## Dawne domy („stara_”, „stary_dom”, kamienne) na zmianę z nowymi, żeby ulice były różnorodne.
 ## Domy z drzwiami od strony osi y („l”) i osi x („r”), odcień murów i dachów, świątynia miasta, środek rynku.
 const STYLES := {
-	"stolica": {"l": ["kamienica_1", "kamienica_3", "dom_kamienny_1"], "r": ["kamienica_2", "kamienica_4"],
+	"stolica": {"l": ["stara_1", "kamienica_1", "stara_3", "dom_kamienny_1", "kamienica_3"], "r": ["stara_2", "kamienica_4"],
 		"wall": Color(1.08, 1.05, 1.0), "home": Color.WHITE, "hall": "katedra", "centre": "fontanna"},
-	"las": {"l": ["kamienica_3", "dom_zielony", "dom_czerwony"], "r": ["kamienica_4", "dom_niebieski"],
+	"las": {"l": ["stary_dom", "dom_czerwony", "dom_fioletowy", "dom_zielony", "stara_1"], "r": ["stara_4", "dom_niebieski"],
 		"wall": Color(0.92, 1.0, 0.92), "home": Color(0.95, 1.0, 0.94), "hall": "ratusz", "centre": "studnia"},
-	"mroz": {"l": ["dom_kamienny_1", "dom_kamienny_1", "kamienica_1"], "r": ["dom_kamienny_2", "kamienica_2"],
+	"mroz": {"l": ["dom_kamienny_1", "kamienica_1", "stara_3"], "r": ["dom_kamienny_2", "stara_2"],
 		"wall": Color(0.95, 1.02, 1.15), "home": Color(0.95, 1.0, 1.1), "hall": "ratusz", "centre": "pomnik"},
-	"port": {"l": ["chata_1", "kamienica_1", "chata_1"], "r": ["chata_2", "kamienica_2"],
+	"port": {"l": ["chata_1", "stara_1", "dom_czerwony", "stary_dom"], "r": ["chata_2", "stara_2"],
 		"wall": Color(1.0, 1.03, 1.05), "home": Color.WHITE, "hall": "ratusz", "centre": "fontanna"},
-	"popiol": {"l": ["dom_kamienny_1", "kamienica_3", "dom_fioletowy"], "r": ["dom_kamienny_2", "kamienica_2"],
+	"popiol": {"l": ["dom_kamienny_1", "stara_3", "kamienica_3", "dom_fioletowy"], "r": ["dom_kamienny_2", "kamienica_2"],
 		"wall": Color(0.78, 0.74, 0.76), "home": Color(1.05, 0.75, 0.76), "hall": "katedra", "centre": "pomnik"},
-	"bursztyn": {"l": ["dom_czerwony", "kamienica_1", "kamienica_3"], "r": ["kamienica_4", "dom_niebieski"],
+	"bursztyn": {"l": ["dom_czerwony", "stara_1", "kamienica_3", "stary_dom"], "r": ["stara_4", "dom_niebieski"],
 		"wall": Color(1.2, 1.05, 0.82), "home": Color(1.12, 1.0, 0.86), "hall": "ratusz", "centre": "fontanna"},
-	"czerwien": {"l": ["kamienica_1", "dom_czerwony", "dom_kamienny_1"], "r": ["kamienica_2", "dom_kamienny_2"],
+	"czerwien": {"l": ["stara_1", "dom_czerwony", "dom_kamienny_1", "kamienica_1"], "r": ["kamienica_2", "stara_2"],
 		"wall": Color(1.2, 0.86, 0.8), "home": Color(1.1, 0.9, 0.86), "hall": "katedra", "centre": "fontanna"},
 }
 ## Krainy: środek, promień i odcień ziemi oraz roślin.
@@ -114,8 +115,11 @@ const DOORS := {
 	"dom_fioletowy": [Vector2(0, 1.5), Vector2(0, 1)], "dom_czerwony": [Vector2(0, 1.5), Vector2(0, 1)],
 	"dom_zielony": [Vector2(0, 1.5), Vector2(0, 1)], "dom_niebieski": [Vector2(1.5, 0), Vector2(1, 0)],
 	"kamienica_1": [Vector2(0, 1.37), Vector2(0, 1)], "kamienica_2": [Vector2(1.37, 0), Vector2(1, 0)],
+	"stara_1": [Vector2(-0.46, 1.35), Vector2(0, 1)], "stara_2": [Vector2(1.35, -0.46), Vector2(1, 0)],
+	"stara_3": [Vector2(-0.46, 1.35), Vector2(0, 1)], "stara_4": [Vector2(1.35, -0.46), Vector2(1, 0)],
+	"stary_dom": [Vector2(0, 1.5), Vector2(0, 1)],
 	"kamienica_3": [Vector2(0, 1.37), Vector2(0, 1)], "kamienica_4": [Vector2(1.37, 0), Vector2(1, 0)],
-	"gildia": [Vector2(-0.51, 2.05), Vector2(0, 1)], "ratusz": [Vector2(-0.5, 2), Vector2(0, 1)], "zamek": [Vector2(0, 3.8), Vector2(0, 1)],
+	"gildia": [Vector2(0, 2), Vector2(0, 1)], "ratusz": [Vector2(0, 2), Vector2(0, 1)], "zamek": [Vector2(0, 3.8), Vector2(0, 1)],
 	"warownia": [Vector2(0, 1.95), Vector2(0, 1)], "katedra": [Vector2(0, 2.3), Vector2(0, 1)],
 }
 
@@ -713,10 +717,12 @@ static func _city(title: String, cx: int, cy: int, style: Dictionary) -> void:
 	_house("kuznia", o.x + 35, o.y + 25.6, "kuznia", "Kuźnia: " + title)
 	_add("stajnia", o.x + 6, o.y + 25.6)
 	_stables.append(Vector2(o.x + 6, o.y + 25.6))
+	var turn := random.randi() % 5
 	for spot: Vector2 in [Vector2(3, 7.8), Vector2(7, 7.8), Vector2(11, 7.8), Vector2(37, 7.8), Vector2(41, 7.8), Vector2(45, 7.8),
 			Vector2(4.5, 33), Vector2(8.6, 33), Vector2(12.7, 33), Vector2(17, 33), Vector2(30, 33), Vector2(34.4, 33), Vector2(39, 33)]:
 		var homes: Array = style["l"]
-		_house(homes[random.randi() % homes.size()], o.x + spot.x, o.y + spot.y, "dom", "Dom mieszkańców")
+		turn += 1
+		_house(homes[turn % homes.size()], o.x + spot.x, o.y + spot.y, "dom", "Dom mieszkańców")
 	var side: Array = style["r"]
 	_house(side[random.randi() % side.size()], o.x + 41.2, o.y + 25.8, "dom", "Dom kupca")
 	_tint = Color.WHITE
@@ -764,11 +770,13 @@ static func _village(title: String, cx: int, cy: int, style: Dictionary) -> void
 	SQUARES[title] = Rect2(o + Vector2i(11, 8), Vector2(9, 4))
 	_tint = style["home"]
 	_house("karczma", o.x + 14.6, o.y + 5.6, "karczma", "Karczma: " + title)
+	var turn := random.randi() % 5
 	for spot: Vector2 in [Vector2(3.4, 8.0), Vector2(8, 8.0), Vector2(23, 8.0), Vector2(5, 14.2), Vector2(10, 14.2), Vector2(19, 14.2)]:
 		var homes: Array = style["l"]
-		var kind: String = homes[random.randi() % homes.size()]
+		turn += 1
+		var kind: String = homes[turn % homes.size()]
 		# w wioskach nie ma wysokich kamienic
-		_house("dom_zielony" if kind.begins_with("kamienica") else kind, o.x + spot.x, o.y + spot.y, "dom", "Dom wieśniaka")
+		_house("dom_zielony" if kind.begins_with("kamienica") else "stary_dom" if kind.begins_with("stara") else kind, o.x + spot.x, o.y + spot.y, "dom", "Dom wieśniaka")
 	_add("wiatrak", o.x + 23.6, o.y + 14.6)
 	_tint = Color.WHITE
 	_scatter(o, {"studnia": [19.0, 9.0], "latarnia": [11.4, 9.4, 20.4, 12.6, 1.0, 12.5, 25.2, 9.5, 12.5, 15.5], "siano": [9.4, 19.0, 10.6, 19.6],

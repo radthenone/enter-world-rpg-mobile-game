@@ -20,6 +20,8 @@
   w zamkach oraz lasy i łąki. Postacie anime i panele zostają bez zmian.
 - **Miasta (2026-12-25):** ścieżka ma dochodzić pod drzwi każdego domu. Zamek zawsze w ukośnym rzucie 3D jak reszta gry,
   nigdy płasko od przodu. Nowe wnętrza i lasy podobają się.
+- **Mieszanie stylów (2026-12-25):** nie zastępować wszystkiego nowymi modelami. Dotychczasowe budynki właściciela stoją obok nowych.
+  Zamek zostaje jego: z kamienia, z bramą zamkową, ma się wyróżniać na tle miasta.
 - **Pory dnia (następny etap):** dzień, zmierzch i ciemna noc ze światłem ognisk, pochodni wojownika (w drugiej ręce) i kulki nad
   różdżką maga; nocą mieszkańcy idą do domów.
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.

@@ -44,6 +44,13 @@ python tools/blender3d/vehicles.py /tmp/pojazdy                # konie i pojazdy
 - Import `f.glb` i `m.glb`: bez LOD-ów i bez wymuszania stycznych (`ensure_tangents=false`), inaczej części się rozjadą
   przy składaniu.
 
+## Które budynki są z czego
+
+- Własne modele (`world.py`, `scenery.py`), w świetle złotej godziny: zamek, mury i bramy, katedra, warownia, ratusz, gildia, kuźnia,
+  wiatrak, domy kamienne, `stara_1`–`stara_4`, `stary_dom`, `dom_niebieski`, `dom_fioletowy`.
+- Z modeli Quaternius (`kit.py`): karczma, stajnia, chaty, `kamienica_1`–`kamienica_4`, `dom_czerwony`, `dom_zielony`.
+- Ulice mieszają oba rodzaje: listy `l` i `r` w `STYLES` (`world_map.gd`) są brane po kolei, więc sąsiedzi się różnią.
+
 ## Arkusze z modeli (Godot)
 
 Po zmianie postaci, ubrań albo przedmiotów puść od nowa (pod `xvfb-run`):
