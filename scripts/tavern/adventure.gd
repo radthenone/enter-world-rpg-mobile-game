@@ -3,6 +3,8 @@ extends RefCounted
 ## Złoto, najedzenie, wypoczynek, wynajęte pokoje, przepustki do zamków i zlecenia gildii. Każda zmiana zapisuje się na urządzeniu.
 
 signal changed
+## Ważna wiadomość o misji, pokazuje ją HUD.
+signal news(text: String)
 
 const SAVE_PATH := "user://adventure.cfg"
 const SECTION := "adventure"
@@ -40,6 +42,14 @@ var passes := {}
 var keys := {}
 ## Miasto, w którego zamku trwa opłacona wizyta.
 var visit := ""
+## Misje od mieszkańców (opis pól: Errands).
+var errands: Array = []
+## Kto już dostał pomoc: id zleceniodawcy -> czas (sekundy).
+var errands_done := {}
+## Misja albo zlecenie, do którego prowadzi strzałka na mapce.
+var tracked := ""
+## Rzeczy kupione u kupców: id -> czas zakupu (sekundy). Znikają z półki.
+var bought := {}
 
 var _path := ""
 var _visited := false
@@ -58,7 +68,7 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return result
-	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "jobs", "taken", "passes", "visit", "keys"]:
+	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "jobs", "taken", "passes", "visit", "keys", "errands", "errands_done", "tracked", "bought"]:
 		var value: Variant = file.get_value(SECTION, key, result.get(key))
 		if typeof(value) == typeof(result.get(key)):
 			result.set(key, value)
@@ -71,17 +81,30 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 	# dawny zapis znał tylko jedno zlecenie
 	var saved := result.jobs + [file.get_value(SECTION, "job", {})]
 	result.jobs = saved.map(Missions.restore).filter(func(job: Dictionary) -> bool: return not job.is_empty()).slice(0, MAX_JOBS)
+	result.errands = result.errands.filter(Errands.restore)
+	var now := int(Time.get_unix_time_from_system())
+	for old: Dictionary in [result.errands_done, result.bought]:
+		for id: String in old.keys():
+			if absi(now - int(old[id])) > Shops.TURN * 2:
+				old.erase(id)
 	return result
 
 
 func save() -> void:
 	var file := ConfigFile.new()
-	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "jobs", "taken", "passes", "visit", "keys"]:
+	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "jobs", "taken", "passes", "visit", "keys", "errands", "errands_done", "tracked", "bought"]:
 		file.set_value(SECTION, key, get(key))
 	var error := file.save(_path)
 	if error != OK:
 		push_error("Nie udało się zapisać przygody (błąd %d)." % error)
+	QuestMarks.refresh()
 	changed.emit()
+
+
+## Śledzona misja, a gdy jej już nie ma, ostatnio przyjęta. Pusty napis: nie ma żadnej.
+func tracked_quest() -> String:
+	var ids := jobs.map(func(job: Dictionary) -> String: return job["id"]) + errands.map(func(errand: Dictionary) -> String: return errand["id"])
+	return tracked if tracked in ids else "" if ids.is_empty() else ids[-1]
 
 
 func tick(delta: float) -> void:
@@ -116,7 +139,7 @@ static func is_merchant() -> bool:
 
 
 func may_enter(town: String) -> bool:
-	return visit == town or passes.has(town) or is_merchant()
+	return visit == town or passes.has(town) or is_merchant() or Errands.opens_castle(town)
 
 
 ## Wpuszcza do zamku na jedną wizytę albo na stałe.
@@ -208,6 +231,7 @@ func take(notice: Dictionary) -> bool:
 			taken.erase(id)
 	taken[notice["id"]] = now
 	jobs.append(notice.duplicate())
+	tracked = notice["id"]
 	save()
 	return true
 
@@ -215,6 +239,7 @@ func take(notice: Dictionary) -> bool:
 ## Okienko przyjmuje kartkę: od teraz liczy się postęp, a drużyna rusza do gracza.
 func register(job: Dictionary) -> void:
 	job["signed"] = true
+	tracked = job["id"]
 	save()
 	Roster.current().summon()
 

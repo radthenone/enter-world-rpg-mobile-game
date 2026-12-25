@@ -5,6 +5,8 @@ extends Control
 const GOLD := Color("c9a45c")
 const PARCHMENT := Color("e8dcc0")
 const RANGE := 62.0
+## Tyle misji naraz widać na ekranie gry.
+const SHOWN := 4
 
 var player: Player
 var button: Button
@@ -31,6 +33,11 @@ func _ready() -> void:
 	_status.add_theme_color_override("font_color", GOLD)
 	_status.add_theme_color_override("font_outline_color", Color.BLACK)
 	_status.add_theme_constant_override("outline_size", 6)
+	# dotknięcie listy otwiera dziennik
+	_status.mouse_filter = Control.MOUSE_FILTER_STOP
+	_status.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			Journal.open(self))
 	add_child(_status)
 	var party := PartyHud.new()
 	party.talk = self
@@ -78,6 +85,7 @@ func _process(delta: float) -> void:
 	if get_parent().get_parent().has_node(^"World"):
 		var here := Routes.town_at(WorldMap.cell_of(player.position), 8.0)
 		Travel.town = "" if here.is_empty() else here[0]
+		Errands.seen(WorldMap.cell_of(player.position))
 	_find_near()
 	_show_status()
 
@@ -130,6 +138,8 @@ func _find_near() -> void:
 		# miejsca z własnym działaniem mają pierwszeństwo przed przechodniami
 		if node is TalkSpot and away < RANGE * 1.6:
 			away *= (node as TalkSpot).weight
+		elif node is Resident and not (node as Resident).giver.is_empty() and away < RANGE * 1.3:
+			away *= 0.7
 		if away < closest:
 			closest = away
 			_near = node
@@ -143,7 +153,24 @@ func _show_status() -> void:
 	for mood: Array in [["Najedzony", _state.fed], ["Wypoczęty", _state.rested]]:
 		if mood[1] > 0.0:
 			lines.append("%s  %d:%02d" % [mood[0], int(mood[1]) / 60, int(mood[1]) % 60])
+	# śledzona misja na górze, reszta w dzienniku
+	var tracked := _state.tracked_quest()
+	var quests: Array[String] = []
 	for job: Dictionary in _state.jobs:
-		lines.append("[%s] %s" % [Missions.GRADES[job["grade"]], Missions.short(job)])
+		_list_quest(quests, "[%s] %s" % [Missions.GRADES[job["grade"]], Missions.short(job)], job["id"] == tracked)
+	for errand: Dictionary in _state.errands:
+		_list_quest(quests, Errands.short(errand), errand["id"] == tracked)
+	lines.append_array(quests.slice(0, SHOWN))
+	if quests.size() > SHOWN:
+		lines.append("i jeszcze %d w dzienniku" % (quests.size() - SHOWN))
 	_status.text = "\n".join(lines)
 	_status.reset_size()
+
+
+static func _list_quest(quests: Array[String], text: String, tracked: bool) -> void:
+	if text.length() > 58:
+		text = text.left(56) + "…"
+	if tracked:
+		quests.push_front("» " + text)
+	else:
+		quests.append(text)

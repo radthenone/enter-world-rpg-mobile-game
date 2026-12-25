@@ -50,6 +50,7 @@ static func is_castle_gate(spot: Vector2) -> bool:
 ## Stragany całego świata: miejsca w kafelkach.
 static func stalls() -> Array[Vector2]:
 	if _stalls.is_empty():
+		_stalls.assign(WorldMap.HOME_STALLS)
 		for items: Array in WorldMap.chunks.values():
 			for item: Array in items:
 				if String(item[0]).begins_with("stragan"):

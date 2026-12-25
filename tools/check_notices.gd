@@ -89,7 +89,7 @@ func _living() -> Dictionary:
 			var cell := Vector2(x, y)
 			if Wilds._is_wild(cell):
 				result["las"] = maxi(result.get("las", 0), Wilds.level_at(cell))
-				for pack: Array in Wilds._forest_kinds(cell):
+				for pack: Array in Wilds.forest_kinds(cell):
 					for kind: String in pack:
 						result[kind] = maxi(result.get(kind, 0), Wilds.level_at(cell))
 	for wild: Array in WorldMap.WILDS:

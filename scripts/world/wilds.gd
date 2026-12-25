@@ -21,7 +21,7 @@ const TILES_PER_LEVEL := 11.0
 const START := Vector2(11, 11)
 
 ## Legowisko -> czas (ms), po którym wataha może wrócić. Pamiętane także po wyjściu z budynku.
-static var _beaten := {}
+static var beaten := {}
 
 ## Legowisko (Vector2i) albo nazwa pola -> {"at", "monsters", "full" (stado już się zebrało), "next" (kiedy uzupełnić)}.
 var _packs := {}
@@ -69,6 +69,10 @@ func _physics_process(delta: float) -> void:
 			for monster: Monster in pack:
 				monster.queue_free()
 			_packs.erase(key)
+		elif key is Vector2i and _is_wrong(pack, _packs[key]["at"]):
+			for monster: Monster in pack:
+				monster.queue_free()
+			_packs.erase(key)
 		else:
 			_count += pack.size()
 	if _count >= LIMIT:
@@ -81,12 +85,19 @@ func _physics_process(delta: float) -> void:
 	for y in range(cell.y - 2, cell.y + 3):
 		for x in range(cell.x - 2, cell.x + 3):
 			var key := Vector2i(x, y)
-			if _packs.has(key) or int(_beaten.get(key, 0)) > Time.get_ticks_msec():
+			if _packs.has(key) or int(beaten.get(key, 0)) > Time.get_ticks_msec():
 				continue
 			var spot := WorldMap.lair(key)
 			if spot != Vector2.INF and _in_reach(spot):
 				_fill_forest(key, spot)
 				return
+
+
+## Wataha sprzed przyjęcia misji stoi w zaznaczonym miejscu, a nikt z niej się nie liczy: poza ekranem ustępuje właściwej.
+func _is_wrong(pack: Array, at: Vector2) -> bool:
+	var prey := QuestMarks.prey_at(WorldMap.cell_of(at))
+	return not prey.is_empty() and Combat.distance(_player.position, at) > NEAREST + 100.0 and not pack.any(func(monster: Monster) -> bool:
+		return is_instance_valid(monster.target) or prey.any(func(kind: String) -> bool: return monster.kind.begins_with(kind)))
 
 
 func _in_reach(cell: Vector2) -> bool:
@@ -99,7 +110,7 @@ static func _is_wild(cell: Vector2) -> bool:
 
 
 ## Watahy, które mogą mieszkać w tej okolicy.
-static func _forest_kinds(cell: Vector2) -> Array:
+static func forest_kinds(cell: Vector2) -> Array:
 	var level := level_at(cell)
 	var result := []
 	if WorldMap.snow(cell.x, cell.y) > 0.45:
@@ -123,7 +134,7 @@ static func _forest_kinds(cell: Vector2) -> Array:
 
 
 ## Małe grupy, z których składa się stado na polu albo cmentarzu.
-static func _zone_kinds(zone: String, level: int) -> Array:
+static func zone_kinds(zone: String, level: int) -> Array:
 	if zone == "cmentarz":
 		var result := [["szkielet", "szkielet", "szkielet_lucznik"], ["ghul", "szkielet"], ["szkielet", "szkielet", "nietoperz"]]
 		if level >= 3:
@@ -138,18 +149,19 @@ static func _zone_kinds(zone: String, level: int) -> Array:
 
 
 ## Wybiera grupę, a gdy bohater ma zlecenie na potwora, który tu żyje, zwykle właśnie jego.
-static func _choose(choices: Array) -> Array:
-	var wanted := Missions.hunted()
-	if not wanted.is_empty() and randf() < 0.65:
+## W miejscu zaznaczonym na mapie (prey) zawsze ten, na którego wysyła misja.
+static func _choose(choices: Array, prey: Array) -> Array:
+	var wanted := prey if not prey.is_empty() else Missions.hunted().keys()
+	if not wanted.is_empty() and (not prey.is_empty() or randf() < 0.65):
 		var fitting := choices.filter(func(kinds: Array) -> bool:
-			return kinds.any(func(kind: String) -> bool: return wanted.keys().any(func(prey: String) -> bool: return kind.begins_with(prey))))
+			return kinds.any(func(kind: String) -> bool: return wanted.any(func(prey: String) -> bool: return kind.begins_with(prey))))
 		if not fitting.is_empty():
 			choices = fitting
 	return choices.pick_random()
 
 
 func _fill_forest(key: Vector2i, spot: Vector2) -> void:
-	var kinds: Array = _choose(_forest_kinds(spot)).duplicate()
+	var kinds: Array = _choose(forest_kinds(spot), QuestMarks.prey_at(spot)).duplicate()
 	var level := _level(spot)
 	# na początku watahy są mniejsze
 	kinds.resize(mini(kinds.size(), 3 if level < 3 else (4 if level < 6 else 9)))
@@ -178,7 +190,7 @@ func _tend_zone(zone: Array) -> bool:
 		var spot := Vector2(randf_range(wide.position.x, wide.end.x), randf_range(wide.position.y, wide.end.y))
 		if Combat.distance(_player.position, Travel.iso(spot.x, spot.y)) < NEAREST or in_town(spot, 4.0):
 			continue
-		var kinds: Array = _choose(_zone_kinds(zone[2], _level(area.get_center())))
+		var kinds: Array = _choose(zone_kinds(zone[2], _level(area.get_center())), QuestMarks.prey_at(area.get_center()))
 		var fresh := _place(spot, kinds.slice(0, 2) if pack["full"] else kinds, 1.6, zone[2], 0.08)
 		if not fresh.is_empty():
 			pack["monsters"].append_array(fresh)
@@ -229,5 +241,5 @@ func _on_killed(monster: Monster) -> void:
 		if monster in pack:
 			pack.erase(monster)
 			if key is Vector2i and pack.is_empty():
-				_beaten[key] = Time.get_ticks_msec() + RETURN_TIME
+				beaten[key] = Time.get_ticks_msec() + RETURN_TIME
 			return

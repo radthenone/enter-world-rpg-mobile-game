@@ -148,10 +148,13 @@ const MOVABLE := ["krzak", "kwiaty_1", "kwiaty_2", "beczki", "beczka", "skrzynie
 ## Podpisy na mapie i szyldach. Zwykłe domy nie mają podpisu.
 const MARK_NAMES := {
 	"karczma": "Karczma", "gildia": "Gildia", "kuznia": "Kuźnia", "ratusz": "Ratusz", "katedra": "Katedra",
-	"zamek": "Zamek", "stajnia": "Stajnia", "dorozka": "Dorożka",
+	"zamek": "Zamek", "stajnia": "Stajnia", "dorozka": "Dorożka", "targ": "Targ",
 }
 ## Budynki Popielnego Rynku są ustawione w scenie town.tscn, więc na mapę wpisujemy je osobno.
 const HOME_MARKS := [["ratusz", 11.0, 5.0], ["karczma", 5.0, 10.0], ["kuznia", 16.5, 7.5]]
+
+## Stragany ze sceny Popielnego Rynku.
+const HOME_STALLS: Array[Vector2] = [Vector2(9.25, 8.6), Vector2(13.0, 12.5)]
 
 ## Pozostałe obiekty ustawione ręcznie: rodzaj i kolejne miejsca.
 const OBJECTS := {
@@ -159,7 +162,7 @@ const OBJECTS := {
 	"latarnia": [28.0, 12.5, 34.4, 8.5, 38.7, 12.7, 41.7, 47.0, 34.6, 42.4, 34.4, 50.6, 41.4, 55.7,
 			61.6, -13.9, 66.4, -13.9, 60.2, -23.2, 67.6, -23.2, 61.4, -27.5, 66.6, -27.5, 61.4, -18.6,
 			74.4, 12.7, 79.0, 13.0, 85.2, 13.0, 79.0, 18.2],
-	"studnia": [38.5, 45.5, 66.3, -25.3], "stragan_niebieski": [39.8, 49.2], "stragan_czerwony": [61.3, -21.3],
+	"studnia": [38.5, 45.5, 66.3, -25.3], "stragan_niebieski": [39.8, 49.2, 64.6, -24.4, 78.6, 16.6, 36.0, 47.4], "stragan_czerwony": [61.3, -21.3, 84.2, 16.4],
 	"beczki": [34.7, 39.4, 41.0, 43.4, 60.0, -18.6, 35.6, 51.8], "beczka": [44.6, 47.3, 34.7, 48.7, 68.9, -28.2],
 	"skrzynie": [29.8, 49.3, 40.5, 50.6, 59.6, -28.2, 68.8, -19.0, 44.4, 54.4], "siano": [70.2, -19.2, 71.2, -18.7, 66.2, 38.8],
 	"lawka": [36.0, 42.2, 83.0, 13.2, 62.6, -23.4],
@@ -795,7 +798,7 @@ static func _city(title: String, cx: int, cy: int, style: Dictionary) -> void:
 	# rynek i ulice
 	_add(style["centre"], o.x + 24, o.y + 26)
 	_scatter(o, {
-		"stragan_czerwony": [19.6, 29.2, 28.6, 24.6], "stragan_niebieski": [28.4, 29.2, 20.4, 23.6],
+		"stragan_czerwony": [19.6, 29.2, 28.6, 24.6, 24.2, 23.2], "stragan_niebieski": [28.4, 29.2, 20.4, 23.6, 20.0, 26.4, 27.9, 27.0],
 		"latarnia": [17.6, 23.4, 30.4, 23.4, 21.4, 30.6, 26.6, 30.6, 8.0, 23.4, 12.0, 18.7, 35.4, 18.7, 42.6, 18.7, 4.4, 14.5,
 				43.6, 14.5, 21.4, 37.4, 26.6, 37.4, 10.0, 37.4, 38.0, 37.4, 20.4, 12.0, 27.6, 12.0, 21.4, 18.4, 26.6, 18.4,
 				39.4, 28.5, 12.4, 12.4, 35.6, 12.4],
@@ -831,7 +834,7 @@ static func _village(title: String, cx: int, cy: int, style: Dictionary) -> void
 		_house("dom_zielony" if kind.begins_with("kamienica") else "stary_dom" if kind.begins_with("stara") else kind, o.x + spot.x, o.y + spot.y, "dom", "Dom wieśniaka")
 	_add("wiatrak", o.x + 23.6, o.y + 14.6)
 	_tint = Color.WHITE
-	_scatter(o, {"studnia": [19.0, 9.0], "latarnia": [11.4, 9.4, 20.4, 12.6, 1.0, 12.5, 25.2, 9.5, 12.5, 15.5], "siano": [9.4, 19.0, 10.6, 19.6],
+	_scatter(o, {"stragan_czerwony": [13.0, 8.9], "studnia": [19.0, 9.0], "latarnia": [11.4, 9.4, 20.4, 12.6, 1.0, 12.5, 25.2, 9.5, 12.5, 15.5], "siano": [9.4, 19.0, 10.6, 19.6],
 			"beczki": [16.0, 8.6 - 0.2], "skrzynie": [21.0, 9.3], "woz": [17.0, 19.2], "drogowskaz": [12.4, 12.6], "lawka": [16.4, 12.5],
 			"drzewo_1": [2.0, 3.6, 21.6, 19.6], "drzewo_3": [10.4, 3.0], "krzak": [6.4, 4.2, 24.4, 18.6, 1.6, 9.4, 6.0, 9.4, 21.0, 7.6, 3.0, 15.7, 7.6, 15.6, 12.2, 14.6, 17.0, 14.6, 21.4, 15.4],
 			"worki_dwor": [10.2, 9.2], "beczka": [6.0, 8.8, 21.0, 14.4], "wozek_dwor": [18.4, 11.2], "kwiaty_1": [21.8, 4.4]})
@@ -906,6 +909,11 @@ static func marks() -> Array[Dictionary]:
 		var kind: String = "zamek" if item[0] == "warownia" else item[0]
 		if MARK_NAMES.has(kind):
 			_mark(kind, Vector2(item[1], item[2]))
+	var markets := {}
+	for stall in Shops.stalls():
+		markets.get_or_add(stall["town"], []).append(stall["cell"])
+	for cells: Array in markets.values():
+		_mark("targ", cells.reduce(func(sum: Vector2, cell: Vector2) -> Vector2: return sum + cell, Vector2.ZERO) / cells.size())
 	for spot in _stables:
 		_mark("stajnia", spot)
 	for gate: Array in GATES:

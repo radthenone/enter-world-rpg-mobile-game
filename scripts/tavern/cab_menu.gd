@@ -7,6 +7,14 @@ static func price(from: String, to: String) -> int:
 	return 4 + int(Routes.distance(from, to) / 16.0)
 
 
+## Czy w tym mieście czeka odbiorca przesyłki, nagroda albo cel zlecenia.
+static func _is_wanted(town: String) -> bool:
+	var state := Adventure.current()
+	return state.jobs.any(func(job: Dictionary) -> bool: return job["signed"] and job["kind"] in ["list", "straz", "wiesci"] and job["to"] == town) \
+			or state.errands.any(func(errand: Dictionary) -> bool:
+				return errand["giver"]["town"] == town if Errands.is_ready(errand) else errand["to"].get("town", "") == town)
+
+
 static func open(hud: TalkHud) -> void:
 	if Roster.current().waiting_for_team():
 		hud.say("Dorożkarz", "Zaczekajmy na resztę: %s. Zaraz tu będą." % Roster.current().names())
@@ -24,7 +32,7 @@ static func open(hud: TalkHud) -> void:
 			if town == here:
 				continue
 			var cost := price(here, town)
-			var about := "Tu masz zlecenie" if state.job.get("to", "") == town else "Przejazd pod samą bramę"
+			var about := "Tu masz misję albo zlecenie" if _is_wanted(town) else "Przejazd pod samą bramę"
 			rows.append([town, about, "%d zł" % cost, state.gold >= cost, func() -> void:
 				if state.pay(cost):
 					state.save()

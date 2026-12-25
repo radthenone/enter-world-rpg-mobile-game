@@ -14,10 +14,14 @@
 - **Mapa świata:** `scripts/ui/big_map.gd` (duża: przesuwanie, szczypanie, przyciski „znajdź najbliższą karczmę”) i
   `map_view.gd` (okrągła mapka). Obraz to miniatura prawdziwej gry w `assets/map`, trzy wielkości, wczytywana po
   kawałku (`map_art.gd`). **Po każdej zmianie wyglądu świata zrób go od nowa** (zob. [grafika.md](grafika.md)).
-- **Podpisy:** `WorldMap.marks()` to wspólna lista miejsc (karczma, gildia, kuźnia, ratusz, katedra, zamek, stajnia, dorożka).
+- **Podpisy:** `WorldMap.marks()` to wspólna lista miejsc (karczma, gildia, kuźnia, ratusz, katedra, zamek, stajnia, dorożka, targ).
   Nowy rodzaj budynku dopisz do `MARK_NAMES` i narysuj mu znaczek w `tools/map_icons.py`. Te same znaczki są na szyldach
   nad drzwiami (`scripts/town/sign_board.gd`, stawia je `doors.gd`). Zwykłe domy nie mają podpisu.
-- **Cel:** dotknięcie miejsca na mapie ustawia `MapView.goal`; mapka pokazuje strzałkę i odległość, a cel znika po dojściu.
+- **Strzałka:** wewnątrz obręczy mapki wskazuje kierunek, a obok jest nazwa i odległość. Prowadzi do miejsca dotkniętego na dużej mapie
+  (`MapView.goal`, znika po dojściu), a bez niego do najbliższego znacznika śledzonej misji.
+- **Znaczniki misji** liczy `scripts/quests/quest_marks.gd`: jeden lub kilka na misję (do trzech najbliższych legowisk, pól, lochów itd.).
+  Widać je na mapce, na dużej mapie (dotknięcie włącza śledzenie) i w świecie nad miejscem (`quest_pins.gd`). Żółty wykrzyknik to cel,
+  zielony znak zapytania to powrót po nagrodę. Rozbite legowisko znika z listy, dopóki potwory nie wrócą.
 - Ścieżki pod drzwi liczy `_trails()` w `world_map.gd`: od każdego wejścia z `BUILDINGS` do najbliższej ulicy, z ominięciem
   budynków, murów i straganów. Drobiazgi z `MOVABLE` znikają z przejścia. Nowy dom dostaje ścieżkę sam. Popielny Rynek ma
   własną scenę, więc jego ścieżki są wpisane w `HOME_TRAILS`.
@@ -50,6 +54,16 @@
   jeźdźcy, wozy, dorożki i karety. Trasy (`routes.gd`) wynikają z `WorldMap`, więc nowe miasta działają same.
 - Arkusze robi `tools/bake_people.gd` z modeli postaci (zob. [grafika.md](grafika.md)). Mają celowo małą gęstość i brak mipmap (pamięć telefonu).
 
+## Kupcy (`scripts/tavern/shops.gd`, `scripts/ui/shop_screen.gd`)
+
+- Każdy stragan na mapie ma kupca i szyld. Siedem rodzajów (`Shops.KINDS`): broń, zioła, zbroje, jadło, biżuteria, stroje, starocie.
+  Duże miasto ma wszystkie, a miejsce z jednym straganem dostaje starocie, czyli po trochu wszystkiego. W kuźni kowal sprzedaje broń,
+  a płatnerz zbroje. Nowy stragan wystarczy dopisać w `world_map.gd` (potem zrób na nowo obraz mapy).
+- Towar jest dla roli i poziomu gracza, zmienia się co 20 minut. Zapisujemy tylko, co kupiono (`Adventure.bought`).
+- Zakup kosztuje 4× wartość przedmiotu, skup daje 1,5× (rozbicie w plecaku 1×). Umiejętność „Kupiec” poprawia obie ceny.
+- Zielarka ma napary, które działają od razu (życie i mana, wypoczynek, szybszy bieg).
+- Po zmianach puść `tools/check_errands.gd`.
+
 ## Karczma, gildia, zamek (`scripts/tavern/`)
 
 - Karczmarz: jedzenie (szybszy bieg), pokój na noc na piętrze (skille odnawiają się o 20% szybciej), najemnicy.
@@ -57,5 +71,5 @@
   i kategorii. Zlecenia opisuje [druzyna-i-oboz.md](druzyna-i-oboz.md).
 - Dorożka przed bramą: płatny przejazd do innego miasta.
 - Zamek: krata (`scripts/npc/castle_gate.gd`) otwiera się za opłatę za wizytę, przepustkę (płatną albo za zlecenie
-  dla straży) lub umiejętność „Kupiec”.
+  dla straży), misję związaną z tym zamkiem lub umiejętność „Kupiec”.
 - Złoto, ceny i zapis: `adventure.gd` (start: 60 złota).

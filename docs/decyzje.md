@@ -36,6 +36,8 @@
 - **Potwory (2026-12-25):** więcej rodzajów z ciekawymi mechanikami i ruchami, także z gotowych modeli fantasy; klasy od F do SSS obok
   poziomów. Świat potworów rośnie razem z postacią, a doświadczenie wpada dużo wolniej. Potwory odradzają się po czasie, w rejonie misji
   jest ich zawsze więcej, niż wymaga misja, i mają tam otwartą przestrzeń do walki, a nie gęsty las.
+- **Kupcy i misje (2026-12-25):** w miastach mają być kupcy i sprzedawcy. Więcej misji, także w zamkach i pomieszczeniach, z dopasowanymi
+  dialogami. Każda misja zaznacza jeden lub kilka znaczników, a strzałka wewnątrz obręczy mapki pokazuje kierunek.
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
 - **Postacie:** zaakceptowane 2026-12-24. Rozbudowany kreator: najpierw płeć i rola, potem sylwetka, twarz, oczy, usta,
   włosy i kolory. Skromny ekwipunek na start (proste szaty lub ubranie, drewniana broń).
@@ -48,6 +50,8 @@
 - Sen przyspiesza skille o 20% (dawniej Zryw). Czerwony dywan i plac ćwiczeń na dziedzińcach zamków.
 - Które drzwi są zamknięte i skąd jest klucz; komnata gościnna w zamku za 40 zł.
 - Progi poziomów dla kategorii zleceń (1, 5, 10, 16, 23, 31, 40) i odnawianie kartek co 20 minut.
+- Najwyżej 6 misji od mieszkańców naraz, przerwy między nimi, ceny u kupców i skup za 1,5× wartości, napary zielarki.
+- Kto niesie przesyłkę do zamku, wchodzi bez opłaty.
 - Ceny, nagrody, rangi gildii, działanie jedzenia i snu.
 - Nazwy i charakter miast, brak szybkiej podróży poza dorożką.
 - Głód tylko spowalnia; obóz tylko poza miastem.

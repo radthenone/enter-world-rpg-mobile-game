@@ -42,6 +42,7 @@ func _ready() -> void:
 	_player.fighter.changed.connect(_portrait.queue_redraw)
 	hero.progress.leveled.connect(_on_leveled)
 	hero.changed.connect(_show_points)
+	Adventure.current().news.connect(toast)
 	_show_points()
 
 
@@ -133,6 +134,7 @@ func _add_pad() -> void:
 	talk.button = _round_button("Rozmawiaj", 118.0, Vector2.ZERO)
 	talk.button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_KEEP_SIZE, 20)
 	add_child(talk)
+	add_menu_button("Dziennik misji", func() -> void: Journal.open(talk), "Przyjęte misje i zlecenia, wybór tej, do której prowadzi strzałka.")
 	add_menu_button("Drużyna", func() -> void: TeamScreen.open(talk), "Towarzysze, ich rozwój, plecaki i prowiant.")
 	if has_node(^"../World"):
 		add_menu_button("Obóz", func() -> void: CampMenu.start(talk), "Namiot i ognisko: jedzenie, sen i zapis gry w trasie.")

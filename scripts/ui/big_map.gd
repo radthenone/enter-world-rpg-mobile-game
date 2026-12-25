@@ -15,8 +15,8 @@ const START := 0.5
 const ICONS_FROM := 0.19
 const NAMES_FROM := 0.4
 ## Wysokość dachu nad środkiem budynku w pikselach świata, żeby znaczek nie zasłaniał drzwi.
-const ROOF := {"karczma": 200.0, "gildia": 260.0, "kuznia": 180.0, "ratusz": 290.0, "katedra": 330.0, "zamek": 400.0, "stajnia": 170.0, "dorozka": 40.0}
-const FINDER := [["karczma", "Karczma"], ["gildia", "Gildia"], ["kuznia", "Kuźnia"], ["ratusz", "Ratusz"], ["zamek", "Zamek"], ["dorozka", "Dorożka"], ["loch", "Loch"]]
+const ROOF := {"karczma": 200.0, "gildia": 260.0, "kuznia": 180.0, "ratusz": 290.0, "katedra": 330.0, "zamek": 400.0, "stajnia": 170.0, "dorozka": 40.0, "targ": 90.0}
+const FINDER := [["karczma", "Karczma"], ["gildia", "Gildia"], ["kuznia", "Kuźnia"], ["ratusz", "Ratusz"], ["zamek", "Zamek"], ["targ", "Targ"], ["dorozka", "Dorożka"], ["loch", "Loch"]]
 
 var player: Node2D
 
@@ -33,6 +33,8 @@ var _spots: Array = []
 ## Podpisy czekające na miejsce [punkt, tekst, kolor, cel] i już ustawione [prostokąt, tekst, wielkość, kolor].
 var _captions: Array = []
 var _plates: Array = []
+## Znaczki misji [punkt, znacznik], rysowane na wierzchu.
+var _quests: Array = []
 
 
 func _ready() -> void:
@@ -213,6 +215,13 @@ func _tap(at: Vector2) -> void:
 			best = spot[1]
 	if best.is_empty():
 		return
+	# znaczek misji włącza śledzenie tej misji
+	if best.has("quest"):
+		Adventure.current().tracked = best["quest"]
+		Adventure.current().save()
+		MapView.goal = {}
+		queue_redraw()
+		return
 	MapView.goal = {} if MapView.goal.get("cell") == best["cell"] else best
 	queue_redraw()
 
@@ -276,10 +285,20 @@ func _draw_places() -> void:
 	var goal := MapView.goal
 	_plates.clear()
 	_captions.clear()
+	_quests.clear()
 	if not goal.is_empty():
 		var at := _spot(goal["cell"], _roof(goal))
 		_taken.append(Rect2(at - Vector2(26, 26), Vector2(52, 52)))
 		_label(at + Vector2(0, 26), goal["title"], 24, Color("ffc27a"), goal)
+	for mark in QuestMarks.all(WorldMap.cell_of(player.global_position)):
+		var at := _spot(mark["cell"], _roof(mark))
+		var area := Rect2(at - Vector2(24, 24), Vector2(48, 48))
+		if Rect2(Vector2.ZERO, size).intersects(area):
+			_quests.append([at, mark])
+			_taken.append(area.grow(-4.0))
+			_spots.append([area, mark])
+			if mark["quest"] == Adventure.current().tracked_quest() or near:
+				_label(at + Vector2(0, 24), mark["title"], 21, Color("ffe066"), mark)
 	for large: bool in [true, false]:
 		for town: Array in WorldMap.TOWNS:
 			if (town[0] in WorldMap.CITIES) != large:
@@ -303,6 +322,11 @@ func _draw_places() -> void:
 		_label(text[0], text[1], 20, text[2], text[3])
 	if not goal.is_empty():
 		MapView.icon(self, "cel", _spot(goal["cell"], _roof(goal)), 52.0)
+	var tracked := Adventure.current().tracked_quest()
+	for item: Array in _quests:
+		if item[1]["quest"] == tracked:
+			draw_circle(item[0], 31.0, Color("ffe066", 0.45))
+		MapView.icon(self, item[1]["kind"], item[0], 48.0)
 	var font := get_theme_default_font()
 	for plate: Array in _plates:
 		draw_style_box(_plate(), plate[0])
@@ -362,6 +386,9 @@ func _draw_bars() -> void:
 	var font := get_theme_default_font()
 	draw_string(font, Vector2(20, 41), "Mapa świata", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color("ffd77a"))
 	var note := "Dotknij miejsca, a strzałka na mapce cię tam zaprowadzi. Na dole znajdziesz najbliższe."
+	var quest := QuestMarks.tracked(WorldMap.cell_of(player.global_position))
+	if not quest.is_empty():
+		note = "Strzałka prowadzi do misji: %s, %s. Dotknij innego znaczka misji, aby ją śledzić." % [quest["title"], MapView.steps(WorldMap.cell_of(player.global_position), quest)]
 	if not MapView.goal.is_empty():
 		note = "Cel to %s, %s stąd. Dotknij celu, aby go usunąć." % [MapView.goal["title"], MapView.steps(WorldMap.cell_of(player.global_position))]
 	# na dole, bo na górze strona z grą ma przycisk pełnego ekranu
