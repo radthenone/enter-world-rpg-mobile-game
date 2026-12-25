@@ -90,7 +90,7 @@ const LANDS := [
 
 ## Budynki z wejściem: [rodzaj, x, y, nazwa wnętrza, nazwa miejsca].
 const OLD_BUILDINGS := [
-	["karczma", 32.0, 41.0, "karczma", "Tawerna Pod Kotwicą"],
+	["karczma", 32.0, 41.0, "karczma", "Karczma Pod Kotwicą"],
 	["chata_1", 42.5, 41.0, "dom", "Chata rybaka"],
 	["chata_2", 31.0, 46.5, "dom", "Dom sieciarza"],
 	["chata_1", 46.5, 46.0, "dom", "Chata przewoźnika"],
@@ -118,6 +118,14 @@ const DOORS := {
 	"gildia": [Vector2(0, 2), Vector2(0, 1)], "ratusz": [Vector2(0, 2), Vector2(0, 1)], "zamek": [Vector2(0, 3.8), Vector2(0, 1)],
 	"warownia": [Vector2(0, 1.95), Vector2(0, 1)], "katedra": [Vector2(0, 2.3), Vector2(0, 1)],
 }
+
+## Podpisy na mapie i szyldach. Zwykłe domy nie mają podpisu.
+const MARK_NAMES := {
+	"karczma": "Karczma", "gildia": "Gildia", "kuznia": "Kuźnia", "ratusz": "Ratusz", "katedra": "Katedra",
+	"zamek": "Zamek", "stajnia": "Stajnia", "dorozka": "Dorożka",
+}
+## Budynki Popielnego Rynku są ustawione w scenie town.tscn, więc na mapę wpisujemy je osobno.
+const HOME_MARKS := [["ratusz", 11.0, 5.0], ["karczma", 5.0, 10.0], ["kuznia", 16.5, 7.5]]
 
 ## Pozostałe obiekty ustawione ręcznie: rodzaj i kolejne miejsca.
 const OBJECTS := {
@@ -211,7 +219,8 @@ static var chunks := {}
 static var _busy := PackedByteArray()
 static var _snow_noise := FastNoiseLite.new()
 static var _density := FastNoiseLite.new()
-static var _image: ImageTexture
+static var _marks: Array[Dictionary] = []
+static var _stables: Array[Vector2] = []
 static var _tint := Color.WHITE
 
 
@@ -549,9 +558,10 @@ static func _city(title: String, cx: int, cy: int, style: Dictionary) -> void:
 	_house(hall, o.x + (9.5 if swapped else 39.0), o.y + (15.6 if hall == "katedra" else 16.4), hall, ("Katedra: " if hall == "katedra" else "Ratusz: ") + title)
 	_tint = style["home"]
 	_house("gildia", o.x + (39.0 if swapped else 9.5), o.y + 16.4, "gildia", "Gildia: " + title)
-	_house("karczma", o.x + 14.6, o.y + 26.2, "karczma", "Tawerna: " + title)
+	_house("karczma", o.x + 14.6, o.y + 26.2, "karczma", "Karczma: " + title)
 	_house("kuznia", o.x + 35, o.y + 25.6, "kuznia", "Kuźnia: " + title)
 	_add("stajnia", o.x + 6, o.y + 25.6)
+	_stables.append(Vector2(o.x + 6, o.y + 25.6))
 	for spot: Vector2 in [Vector2(3, 7.8), Vector2(7, 7.8), Vector2(11, 7.8), Vector2(37, 7.8), Vector2(41, 7.8), Vector2(45, 7.8),
 			Vector2(4.5, 33), Vector2(8.6, 33), Vector2(12.7, 33), Vector2(17, 33), Vector2(30, 33), Vector2(34.4, 33), Vector2(39, 33)]:
 		var homes: Array = style["l"]
@@ -588,7 +598,7 @@ static func _village(title: String, cx: int, cy: int, style: Dictionary) -> void
 	_fill(o.x + 2, o.y + 18, o.x + 8, o.y + 21, FIELD)
 	SQUARES[title] = Rect2(o + Vector2i(11, 8), Vector2(9, 4))
 	_tint = style["home"]
-	_house("karczma", o.x + 14.6, o.y + 5.6, "karczma", "Tawerna: " + title)
+	_house("karczma", o.x + 14.6, o.y + 5.6, "karczma", "Karczma: " + title)
 	for spot: Vector2 in [Vector2(3.4, 8.0), Vector2(8, 8.0), Vector2(23, 8.0), Vector2(5, 14.2), Vector2(10, 14.2), Vector2(19, 14.2)]:
 		var homes: Array = style["l"]
 		var kind: String = homes[random.randi() % homes.size()]
@@ -654,42 +664,30 @@ static func _add(kind: String, x: float, y: float) -> void:
 	(chunks[key] as Array).append([kind, x, y, _tint])
 
 
-## Obraz mapy: jeden piksel to kwadrat 2x2 kafelki.
-static func picture() -> ImageTexture:
-	if _image:
-		return _image
+## Miejsca do pokazania na mapie: rodzaj (znaczek z assets/ui/map), podpis, pełna nazwa i kafelek.
+static func marks() -> Array[Dictionary]:
+	if not _marks.is_empty():
+		return _marks
 	build()
-	var size := RECT.size / 2
-	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var colors := {COBBLE: Color("d3c8ba"), DIRT: Color("e0c08e"), WATER: Color("4fa3d8"), FIELD: Color("b07c50")}
-	for y in size.y:
-		for x in size.x:
-			var cx := x * 2 + RECT.position.x
-			var cy := y * 2 + RECT.position.y
-			var kind := maxi(at(cx, cy), at(cx + 1, cy + 1))
-			if x == 0 or y == 0 or x == size.x - 1 or y == size.y - 1:
-				# ciemna ramka, bo mapka przy granicy świata rozciąga skrajne piksele
-				image.set_pixel(x, y, Color("2b3a5c"))
-			elif kind != SOIL:
-				image.set_pixel(x, y, colors[kind])
-			else:
-				var color := (Color("7dbb55") * land_tint(cx, cy)).lerp(Color("eef3fb"), snow(cx, cy) * 0.85).lerp(Color("4d6650"), gloom(cx, cy) * 0.75)
-				image.set_pixel(x, y, color.darkened(clampf(_density.get_noise_2d(cx, cy) * 0.5, 0.0, 0.3)))
-	for zone: Array in TOWNS:
-		var area := Rect2i(zone[1])
-		if area.size.x == 48:
-			var frame := Rect2i((area.position - RECT.position) / 2, area.size / 2)
-			for side: Rect2i in [Rect2i(frame.position, Vector2i(frame.size.x, 1)), Rect2i(frame.position, Vector2i(1, frame.size.y)),
-					Rect2i(frame.position + Vector2i(0, frame.size.y), Vector2i(frame.size.x, 1)), Rect2i(frame.position + Vector2i(frame.size.x, 0), Vector2i(1, frame.size.y + 1))]:
-				image.fill_rect(side, Color("8a8494"))
-	image.fill_rect(Rect2i((Vector2i(7, 9) - RECT.position) / 2, Vector2i(8, 2)), Color("d3c8ba"))
-	var houses: Array[Vector2] = [Vector2(11, 5), Vector2(5, 10), Vector2(16, 7), Vector2(5, 3), Vector2(9, 16), Vector2(14, 15), Vector2(16, 2)]
+	for item: Array in HOME_MARKS:
+		_mark(item[0], Vector2(item[1], item[2]))
 	for item: Array in BUILDINGS:
-		if item[0] == "zamek":
-			image.fill_rect(Rect2i((Vector2i(floori(item[1]), floori(item[2])) - RECT.position) / 2 - Vector2i(2, 2), Vector2i(4, 4)), Color("c8574a"))
-		else:
-			houses.append(Vector2(item[1], item[2]))
-	for house in houses:
-		image.fill_rect(Rect2i((Vector2i(house.floor()) - RECT.position) / 2, Vector2i(2, 2)), Color("b5563f"))
-	_image = ImageTexture.create_from_image(image)
-	return _image
+		var kind: String = "zamek" if item[0] == "warownia" else item[0]
+		if MARK_NAMES.has(kind):
+			_mark(kind, Vector2(item[1], item[2]))
+	for spot in _stables:
+		_mark("stajnia", spot)
+	for gate: Array in GATES:
+		var spot := Vector2(gate[0], gate[1])
+		# przy bramie zamku nie ma dorożki
+		if not Routes.is_castle_gate(spot):
+			_mark("dorozka", spot + (gate[2] as Vector2) * 4.0)
+	return _marks
+
+
+static func _mark(kind: String, cell: Vector2) -> void:
+	var town := ""
+	for zone: Array in TOWNS:
+		if (zone[1] as Rect2).grow(6.0).has_point(cell):
+			town = zone[0]
+	_marks.append({"kind": kind, "name": MARK_NAMES[kind], "title": MARK_NAMES[kind] if town == "" else "%s: %s" % [MARK_NAMES[kind], town], "cell": cell})

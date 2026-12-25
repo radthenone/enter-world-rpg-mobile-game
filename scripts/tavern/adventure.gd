@@ -63,6 +63,11 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 		if typeof(value) == typeof(result.get(key)):
 			result.set(key, value)
 	result.gold = maxi(result.gold, 0)
+	# karczmy nazywały się dawniej tawernami; opłacone noce mają zostać
+	for tavern: String in result.rooms.keys():
+		if tavern.begins_with("Tawerna"):
+			result.rooms[tavern.replace("Tawerna", "Karczma")] = result.rooms[tavern]
+			result.rooms.erase(tavern)
 	if not result.job.is_empty() and not ((JOBS.has(result.job.get("kind"))
 			or Missions.is_mission(result.job) and result.job.get("need") is int) and result.job.get("to") is String
 			and result.job.get("pay") is int and result.job.get("progress") is int):

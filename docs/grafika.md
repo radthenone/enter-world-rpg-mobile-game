@@ -41,6 +41,10 @@ Po zmianie postaci, ubrań albo przedmiotów puść od nowa (pod `xvfb-run`):
 ```sh
 godot --path . -s tools/bake_people.gd -- /tmp/pojazdy    # assets/npc: ludzie, konie, pojazdy (ok. 2 min)
 godot --path . -s tools/bake_icons.gd                     # assets/items: ikona każdego przedmiotu (5 s)
+godot --path . -s tools/bake_map.gd -- /tmp/mapa           # zdjęcie całego świata w kwadratach (ok. 30 s; na 4 rdzeniach
+                                                          # szybciej w czterech procesach: /tmp/mapa 0 4 … /tmp/mapa 3 4)
+python tools/map_tiles.py /tmp/mapa                       # assets/map: trzy wielkości obrazu mapy (lossy 0.8)
+python tools/map_icons.py                                 # assets/ui/map: znaczki na mapę i szyldy (z mipmapami)
 ```
 
 Wygląd mieszkańców opisuje słownik `PEOPLE` w `bake_people.gd`. Ikony skilli: `tools/skill_icons.py`.

@@ -3,12 +3,18 @@
 ## Mapa
 
 - Jedna mapa 400×320 kafelków: 7 dużych miast z murami i zamkiem, 8 wiosek, 4 mniejsze miasta, pola i cmentarze.
-  Dane: `scripts/world/world_map.gd` (zawsze z tego samego ziarna), rysowanie kawałkami: `world.gd`,
-  mapka: `scripts/ui/map_view.gd`. Popielny Rynek (kafelki 0–22) to osobna scena `scenes/town/town.tscn`.
+  Dane: `scripts/world/world_map.gd` (zawsze z tego samego ziarna), rysowanie kawałkami: `world.gd`. Popielny Rynek (kafelki 0–22) to osobna scena `scenes/town/town.tscn`.
 - **Dzień i mrok:** domyślnie jest słoneczny dzień. Mrok jest tylko na cmentarzach i bagnach (`WorldMap.gloom`), tam rosną
   suche drzewa, świecą lampy i lata żar. Gdzie indziej rosną zielone i kwitnące drzewa, a lampy są zgaszone
   (`scripts/town/atmosphere.gd`).
 - Duże miasta mają wspólny układ (`_city`), różnią się domami, kolorem i krainą.
+- **Mapa świata:** `scripts/ui/big_map.gd` (duża: przesuwanie, szczypanie, przyciski „znajdź najbliższą karczmę”) i
+  `map_view.gd` (okrągła mapka). Obraz to miniatura prawdziwej gry w `assets/map`, trzy wielkości, wczytywana po
+  kawałku (`map_art.gd`). **Po każdej zmianie wyglądu świata zrób go od nowa** (zob. [grafika.md](grafika.md)).
+- **Podpisy:** `WorldMap.marks()` to wspólna lista miejsc (karczma, gildia, kuźnia, ratusz, katedra, zamek, stajnia, dorożka).
+  Nowy rodzaj budynku dopisz do `MARK_NAMES` i narysuj mu znaczek w `tools/map_icons.py`. Te same znaczki są na szyldach
+  nad drzwiami (`scripts/town/sign_board.gd`, stawia je `doors.gd`). Zwykłe domy nie mają podpisu.
+- **Cel:** dotknięcie miejsca na mapie ustawia `MapView.goal`; mapka pokazuje strzałkę i odległość, a cel znika po dojściu.
 - Po większej zmianie mapy sprawdź po drogach, czy z Popielnego Rynku da się dojść do wszystkich drzwi i bram.
 - Budynki importujemy jako lossy (`compress/mode=1`, jakość 0.85).
 - `building.gd` robi budynek albo drzewo przezroczystym, gdy zasłania postać. Sortowanie po Y działa dla podstaw o bokach

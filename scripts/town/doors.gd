@@ -38,6 +38,19 @@ func _add(centre: Vector2, wall: Vector2, out: Vector2, room: String, title: Str
 	var at := wall + out * 0.14
 	var back := wall + out * 0.65
 	# duże budynki bez własnego wnętrza otwierają na razie salę ratusza
+	_sign(centre, at, room, title)
 	var target := room if Interior.ROOMS.has(room) else "ratusz"
 	Travel.trigger(self, centre + Travel.iso(at.x, at.y), 12.0,
 			Travel.enter.bind(get_tree(), target, title, centre + Travel.iso(back.x, back.y)))
+
+
+## Szyld ze znaczkiem i nazwą nad drzwiami. Zwykłe domy go nie mają.
+func _sign(centre: Vector2, door: Vector2, room: String, title: String) -> void:
+	var kind := "zamek" if room == "warownia" else room
+	if not WorldMap.MARK_NAMES.has(kind):
+		return
+	var board := SignBoard.new()
+	board.kind = kind
+	board.text = title.get_slice(":", 0)
+	board.position = centre + Travel.iso(door.x, door.y) + Vector2(0, -SignBoard.HEIGHT)
+	add_child(board)

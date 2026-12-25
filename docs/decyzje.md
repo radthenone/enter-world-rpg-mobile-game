@@ -8,6 +8,7 @@
   a jej wygląd ma być z Blendera i w formie anime. Osobny świat 3D był „za bardzo 3D” i odpadł (2026-12-24).
 - Kamera o 15% bliżej niż w dawnej próbce 3D. Panel kreatora ma być czytelny na telefonie.
 - Założone przedmioty mają być widoczne na postaci i pasować do ról, a na początku mają wypadać rzeczy dla roli gracza.
+- Mapa świata ma być ostra i podpisana: od razu widać, gdzie jest gildia, karczma i inne ważne budynki (2026-12-25).
 - Nastrój mobilnego ARPG (bez cudzych zasobów).
 - Najpierw wersja do sprawdzenia w przeglądarce.
 - Lochy: 11 poziomów, odpoczynek na 6. i przed bossem, losowe miejsca poza miastami, losowi bossowie,
