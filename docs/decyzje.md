@@ -30,6 +30,9 @@
   Zamki i pomieszczenia mają być pełne ludzi z dopasowanymi dialogami.
 - **Gildia (2026-12-25):** zlecenia bierze się z tablicy jako kartki i zgłasza w okienku. Kategorie od F do S zależą od poziomu postaci,
   w każdej gildii 20–30 ogłoszeń, które się odnawiają, najwyżej 3 naraz.
+- **Lochy (2026-12-25):** każdy w jednym własnym stylu, np. jaskinia szkieletów jak mroczne katakumby z kości i krwi. Brzydkie, także jeziora,
+  bez czarnych kwadratów. Ciemne, ale widać, co się dzieje; bezpieczne piętra rozjaśnia ogień. Pomieszczenia z przejściami
+  jak w Diablo 2, nie jedna wielka jaskinia (taka może być najwyżej na niskich poziomach).
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
 - **Postacie:** zaakceptowane 2026-12-24. Rozbudowany kreator: najpierw płeć i rola, potem sylwetka, twarz, oczy, usta,
   włosy i kolory. Skromny ekwipunek na start (proste szaty lub ubranie, drewniana broń).
@@ -48,6 +51,6 @@
 - Mapa i budynki jako rysunki 2D z Blendera, postacie i potwory jako żywe modele (zob. [3d.md](3d.md)).
 - Szansa na łup na początku 40%, od poziomu 8 co piąty przedmiot dla innej roli.
 - Baza postaci z modeli VRoid Studio (zob. [grafika.md](grafika.md)).
-- 22 lochy naraz, znikanie po bossie, dwa wyglądy na loch.
+- 22 lochy naraz, znikanie po bossie; siedem stylów lochów i nazwy; jedna wielka jaskinia nie trafia się nigdzie.
 
 Potwierdzenie lub zmianę przenieś do listy wyżej albo popraw wpis.

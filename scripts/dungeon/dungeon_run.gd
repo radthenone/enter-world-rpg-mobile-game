@@ -11,6 +11,8 @@ signal sites_changed
 const SAVE_PATH := "user://dungeons.cfg"
 const SCENE := "res://scenes/dungeon.tscn"
 const COUNT := 22
+## Zmień po każdej zmianie układu poziomów: stare zapisy skrzyń i grup przestają wtedy pasować.
+const LAYOUT := 2
 ## Najmniejsza odległość wejścia od miast, od innych miejsc i od drugiego wejścia, w kafelkach.
 const FROM_TOWN := 9.0
 const FROM_PLACE := 3.0
@@ -22,7 +24,7 @@ const START := Vector2(11, 11)
 
 static var _current: DungeonRun
 
-## Wejścia: {"id", "cell", "level", "title", "upper", "lower", "boss", ...}.
+## Wejścia: {"id", "cell", "level", "title", "theme", "boss", ...}.
 var sites: Array[Dictionary] = []
 ## Loch, w którym jest bohater, albo pusty słownik.
 var active := {}
@@ -42,10 +44,6 @@ static func current() -> DungeonRun:
 		_current = DungeonRun.new()
 		_current._load()
 	return _current
-
-
-func theme_at(at_depth: int) -> String:
-	return active["upper"] if at_depth <= DungeonLevel.REST[0] else active["lower"]
 
 
 ## Poziom potworów rośnie z odległością od domu i z każdym piętrem w dół.
@@ -125,6 +123,7 @@ func save() -> void:
 	file.set_value("dungeons", "sites", places)
 	file.set_value("dungeons", "progress", _progress)
 	file.set_value("dungeons", "defeated", _defeated)
+	file.set_value("dungeons", "layout", LAYOUT)
 	var error := file.save(SAVE_PATH)
 	if error != OK:
 		push_error("Nie udało się zapisać lochów (błąd %d)." % error)
@@ -144,6 +143,8 @@ func _load() -> void:
 			for site in sites:
 				var entry: Variant = saved.get(site["id"])
 				if entry is Dictionary and entry.get("done") is Dictionary:
+					if file.get_value("dungeons", "layout", 1) != LAYOUT:
+						entry["done"] = {}
 					_progress[site["id"]] = entry
 	if sites.size() < COUNT:
 		_fill_map()

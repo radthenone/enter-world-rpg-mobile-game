@@ -9,6 +9,7 @@ const PATCH := 8
 ## Wysokości ścian w pikselach grafiki i zapas wokół rysunku, jak w tools/blender/dungeon.py.
 const HIGH_PX := 228
 const LOW_PX := 54
+const GATE_PX := 306
 const MARGIN := 20
 const HIGH_VARIANTS := 4
 const LOW_VARIANTS := 2
@@ -16,22 +17,67 @@ const LOW_VARIANTS := 2
 const WAKE := 820.0
 const FIRE_REACH := 150.0
 
+## Podłoga z ciemniejszymi brzegami przy ścianach (kolor wierzchołka) i brudem, który łamie powtarzalny wzór.
+const FLOOR_SHADER := """
+shader_type canvas_item;
+uniform sampler2D waves : repeat_enable, filter_linear;
+uniform vec4 stain : source_color;
+varying float shade;
+void vertex() {
+	shade = COLOR.r;
+}
+void fragment() {
+	vec3 look = texture(TEXTURE, UV).rgb;
+	float wide = texture(waves, UV * 0.31).r;
+	float fine = texture(waves, UV * 1.3 + 0.4).r;
+	float dirt = smoothstep(0.52, 0.72, wide * 0.72 + fine * 0.36);
+	float light = dot(look, vec3(0.34));
+	look = mix(look, stain.rgb * (0.55 + light * 1.6), dirt * stain.a);
+	look *= mix(0.72, 1.12, texture(waves, UV * 0.17 + 0.2).r);
+	COLOR = vec4(look * shade, 1.0);
+}
+"""
+## Jezioro o nierównym brzegu: osad na podłodze, ciemna skarpa z tyłu, kożuch i bańki na powierzchni.
+## UV to miejsce na poziomie w kafelkach, a maska mówi, gdzie jest ciecz.
 const LIQUID_SHADER := """
 shader_type canvas_item;
 uniform sampler2D waves : repeat_enable, filter_linear;
+uniform sampler2D mask : filter_linear;
+uniform float side;
 uniform vec4 deep : source_color;
 uniform vec4 bright : source_color;
+uniform vec4 scum : source_color;
 uniform float glow;
+
+float depth(vec2 cell) {
+	return texture(mask, cell / side).r + (texture(waves, cell * 0.13).r - 0.5) * 0.42 + (texture(waves, cell * 0.41).r - 0.5) * 0.16;
+}
+
 void fragment() {
-	vec2 drift = vec2(TIME * 0.018, TIME * 0.011);
-	float a = texture(waves, UV * 1.7 + drift).r;
-	float b = texture(waves, UV * 2.3 - drift.yx + a * 0.12).r;
-	float crest = smoothstep(0.5, 0.86, a * 0.55 + b * 0.6);
-	float shore = COLOR.r;
-	COLOR = vec4(mix(deep.rgb, bright.rgb, crest) * mix(0.45, 1.0, shore), 1.0);
+	float here = depth(UV);
+	float wet = smoothstep(0.26, 0.46, here);
+	float inside = smoothstep(0.48, 0.52, here);
+	float bank = 1.0 - smoothstep(0.47, 0.53, depth(UV - vec2(0.17)));
+	vec2 drift = vec2(TIME * 0.006, TIME * 0.004);
+	float a = texture(waves, UV * 0.16 + drift).r;
+	float b = texture(waves, UV * 0.29 - drift.yx * 1.6 + a * 0.2).r;
+	vec3 look = mix(bright.rgb, deep.rgb, smoothstep(0.5, 0.95, here + (b - 0.5) * 0.3));
+	// kożuch: płaty z poszarpanym brzegiem, gęściej przy brzegu
+	float crust = smoothstep(0.50, 0.56, a * 0.6 + b * 0.5 - (here - 0.5) * 0.35 + 0.02);
+	look = mix(look, scum.rgb * (0.6 + 0.8 * b), crust * 0.85);
+	// tłusty połysk
+	look += (1.0 - crust) * bright.rgb * (1.0 - smoothstep(0.0, 0.02, abs(b - 0.52))) * 0.8;
+	// bańki rosną i pękają
+	vec2 grid = UV * 1.6;
+	vec2 lot = fract(sin(vec2(dot(floor(grid), vec2(127.1, 311.7)), dot(floor(grid), vec2(269.5, 183.3)))) * 43758.5);
+	float age = fract(TIME * 0.22 + lot.x);
+	float ring = length(fract(grid) - 0.3 - lot * 0.4) - 0.13 * age * step(0.45, lot.y);
+	look += bright.rgb * (1.0 - smoothstep(0.0, 0.025, abs(ring))) * step(0.45, lot.y) * (1.0 - age) * 1.4;
+	look = mix(look, scum.rgb * 0.22, bank);
 	if (glow > 0.0) {
-		COLOR.rgb *= 1.0 + 0.25 * sin(TIME * 1.4 + a * 6.0);
+		look *= 1.0 + 0.2 * sin(TIME * 1.2 + a * 6.0);
 	}
+	COLOR = vec4(mix(scum.rgb * 0.45, look, inside), max(inside, wet * 0.8));
 }
 """
 
@@ -58,20 +104,28 @@ func _ready() -> void:
 		# scena uruchomiona wprost z edytora
 		_run.active = _run.sites[0]
 		_run.depth = maxi(1, _run.depth)
-	_theme = DungeonThemes.ALL[_run.theme_at(_run.depth)]
-	level = DungeonLevel.make(_run.active["id"], _run.depth, _run.theme_at(_run.depth))
+	_theme = DungeonThemes.ALL[_run.active["theme"]]
+	level = DungeonLevel.make(_run.active["id"], _run.depth, _run.active["theme"])
 	_random.seed = hash([_run.active["id"], _run.depth, "widok"])
 	RenderingServer.set_default_clear_color(Color(0.015, 0.012, 0.02))
 	var dark := CanvasModulate.new()
-	dark.color = _theme["dark"] if not DungeonLevel.is_rest(level.depth) else (_theme["dark"] as Color).lerp(Color(0.8, 0.7, 0.65), 0.45)
+	dark.color = _theme["dark"]
+	if DungeonLevel.is_rest(level.depth):
+		# bezpieczne piętro jest ciepłe i jasne od ognia
+		dark.color = dark.color.lerp(Color(0.95, 0.78, 0.62), 0.6)
 	add_child(dark)
 	_add_floor()
 	_add_walls()
+	for gate in level.gates:
+		_add_gate(gate)
 	_prepare_paths()
 	_add_player()
 	_add_stairs()
 	for item: Array in level.props:
-		_put(item[0], spot(item[1]))
+		if level.at(item[1]) == DungeonLevel.LIQUID:
+			_sink(item[0], spot(item[1]))
+		else:
+			_put(item[0], spot(item[1]))
 	for i in level.chests.size():
 		_add_chest(i)
 	_hud = DungeonHud.new()
@@ -118,32 +172,44 @@ func _process(delta: float) -> void:
 # ---------- podłoga i ściany ----------
 
 func _add_floor() -> void:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.03
+	noise.fractal_octaves = 3
+	var waves := ImageTexture.create_from_image(noise.get_seamless_image(256, 256))
+	var ground := _shader(FLOOR_SHADER, waves)
+	ground.set_shader_parameter(&"stain", _theme["stain"])
 	var look: Texture2D = load(DungeonArt.PATH % (level.theme + "_podloga"))
-	var liquid: ShaderMaterial
-	if not _theme["liquid"].is_empty():
-		liquid = _liquid_material()
 	for y in range(0, level.size, PATCH):
 		for x in range(0, level.size, PATCH):
-			var area := Rect2i(x, y, PATCH, PATCH)
-			_add_patch(area, DungeonLevel.FLOOR, look, null)
-			if liquid:
-				_add_patch(area, DungeonLevel.LIQUID, look, liquid)
+			_add_patch(Rect2i(x, y, PATCH, PATCH), false, look, ground)
+	if not _theme["liquid"].is_empty():
+		var liquid := _liquid_material(waves)
+		for y in range(0, level.size, PATCH):
+			for x in range(0, level.size, PATCH):
+				_add_patch(Rect2i(x, y, PATCH, PATCH), true, null, liquid)
 
 
-func _add_patch(area: Rect2i, kind: int, look: Texture2D, material_: Material) -> void:
+## Kawałek podłogi albo jeziora. Podłoga leży też pod jeziorem, a jezioro wystaje o kafelek, bo jego brzeg jest nierówny.
+func _add_patch(area: Rect2i, liquid: bool, look: Texture2D, material_: Material) -> void:
 	var points := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
+	var lake := Vector2.ZERO
+	var lake_size := 0
 	for y in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
-			if level.at(Vector2i(x, y)) != kind:
+			var cell := Vector2i(x, y)
+			if level.at(cell) == DungeonLevel.VOID or (liquid and not _by_liquid(cell)):
 				continue
+			if liquid and level.at(cell) == DungeonLevel.LIQUID:
+				lake += spot(cell)
+				lake_size += 1
 			var first := points.size()
-			for corner: Vector2i in [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x + 1, y + 1), Vector2i(x, y + 1)]:
+			for corner: Vector2i in [cell, cell + Vector2i(1, 0), cell + Vector2i(1, 1), cell + Vector2i(0, 1)]:
 				points.append(Travel.iso(corner.x, corner.y))
-				uvs.append(Vector2(corner) / PATCH)
-				var shade := _corner_shade(corner, kind)
+				uvs.append(Vector2(corner) if liquid else Vector2(corner) / PATCH)
+				var shade := _corner_shade(corner)
 				colors.append(Color(shade, shade, shade))
 			indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
 	if points.is_empty():
@@ -163,40 +229,70 @@ func _add_patch(area: Rect2i, kind: int, look: Texture2D, material_: Material) -
 	patch.material = material_
 	patch.z_index = -3
 	add_child(patch)
-	if kind == DungeonLevel.LIQUID and _theme["liquid"][2] > 0.0:
-		var middle := Vector2.ZERO
-		for point in points:
-			middle += point / points.size()
-		Atmosphere.light(self, middle, Color(1.0, 0.42, 0.12), 0.9, 1.6)
+	if lake_size > 0 and _theme["liquid"][3] > 0.0:
+		Atmosphere.light(self, lake / lake_size, Color(1.0, 0.42, 0.12), 0.9, 1.6)
 
 
-## Podłoga ciemnieje przy ścianach, a ciecz przy brzegu.
-func _corner_shade(corner: Vector2i, kind: int) -> float:
-	var other := 0
+func _by_liquid(cell: Vector2i) -> bool:
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			if level.at(cell + Vector2i(x, y)) == DungeonLevel.LIQUID:
+				return true
+	return false
+
+
+## Podłoga ciemnieje przy ścianach.
+func _corner_shade(corner: Vector2i) -> float:
 	for step: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i.ZERO]:
-		var near := level.at(corner + step)
-		if (near == DungeonLevel.VOID) if kind == DungeonLevel.FLOOR else (near != kind):
-			other += 1
-	return 1.0 if other == 0 else (0.5 if kind == DungeonLevel.FLOOR else 0.0)
+		if level.at(corner + step) == DungeonLevel.VOID:
+			return 0.42
+	return 1.0
 
 
-func _liquid_material() -> ShaderMaterial:
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.03
-	noise.fractal_octaves = 3
-	var waves := ImageTexture.create_from_image(noise.get_seamless_image(128, 128))
+func _shader(code: String, waves: Texture2D) -> ShaderMaterial:
 	var shader := Shader.new()
-	shader.code = LIQUID_SHADER
-	if _theme["liquid"][2] > 0.0:
-		# lawa świeci sama, więc mrok jej nie przyciemnia
-		shader.code = LIQUID_SHADER.replace("canvas_item;", "canvas_item;\nrender_mode unshaded;")
+	shader.code = code
 	var result := ShaderMaterial.new()
 	result.shader = shader
 	result.set_shader_parameter(&"waves", waves)
-	result.set_shader_parameter(&"deep", _theme["liquid"][0])
-	result.set_shader_parameter(&"bright", _theme["liquid"][1])
-	result.set_shader_parameter(&"glow", _theme["liquid"][2])
 	return result
+
+
+func _liquid_material(waves: Texture2D) -> ShaderMaterial:
+	var colors: Array = _theme["liquid"]
+	# lawa świeci sama, więc mrok jej nie przyciemnia
+	var code := LIQUID_SHADER.replace("canvas_item;", "canvas_item;\nrender_mode unshaded;") if colors[3] > 0.0 else LIQUID_SHADER
+	var mask := Image.create_empty(level.size, level.size, false, Image.FORMAT_L8)
+	for y in level.size:
+		for x in level.size:
+			if level.at(Vector2i(x, y)) == DungeonLevel.LIQUID:
+				mask.set_pixel(x, y, Color.WHITE)
+	# powiększenie wygładza schodki kafelków
+	mask.resize(level.size * 4, level.size * 4, Image.INTERPOLATE_CUBIC)
+	var result := _shader(code, waves)
+	result.set_shader_parameter(&"mask", ImageTexture.create_from_image(mask))
+	result.set_shader_parameter(&"side", float(level.size))
+	result.set_shader_parameter(&"deep", colors[0])
+	result.set_shader_parameter(&"bright", colors[1])
+	result.set_shader_parameter(&"scum", colors[2])
+	result.set_shader_parameter(&"glow", colors[3])
+	return result
+
+
+## Brama z dwóch połówek. Każda sortuje się osobno, więc bohater przechodzi pod łukiem.
+func _add_gate(gate: Dictionary) -> void:
+	var texture: Texture2D = load(DungeonArt.PATH % (level.theme + "_brama"))
+	var region := Vector2(256 + 2 * MARGIN, 128 + GATE_PX + 2 * MARGIN)
+	for i in 2:
+		var part := Sprite2D.new()
+		part.texture = texture
+		part.region_enabled = true
+		part.region_rect = Rect2(Vector2(region.x * (gate["axis"] * 2 + i), 0), region)
+		part.centered = false
+		part.offset = Vector2(-region.x / 2.0, -(MARGIN + GATE_PX + 64))
+		part.scale = Vector2(0.5, 0.5)
+		part.position = spot(gate["cell"] + (Vector2i(i, 0) if gate["axis"] == 0 else Vector2i(0, i)))
+		add_child(part)
 
 
 func _add_walls() -> void:
@@ -294,6 +390,15 @@ func _put(name_: String, at: Vector2) -> Node2D:
 	node.position = at
 	add_child(node)
 	return node
+
+
+## Rzecz zanurzona w jeziorze: bez kolizji, ściemniona barwą cieczy.
+func _sink(name_: String, at: Vector2) -> void:
+	var look := DungeonArt.sprite(name_)
+	look.position = at
+	look.modulate = (_theme["liquid"][1] as Color).lerp(Color.WHITE, 0.35)
+	look.z_index = -2
+	add_child(look)
 
 
 func _add_player() -> void:

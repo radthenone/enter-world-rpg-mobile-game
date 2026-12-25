@@ -8,12 +8,13 @@ Repozytorium jest publiczne: tylko własne zasoby (MIT) albo z licencją pozwala
 Blender liczy tylko warstwy (kolor, słońce, normalne, głębia), a obraz składa z nich `golden()` w `tools/blender/common.py`.
 Tam zmienia się kolory światła dla całego świata. Cień leży w tym samym pliku pod rysunkiem. Szyby i lampy są w dzień zgaszone,
 blask w mroku dodaje gra. Kolory naszych modeli są w skryptach z mrocznej palety, na dzienne zamienia je `day()`.
-Lochy zostają przy starszym rysunku (`common.DRAWN = True`), bo ciemność nadaje im gra.
+Lochy mają osobny, ponury rysunek (`dungeon.py`): mroczna paleta bez zamiany na dzienną, szare niebo i kontur (`common.DRAWN = True`).
+Każda kraina ma ściany, bramy, podłogę i własne rekwizyty. Można wyrenderować tylko wybrane nazwy, `--install` podmienia to, co znajdzie.
 
 ## Świat (`tools/blender/`)
 
 Polecenia i kolejność: [tools/blender/README.md](../tools/blender/README.md). Czasy przy 4 procesach: cały świat z wnętrzami
-ok. 20 min, lochy ok. 12 min. Renderuj w tle i przenoś częściami, `install.py` i `world.py --install` to umieją.
+ok. 20 min, lochy ok. 6 min. Renderuj w tle i przenoś częściami, `install.py` i `world.py --install` to umieją.
 
 - **Modele Quaternius (`kit.py`):** część domów, karczma, stajnia, rośliny, skały, meble i pokoje są składane
   z trzech paczek MegaKit Standard (CC0): Medieval Village, Stylized Nature, Fantasy Props z [quaternius.com](https://quaternius.com).

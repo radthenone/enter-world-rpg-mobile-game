@@ -143,7 +143,7 @@ func _reveal(from: Vector2i) -> void:
 				_image.set_pixelv(next, Color("a58a5c"))
 			elif not steps.has(next) and steps[cell] < SIGHT:
 				steps[next] = steps[cell] + 1
-				_image.set_pixelv(next, Color("4a4048") if kind == DungeonLevel.FLOOR else Color(DungeonThemes.ALL[level.theme]["liquid"][1], 1.0))
+				_image.set_pixelv(next, Color("4a4048") if kind == DungeonLevel.FLOOR else Color(DungeonThemes.ALL[level.theme]["liquid"][2], 1.0).lightened(0.15))
 				queue.append(next)
 	_picture.update(_image)
 

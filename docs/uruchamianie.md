@@ -17,6 +17,7 @@ tools/check.sh      # import i krótkie uruchomienie gry
 Skrypt sam pobiera Godota (albo używa zmiennej `GODOT`), wypisuje tylko błędy, a pełne logi zostawia w `build/logs/`.
 
 - Wnętrza: `godot --headless --path . -s tools/check_interiors.gd` (dojście do wszystkich pokoi).
+- Lochy: `godot --headless --path . -s tools/check_dungeons.gd` (sale, bramy, dojście do schodów i bossa).
 - Zlecenia gildii: `godot --headless --path . -s tools/check_notices.gd` (liczba kartek, limit, wykonalność).
 - Zrzuty i testy dotyku: `xvfb-run -s "-screen 0 1280x720x24"` z `--resolution 1280x720`
   (w `--headless` dotyk nie trafia w joystick).
