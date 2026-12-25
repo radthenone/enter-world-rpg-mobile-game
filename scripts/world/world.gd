@@ -26,6 +26,8 @@ const SIZE := {
 	"zamek": Vector2(3.95, 3.95), "gildia": Vector2(2.05, 2.05), "stajnia": Vector2(1.9, 1.9), "fontanna": Vector2(1.0, 1.0),
 	"wiatrak": Vector2(1.05, 1.05), "luk_bramy_y": Vector2.ZERO, "kamienica_1": Vector2(1.38, 1.38), "kamienica_2": Vector2(1.38, 1.38),
 	"kamienica_3": Vector2(1.38, 1.38), "kamienica_4": Vector2(1.38, 1.38),
+	"stara_1": Vector2(1.38, 1.38), "stara_2": Vector2(1.38, 1.38), "stara_3": Vector2(1.38, 1.38), "stara_4": Vector2(1.38, 1.38),
+	"stary_dom": Vector2(1.5, 1.5),
 	"sosna_2": Vector2(0.12, 0.12), "sosna_3": Vector2(0.12, 0.12), "drzewo_7": Vector2(0.12, 0.12), "drzewo_8": Vector2(0.12, 0.12),
 	"krzak_2": Vector2.ZERO, "krzak_3": Vector2.ZERO, "paproc": Vector2.ZERO, "manekin": Vector2(0.15, 0.15),
 	"stojak_broni": Vector2(0.5, 0.16), "warsztat_dwor": Vector2(0.6, 0.28), "worki_dwor": Vector2(0.3, 0.2), "stol_dwor": Vector2(0.75, 0.6),
@@ -51,7 +53,7 @@ const FADES := ["drzewo_4", "drzewo_5", "drzewo_6", "drzewo_7", "drzewo_8", "sos
 	"dom_kamienny_1", "dom_kamienny_2", "warownia", "katedra", "baszta", "mur_x", "mur_y", "luk_bramy", "kopalnia",
 	"krypta", "latarnia_morska", "ruina", "skala_1", "skala_2",
 	"dom_czerwony", "dom_zielony", "dom_niebieski", "ratusz", "zamek", "gildia", "stajnia", "wiatrak", "luk_bramy_y",
-	"kamienica_1", "kamienica_2", "kamienica_3", "kamienica_4"]
+	"kamienica_1", "kamienica_2", "kamienica_3", "kamienica_4", "stara_1", "stara_2", "stara_3", "stara_4", "stary_dom"]
 ## Światła: [przesunięcie w pikselach, kolor, siła, wielkość, czy migocze].
 const LIGHTS := {
 	"latarnia": [Vector2(0, -98), LAMP, 1.1, 1.5, true], "karczma": [Vector2(0, 40), LAMP, 0.55, 1.5, false],

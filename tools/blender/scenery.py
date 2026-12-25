@@ -807,7 +807,7 @@ BUILD = {
     "dom_czerwony": lambda: house(3, 3, "x", "#57262a", "#97866e", "l", 3),
     "dom_niebieski": lambda: house(3, 3, "y", "#2c3a50", "#8f8880", "r", 5),
     "dom_zielony": lambda: house(3, 3, "x", "#2f4034", "#8c8068", "l", 8),
-    "dom_fioletowy": lambda: house(3, 3, "y", "#3f2e48", "#988674", "l", 11),
+    "dom_fioletowy": lambda: house(3, 3, "y", "#463a48", "#988674", "l", 11),
     "karczma": karczma, "ratusz": ratusz, "kuznia": kuznia,
     "beczka": lambda: barrel(0, 0, 0, 1.15),
     "beczki": lambda: (barrel(-0.17, -0.1), barrel(0.18, 0.08, 0, 1.08)),

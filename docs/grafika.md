@@ -15,7 +15,7 @@ Lochy zostają przy starszym rysunku (`common.DRAWN = True`), bo ciemność nada
 Polecenia i kolejność: [tools/blender/README.md](../tools/blender/README.md). Czasy przy 4 procesach: cały świat z wnętrzami
 ok. 20 min, lochy ok. 12 min. Renderuj w tle i przenoś częściami, `install.py` i `world.py --install` to umieją.
 
-- **Modele Quaternius (`kit.py`):** domy, karczma, gildia, ratusz, kuźnia, stajnia, rośliny, skały, meble i pokoje są składane
+- **Modele Quaternius (`kit.py`):** część domów, karczma, stajnia, rośliny, skały, meble i pokoje są składane
   z trzech paczek MegaKit Standard (CC0): Medieval Village, Stylized Nature, Fantasy Props z [quaternius.com](https://quaternius.com).
   Paczki (ponad 400 MB) nie leżą w repozytorium, linki są w pamięci projektu. `KIT` wskazuje folder z podfolderami `village`,
   `nature` i `props` z plikami glTF. Moduł ściany ma 2 m, czyli kafelek, a piętro 3 m. Dom to jedno wywołanie `house()`.
@@ -43,6 +43,13 @@ python tools/blender3d/vehicles.py /tmp/pojazdy                # konie i pojazdy
   `anime.py` i `wardrobe.py` (narzędzia do ubrań). Przedmioty na postać robią `chests`, `hands_feet`, `hats`, `hangings`.
 - Import `f.glb` i `m.glb`: bez LOD-ów i bez wymuszania stycznych (`ensure_tangents=false`), inaczej części się rozjadą
   przy składaniu.
+
+## Które budynki są z czego
+
+- Własne modele (`world.py`, `scenery.py`), w świetle złotej godziny: zamek, mury i bramy, katedra, warownia, ratusz, gildia, kuźnia,
+  wiatrak, domy kamienne, `stara_1`–`stara_4`, `stary_dom`, `dom_niebieski`, `dom_fioletowy`.
+- Z modeli Quaternius (`kit.py`): karczma, stajnia, chaty, `kamienica_1`–`kamienica_4`, `dom_czerwony`, `dom_zielony`.
+- Ulice mieszają oba rodzaje: listy `l` i `r` w `STYLES` (`world_map.gd`) są brane po kolei, więc sąsiedzi się różnią.
 
 ## Arkusze z modeli (Godot)
 

@@ -455,7 +455,7 @@ def guild():
     l.door(2.0, 1.0, 1.5)
     for u in (0.75, 3.25): l.window(u, 0.5, 0.36, 0.66, False)
     for u in (0.8, 2.0, 3.2): r.window(u, 0.5, 0.36, 0.66, False)
-    roof(x0, y0, x1, y1, 2.75, 1.75, "y", "#2c4238", 0.28, 15, plaster("#7d7264"), 0.12)
+    roof(x0, y0, x1, y1, 2.75, 1.75, "y", "#3a4034", 0.28, 15, plaster("#7d7264"), 0.12)
     g = Face("l", x0, y0, x1, y1)
     # herb gildii: tarcza i skrzyżowane miecze
     g.box(2.0, 3.3, 0.72, 0.8, 0.08, iron(), 0.06, 0.03); g.box(2.0, 3.3, 0.6, 0.68, 0.1, cloth("#1f5a45"), 0.07, 0.03)
@@ -466,7 +466,7 @@ def guild():
     # wieżyczka na rogu
     tube(P(x0, y1, 0), P(x0, y1, 3.5), 0.55, 0.55, stone("#66636c"), 20, smooth=False)
     tube(P(x0, y1, 3.5), P(x0, y1, 3.62), 0.64, 0.64, rock(), 20, smooth=False)
-    tube(P(x0, y1, 3.62), P(x0, y1, 5.0), 0.66, 0.01, material("#2c4238", 0.7, 0.3, 14, 0.5), 20, smooth=False)
+    tube(P(x0, y1, 3.62), P(x0, y1, 5.0), 0.66, 0.01, material("#3a4034", 0.7, 0.3, 14, 0.5), 20, smooth=False)
     tube(P(x0, y1, 4.95), P(x0, y1, 5.4), 0.022, 0.005, iron())
     for z in (1.0, 2.5):
         box(P(x0 + 0.02, y1 + 0.56, z), (0.2, 0.05, 0.5), glass()); box(P(x0 + 0.02, y1 + 0.57, z), (0.03, 0.06, 0.5), iron())
@@ -550,8 +550,9 @@ def gate_arch_y():
 
 BUILD = {
     "zamek": castle, "gildia": guild, "stajnia": stable, "fontanna": fountain, "wiatrak": windmill, "luk_bramy_y": gate_arch_y,
-    "kamienica_1": lambda: townhouse("x", "l", "#94866f", "#4a2c2a", 51), "kamienica_2": lambda: townhouse("y", "r", "#8a8580", "#333c4c", 52),
-    "kamienica_3": lambda: townhouse("y", "l", "#8f7a66", "#3f3044", 53), "kamienica_4": lambda: townhouse("x", "r", "#7f8478", "#38423a", 54),
+    "stara_1": lambda: townhouse("x", "l", "#94866f", "#4a302c", 51), "stara_2": lambda: townhouse("y", "r", "#8a8580", "#333c4c", 52),
+    "stara_3": lambda: townhouse("y", "l", "#8f7a66", "#463a48", 53), "stara_4": lambda: townhouse("x", "r", "#7f8478", "#3a4034", 54),
+    "stary_dom": lambda: scenery.house(3, 3, "x", "#3c4032", "#8c8068", "l", 8),
     "chata_1": lambda: hut("x", "l", "#3f4238", 31), "chata_2": lambda: hut("y", "r", "#3a3f46", 32),
     "latarnia_morska": lighthouse, "molo": pier, "lodz": boat, "sieci": nets,
     "dom_kamienny_1": lambda: stone_house("x", "l", 41), "dom_kamienny_2": lambda: stone_house("y", "r", 42),

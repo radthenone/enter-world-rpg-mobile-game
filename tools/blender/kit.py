@@ -106,32 +106,6 @@ def karczma():
     house(8, ("UnevenBrick", "WoodGrid"), "r", "r", balcony=("r",), vines=[("Prop_Vine1", "l", 0, 2.8)], at=1)
     barrels((-1.6, 2.3, 0.5), (-1.15, 2.4, 0.5)); K("Bench", 0.4, 2.35, 0, M); K("Lantern_Wall", 2.08, 1.05, 0.85, 0.5, 90)
 
-def gildia():
-    house(8, ("UnevenBrick", "Plaster"), "l", "l", k=0.51, roof=MOSS, balcony=("l",), at=1)
-    f = Face("l", -2.05, -2.05, 2.05, 2.05)
-    for u in (0.5, 3.6): f.box(u, 2.1, 0.5, 1.1, 0.03, cloth("#1e3a3a"), 0.2); f.box(u, 2.2, 0.2, 0.2, 0.02, gold(), 0.23)
-    K("WeaponStand", 1.5, 2.5, 0, M); K("Dummy", 2.55, 1.2, 0, M, 60)
-
-def ratusz():
-    house(8, ("UnevenBrick", "UnevenBrick"), "l", "l", roof=SLATE, chim=False, at=1)
-    f = Face("l", -2, -2, 2, 2); tube(f.p(2, 3.95, 0.05), f.p(2, 3.95, 0.12), 0.36, 0.36, rock(), 24, smooth=False)
-    tube(f.p(2, 3.95, 0.12), f.p(2, 3.95, 0.14), 0.29, 0.29, material("#c9b88a", 0.9, 0.1), 24); f.beam((2, 3.95), (2, 4.17), 0.03, iron(), 0.16); f.beam((2, 3.95), (2.15, 3.89), 0.03, iron(), 0.16)
-    for u in (0.5, 3.5): f.box(u, 2.15, 0.42, 1.0, 0.03, cloth("#6e1a20"), 0.2); f.box(u, 2.25, 0.16, 0.16, 0.02, gold(), 0.23)
-    t = stone("#6b6872"); box(P(0, -0.3, 5.4), (1.0, 1.0, 2.2), t); box(P(0, -0.3, 6.5), (1.16, 1.16, 0.12), rock(), bevel=0.02)
-    for side in "lr": Face(side, -0.5, -0.8, 0.5, 0.2).window(0.5, 5.75, 0.3, 0.5, False)
-    V("Roof_Tower_RoundTiles", 0, -0.3, 6.52, 0.27, 45, dye=SLATE, only="RoundTiles")
-
-def kuznia():
-    house(6, ("UnevenBrick",), "r", "l", roof=(0, 0.25, 0.6), chim=False, blank=(("l", 0), ("l", 1)))
-    f = Face("l", -1.5, -1.5, 1.5, 1.5); r = random.Random(2)
-    f.arch(1.0, 0, 1.3, 1.25, rock(), 0.07); f.arch(1.0, 0, 1.08, 1.1, material("#0d0809", 0.9, 0.2), 0.09)
-    f.box(1.0, 0.2, 0.75, 0.4, 0.2, stone("#5a4640"), 0.1); f.box(1.0, 0.43, 0.52, 0.06, 0.14, emission("#ff5a12", 1.6), 0.13)
-    for i in range(9):
-        u = 1.0 + r.uniform(-0.17, 0.17); q = r.uniform(0.1, 0.34); from_ = 0.22
-        from common import mesh
-        mesh([f.p(u - 0.07, 0.45, from_), f.p(u + 0.07, 0.45, from_), f.p(u, 0.45 + q, from_)], [(0, 1, 2)], emission(r.choice(["#ff7a18", "#ffb030", "#ff4a0a"]), 1.4))
-    chimney(-0.7, -0.4, 2.0, 4.3, 0.5); K("Anvil_Log", 0.15, 1.95, 0, M, 20); K("Whetstone", 1.1, 2.0, 0, 0.45)
-
 def stajnia():
     house(8, ("WoodGrid",), "b", "l", k=0.475, roof=BROWN, chim=False, blank=[("l", i) for i in range(4)] + [("r", 1)], shutters=("r",))
     f = Face("l", -1.9, -1.9, 1.9, 1.9); r = random.Random(12)
@@ -305,11 +279,9 @@ RUNO = {
 }
 
 BUILD_TOWN = {
-    "karczma": karczma, "ratusz": ratusz, "kuznia": kuznia,
+    "karczma": karczma,
     "dom_czerwony": lambda: house(6, ("UnevenBrick",), "l", "r", vines=[("Prop_Vine1", "l", 0, 2.6)]),
-    "dom_niebieski": lambda: house(6, ("Plaster",), "r", "l", roof=SLATE),
     "dom_zielony": lambda: house(6, ("UnevenBrick",), "l", "l", roof=MOSS, vines=[("Prop_Vine2", "r", 2, 2.6)]),
-    "dom_fioletowy": lambda: house(6, ("Plaster",), "l", "l", roof=WINE, vines=[("Prop_Vine1", "l", 2, 2.7)]),
     "beczka": lambda: K("Barrel", 0, 0, 0, 0.52), "beczki": lambda: barrels((-0.18, -0.1, 0.5), (0.2, 0.08, 0.5)),
     "skrzynie": lambda: crates((-0.14, -0.16, 0, 0.5, 10), (0.27, 0.2, 0, 0.36, -14), (-0.14, -0.16, 0.44, 0.34, 32)),
     "drzewo_1": lambda: tree("DeadTree_1", 2.6), "drzewo_2": lambda: tree("DeadTree_2", 2.5, 60), "drzewo_3": lambda: tree("DeadTree_3", 2.8, 140),
@@ -325,11 +297,10 @@ BUILD_TOWN = {
     **ROOMS, **{"runo_" + n: (lambda m=m, k=k: N(m, 0, 0, 0, k, 25)) for n, (m, k) in RUNO.items()},
 }
 BUILD_WORLD = {
-    "gildia": gildia, "stajnia": stajnia,
+    "stajnia": stajnia,
     "kamienica_1": lambda: house(6, ("UnevenBrick", "WoodGrid"), "l", "r", k=0.455), "kamienica_2": lambda: house(6, ("UnevenBrick", "Plaster"), "r", "l", k=0.455, roof=SLATE, balcony=("r",)),
     "kamienica_3": lambda: house(6, ("Plaster", "WoodGrid"), "l", "l", k=0.455, roof=WINE), "kamienica_4": lambda: house(6, ("UnevenBrick", "Plaster"), "r", "r", k=0.455, roof=MOSS),
     "chata_1": lambda: chata("r", "l", BROWN), "chata_2": lambda: chata("l", "r", (0, 0.3, 0.65)),
-    "dom_kamienny_1": lambda: house(6, ("UnevenBrick",), "l", "r", k=0.49, roof=SLATE, door_kind=4), "dom_kamienny_2": lambda: house(6, ("UnevenBrick",), "r", "l", k=0.49, roof=SLATE, door_kind=8),
     "skala_1": lambda: rocks(3, True), "skala_2": lambda: rocks(8, True), "skala_3": lambda: rocks(4, False),
     "sosna_snieg": lambda: tree("Pine_1", 3.0, 0, (0.03, 0.6, 0.9)), "woz": lambda: V("Prop_Wagon", -0.35, 0, 0, 0.42, 90),
     "sosna_2": lambda: tree("Pine_3", 2.7, 90), "sosna_3": lambda: tree("Pine_5", 3.5, 40), 
