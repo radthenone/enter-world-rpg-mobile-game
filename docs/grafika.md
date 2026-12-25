@@ -15,7 +15,7 @@ Lochy zostają przy starszym rysunku (`common.DRAWN = True`), bo ciemność nada
 Polecenia i kolejność: [tools/blender/README.md](../tools/blender/README.md). Czasy przy 4 procesach: cały świat z wnętrzami
 ok. 20 min, lochy ok. 12 min. Renderuj w tle i przenoś częściami, `install.py` i `world.py --install` to umieją.
 
-- **Modele Quaternius (`kit.py`):** domy, karczma, gildia, ratusz, kuźnia, stajnia, rośliny, skały, meble i pokoje są składane
+- **Modele Quaternius (`kit.py`):** część domów, karczma, stajnia, rośliny, skały, meble i pokoje są składane
   z trzech paczek MegaKit Standard (CC0): Medieval Village, Stylized Nature, Fantasy Props z [quaternius.com](https://quaternius.com).
   Paczki (ponad 400 MB) nie leżą w repozytorium, linki są w pamięci projektu. `KIT` wskazuje folder z podfolderami `village`,
   `nature` i `props` z plikami glTF. Moduł ściany ma 2 m, czyli kafelek, a piętro 3 m. Dom to jedno wywołanie `house()`.
