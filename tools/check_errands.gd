@@ -4,6 +4,7 @@ extends SceneTree
 ## Uruchamianie: godot --headless --path . -s tools/check_errands.gd (działa na osobnym zapisie, postępu gracza nie rusza)
 
 const SAVE := "user://check_errands.cfg"
+const HOMES := 10
 
 var _bad := 0
 
@@ -40,14 +41,14 @@ func _initialize() -> void:
 	quit(1 if _bad else 0)
 
 
-## Wszyscy, którzy mogą coś zlecić (zwykłe domy pomijamy poza jednym na próbę).
+## Wszyscy, którzy mogą coś zlecić. Z każdej miejscowości bierzemy do HOMES zwykłych domów, żeby wioski były sprawdzone w całości.
 func _givers() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var homes := 0
+	var homes := {}
 	for house in Household.buildings():
 		if house["kind"] == "dom":
-			homes += 1
-			if homes > 40:
+			homes[house["town"]] = homes.get(house["town"], 0) + 1
+			if homes[house["town"]] > HOMES:
 				continue
 		for role: String in Household.of(house["room"], house["place"], house["back"]):
 			var who := Errands.giver(role, house["place"], house["town"], house["cell"], house["room"])
