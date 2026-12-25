@@ -6,6 +6,7 @@ const TITLES := {
 	"mieszczanin": "Mieszczanin", "rzemieslnik": "Rzemieślnik", "chlop": "Chłop", "kupiec": "Kupiec", "wedrowiec": "Wędrowiec",
 	"mnich": "Mnich", "mieszczka": "Mieszczka", "panna": "Panna", "gospodyni": "Gospodyni", "staruszka": "Staruszka",
 	"straznik": "Strażnik", "karczmarz": "Karczmarz", "mistrz": "Mistrz gildii", "gosc_1": "Gość", "gosc_2": "Gość", "gosc_3": "Gość",
+	"kaplan": "Kapłan", "rycerz": "Rycerz",
 }
 ## Kto chodzi po ulicach. Powtórzenia oznaczają, że spotyka się go częściej.
 const STREET: Array[String] = ["mieszczanin", "mieszczka", "rzemieslnik", "gospodyni", "panna", "kupiec", "mieszczanin", "chlop",

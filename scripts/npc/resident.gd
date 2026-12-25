@@ -6,6 +6,8 @@ extends Node2D
 const OFFSCREEN := 480.0
 
 var look := ""
+## Rola we wnętrzu (IndoorLines). Pusta: zwykły przechodzień z kwestiami NpcLines.
+var role := ""
 var speed := 42.0
 var grid: AStarGrid2D
 ## Gość na stołku nie odwraca się podczas rozmowy.
@@ -36,6 +38,12 @@ static func make(sheet: String, streets: AStarGrid2D = null) -> Resident:
 
 func _ready() -> void:
 	add_to_group(&"talk")
+
+
+## Chodzi po jednym pokoju, więc trzyma się środka kafelków.
+func stay_inside(cells: AStarGrid2D) -> void:
+	grid = cells
+	_side = Vector2.ZERO
 
 
 func face(direction: int) -> void:
@@ -69,6 +77,9 @@ func talk(hud: TalkHud) -> void:
 	_wait = maxf(_wait, 5.0)
 	if not seated:
 		_look_at_player()
+	if role != "":
+		hud.say(IndoorLines.title(role), IndoorLines.pick(role))
+		return
 	var text := Adventure.current().heard(look)
 	hud.say(NpcLines.TITLES[look], text if text != "" else NpcLines.pick(look))
 

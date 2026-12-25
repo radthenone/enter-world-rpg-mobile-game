@@ -23,6 +23,7 @@ const JOBS := {
 	"wiesci": ["Wieści z ulic", "Porozmawiaj z trzema mieszkańcami w mieście: %s.", 18],
 }
 const NEWS_NEEDED := 3
+const CHAMBER_PRICE := 40
 
 static var _current: Adventure
 
@@ -38,6 +39,8 @@ var done_jobs := 0
 var job := {}
 ## Miasta, do których zamków gracz ma stałą przepustkę.
 var passes := {}
+## Klucze do pomieszczeń: "klucz|budynek".
+var keys := {}
 ## Miasto, w którego zamku trwa opłacona wizyta.
 var visit := ""
 
@@ -58,7 +61,7 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return result
-	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job", "passes", "visit"]:
+	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job", "passes", "visit", "keys"]:
 		var value: Variant = file.get_value(SECTION, key, result.get(key))
 		if typeof(value) == typeof(result.get(key)):
 			result.set(key, value)
@@ -77,7 +80,7 @@ static func load_saved(path := SAVE_PATH) -> Adventure:
 
 func save() -> void:
 	var file := ConfigFile.new()
-	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job", "passes", "visit"]:
+	for key: String in ["gold", "fed", "rested", "rooms", "member", "done_jobs", "job", "passes", "visit", "keys"]:
 		file.set_value(SECTION, key, get(key))
 	var error := file.save(_path)
 	if error != OK:
@@ -172,6 +175,23 @@ func sleep(tavern: String) -> bool:
 	rested = RESTED_TIME
 	save()
 	return true
+
+
+## Czy zamek w drzwiach puści: pokój za opłacony nocleg, archiwum od drugiej rangi, reszta tylko z kluczem.
+func opens(lock: String, building: String) -> bool:
+	match lock:
+		"":
+			return true
+		"pokoj":
+			return nights(building) > 0
+		"archiwum":
+			return member and rank() >= 1
+	return keys.has(lock + "|" + building)
+
+
+func give_key(lock: String, building: String) -> void:
+	keys[lock + "|" + building] = true
+	save()
 
 
 func rank() -> int:

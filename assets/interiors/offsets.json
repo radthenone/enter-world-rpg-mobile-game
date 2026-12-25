@@ -1,15 +1,175 @@
 {
+ "beczki_wino": [
+  -90,
+  -143
+ ],
+ "beczki_wino_w": [
+  -90,
+  -198
+ ],
+ "biurko": [
+  -127,
+  -130
+ ],
+ "biurko_w": [
+  -127,
+  -125
+ ],
  "bron": [
   -109,
   -169
  ],
- "chodnik": [
-  -312,
+ "bron_w": [
+  -109,
   -164
  ],
- "chodnik_dlugi": [
-  -561,
-  -288
+ "d_butelki": [
+  -92,
+  -275
+ ],
+ "d_butelki_w": [
+  -36,
+  -275
+ ],
+ "d_mapa": [
+  -71,
+  -323
+ ],
+ "d_mapa_w": [
+  -61,
+  -323
+ ],
+ "d_obraz": [
+  -60,
+  -314
+ ],
+ "d_obraz_w": [
+  -50,
+  -314
+ ],
+ "d_pochodnia": [
+  -50,
+  -253
+ ],
+ "d_pochodnia_w": [
+  1,
+  -253
+ ],
+ "d_polka": [
+  -92,
+  -270
+ ],
+ "d_polka_w": [
+  -41,
+  -278
+ ],
+ "d_proporzec": [
+  -51,
+  -352
+ ],
+ "d_proporzec_w": [
+  -25,
+  -352
+ ],
+ "d_sztandar": [
+  -56,
+  -378
+ ],
+ "d_sztandar_w": [
+  -30,
+  -378
+ ],
+ "d_tarcza": [
+  -62,
+  -336
+ ],
+ "d_tarcza_w": [
+  -44,
+  -336
+ ],
+ "d_wieszak": [
+  -63,
+  -267
+ ],
+ "d_wieszak_w": [
+  -46,
+  -267
+ ],
+ "donica": [
+  -51,
+  -80
+ ],
+ "drzwi_drewno_niski": [
+  -61,
+  -80
+ ],
+ "drzwi_drewno_niski_w": [
+  -61,
+  -80
+ ],
+ "drzwi_drewno_otwarte": [
+  -51,
+  -343
+ ],
+ "drzwi_drewno_otwarte_w": [
+  -156,
+  -305
+ ],
+ "drzwi_drewno_zamkniete": [
+  -52,
+  -298
+ ],
+ "drzwi_drewno_zamkniete_w": [
+  -70,
+  -298
+ ],
+ "drzwi_krata_niski": [
+  -61,
+  -78
+ ],
+ "drzwi_krata_niski_w": [
+  -61,
+  -78
+ ],
+ "drzwi_krata_otwarte": [
+  -52,
+  -328
+ ],
+ "drzwi_krata_otwarte_w": [
+  -156,
+  -292
+ ],
+ "drzwi_krata_zamkniete": [
+  -53,
+  -285
+ ],
+ "drzwi_krata_zamkniete_w": [
+  -70,
+  -285
+ ],
+ "drzwi_ozdobne_niski": [
+  -61,
+  -80
+ ],
+ "drzwi_ozdobne_niski_w": [
+  -61,
+  -80
+ ],
+ "drzwi_ozdobne_otwarte": [
+  -51,
+  -343
+ ],
+ "drzwi_ozdobne_otwarte_w": [
+  -156,
+  -305
+ ],
+ "drzwi_ozdobne_zamkniete": [
+  -52,
+  -298
+ ],
+ "drzwi_ozdobne_zamkniete_w": [
+  -70,
+  -298
  ],
  "dywan": [
   -209,
@@ -19,9 +179,33 @@
   -86,
   -503
  ],
+ "grobowiec": [
+  -207,
+  -212
+ ],
+ "jedzenie": [
+  -85,
+  -54
+ ],
+ "klatka": [
+  -80,
+  -98
+ ],
+ "klodka": [
+  -24,
+  -55
+ ],
+ "kociol": [
+  -76,
+  -108
+ ],
  "kominek": [
   -165,
   -383
+ ],
+ "kominek_w": [
+  -140,
+  -378
  ],
  "koryto": [
   -115,
@@ -35,81 +219,501 @@
   -54,
   -121
  ],
+ "krzeslo_w": [
+  -58,
+  -116
+ ],
  "kuchnia": [
   -147,
   -338
+ ],
+ "kuchnia_w": [
+  -147,
+  -332
  ],
  "kufer": [
   -64,
   -61
  ],
+ "kufer_w": [
+  -64,
+  -56
+ ],
  "lada": [
   -194,
   -187
+ ],
+ "lada_w": [
+  -188,
+  -182
  ],
  "lawa": [
   -130,
   -150
  ],
+ "lawa_w": [
+  -130,
+  -144
+ ],
+ "lawka_w": [
+  -85,
+  -89
+ ],
  "lozko": [
   -159,
   -134
+ ],
+ "lozko_krolewskie": [
+  -238,
+  -445
+ ],
+ "lozko_krolewskie_w": [
+  -238,
+  -445
+ ],
+ "lozko_w": [
+  -159,
+  -129
+ ],
+ "manekin": [
+  -47,
+  -168
+ ],
+ "mur_boazeria": [
+  -74,
+  -465
+ ],
+ "mur_boazeria_w": [
+  -89,
+  -465
+ ],
+ "mur_kamien": [
+  -74,
+  -466
+ ],
+ "mur_kamien_w": [
+  -92,
+  -466
+ ],
+ "mur_karczma": [
+  -74,
+  -466
+ ],
+ "mur_karczma_w": [
+  -92,
+  -466
+ ],
+ "mur_krata": [
+  -74,
+  -472
+ ],
+ "mur_krata_w": [
+  -92,
+  -472
+ ],
+ "mur_mur": [
+  -74,
+  -466
+ ],
+ "mur_mur_w": [
+  -92,
+  -466
+ ],
+ "mur_tynk": [
+  -74,
+  -472
+ ],
+ "mur_tynk_w": [
+  -92,
+  -472
+ ],
+ "mur_zamek": [
+  -74,
+  -465
+ ],
+ "mur_zamek_w": [
+  -90,
+  -465
+ ],
+ "niski_boazeria": [
+  -74,
+  -102
+ ],
+ "niski_boazeria_w": [
+  -90,
+  -102
+ ],
+ "niski_kamien": [
+  -74,
+  -102
+ ],
+ "niski_kamien_w": [
+  -90,
+  -102
+ ],
+ "niski_karczma": [
+  -74,
+  -102
+ ],
+ "niski_karczma_w": [
+  -90,
+  -102
+ ],
+ "niski_krata": [
+  -74,
+  -102
+ ],
+ "niski_krata_w": [
+  -90,
+  -102
+ ],
+ "niski_mur": [
+  -74,
+  -102
+ ],
+ "niski_mur_w": [
+  -90,
+  -102
+ ],
+ "niski_slupek_boazeria": [
+  -32,
+  -84
+ ],
+ "niski_slupek_kamien": [
+  -32,
+  -84
+ ],
+ "niski_slupek_karczma": [
+  -32,
+  -84
+ ],
+ "niski_slupek_krata": [
+  -32,
+  -84
+ ],
+ "niski_slupek_mur": [
+  -32,
+  -84
+ ],
+ "niski_slupek_tynk": [
+  -32,
+  -84
+ ],
+ "niski_slupek_zamek": [
+  -32,
+  -84
+ ],
+ "niski_tynk": [
+  -74,
+  -102
+ ],
+ "niski_tynk_w": [
+  -90,
+  -102
+ ],
+ "niski_zamek": [
+  -74,
+  -102
+ ],
+ "niski_zamek_w": [
+  -89,
+  -102
+ ],
+ "niskie_przejscie_boazeria": [
+  -75,
+  -102
+ ],
+ "niskie_przejscie_boazeria_w": [
+  -91,
+  -102
+ ],
+ "niskie_przejscie_kamien": [
+  -75,
+  -102
+ ],
+ "niskie_przejscie_kamien_w": [
+  -91,
+  -102
+ ],
+ "niskie_przejscie_karczma": [
+  -75,
+  -102
+ ],
+ "niskie_przejscie_karczma_w": [
+  -91,
+  -102
+ ],
+ "niskie_przejscie_krata": [
+  -76,
+  -102
+ ],
+ "niskie_przejscie_krata_w": [
+  -91,
+  -102
+ ],
+ "niskie_przejscie_mur": [
+  -75,
+  -102
+ ],
+ "niskie_przejscie_mur_w": [
+  -91,
+  -102
+ ],
+ "niskie_przejscie_tynk": [
+  -76,
+  -102
+ ],
+ "niskie_przejscie_tynk_w": [
+  -91,
+  -102
+ ],
+ "niskie_przejscie_zamek": [
+  -75,
+  -102
+ ],
+ "niskie_przejscie_zamek_w": [
+  -91,
+  -102
+ ],
+ "okienko_boazeria": [
+  -111,
+  -465
+ ],
+ "okienko_krata": [
+  -111,
+  -472
+ ],
+ "okno_boazeria": [
+  -74,
+  -465
+ ],
+ "okno_boazeria_w": [
+  -89,
+  -465
+ ],
+ "okno_kamien": [
+  -74,
+  -465
+ ],
+ "okno_kamien_w": [
+  -92,
+  -465
+ ],
+ "okno_karczma": [
+  -74,
+  -465
+ ],
+ "okno_karczma_w": [
+  -92,
+  -465
+ ],
+ "okno_krata": [
+  -74,
+  -472
+ ],
+ "okno_krata_w": [
+  -92,
+  -472
+ ],
+ "okno_mur": [
+  -74,
+  -465
+ ],
+ "okno_mur_w": [
+  -92,
+  -465
+ ],
+ "okno_tynk": [
+  -74,
+  -472
+ ],
+ "okno_tynk_w": [
+  -92,
+  -472
+ ],
+ "okno_zamek": [
+  -74,
+  -465
+ ],
+ "okno_zamek_w": [
+  -89,
+  -465
  ],
  "oltarz": [
   -214,
   -303
  ],
+ "otwor_drewno": [
+  -333,
+  -44
+ ],
+ "otwor_kamien": [
+  -333,
+  -44
+ ],
  "palenisko": [
   -143,
   -404
  ],
- "pokoj_dom": [
-  -546,
-  -364
+ "porecz": [
+  -95,
+  -146
  ],
- "pokoj_gildia": [
-  -1058,
-  -486
+ "porecz_dluga": [
+  -159,
+  -178
  ],
- "pokoj_karczma": [
-  -1058,
-  -454
+ "porecz_dluga_w": [
+  -159,
+  -178
  ],
- "pokoj_katedra": [
-  -1578,
-  -590
+ "porecz_w": [
+  -95,
+  -146
  ],
- "pokoj_kuznia": [
-  -802,
-  -429
+ "prycza": [
+  -147,
+  -118
  ],
- "pokoj_pokoik": [
-  -546,
-  -364
+ "prycza_w": [
+  -147,
+  -118
  ],
- "pokoj_ratusz": [
-  -1186,
-  -534
+ "przejscie_boazeria": [
+  -77,
+  -465
  ],
- "pokoj_warownia": [
-  -1186,
-  -518
+ "przejscie_boazeria_w": [
+  -89,
+  -465
+ ],
+ "przejscie_kamien": [
+  -77,
+  -465
+ ],
+ "przejscie_kamien_w": [
+  -92,
+  -465
+ ],
+ "przejscie_karczma": [
+  -77,
+  -465
+ ],
+ "przejscie_karczma_w": [
+  -92,
+  -465
+ ],
+ "przejscie_krata": [
+  -77,
+  -472
+ ],
+ "przejscie_krata_w": [
+  -92,
+  -472
+ ],
+ "przejscie_mur": [
+  -77,
+  -465
+ ],
+ "przejscie_mur_w": [
+  -92,
+  -465
+ ],
+ "przejscie_tynk": [
+  -77,
+  -472
+ ],
+ "przejscie_tynk_w": [
+  -92,
+  -472
+ ],
+ "przejscie_zamek": [
+  -77,
+  -465
+ ],
+ "przejscie_zamek_w": [
+  -89,
+  -465
+ ],
+ "pulpit": [
+  -44,
+  -144
  ],
  "regal": [
   -94,
   -244
  ],
- "schody": [
-  -225,
-  -324
+ "regal_butelki": [
+  -85,
+  -85
+ ],
+ "regal_butelki_w": [
+  -62,
+  -85
+ ],
+ "regal_w": [
+  -94,
+  -239
+ ],
+ "sadzawka": [
+  -228,
+  -175
+ ],
+ "schody_drewno": [
+  -390,
+  -370
+ ],
+ "schody_kamien": [
+  -390,
+  -370
+ ],
+ "skarb": [
+  -124,
+  -90
  ],
  "slup": [
   -66,
   -422
  ],
+ "slup_zamek": [
+  -86,
+  -451
+ ],
+ "slupek_boazeria": [
+  -32,
+  -448
+ ],
+ "slupek_kamien": [
+  -32,
+  -448
+ ],
+ "slupek_karczma": [
+  -32,
+  -448
+ ],
+ "slupek_krata": [
+  -32,
+  -448
+ ],
+ "slupek_mur": [
+  -32,
+  -448
+ ],
+ "slupek_tynk": [
+  -32,
+  -448
+ ],
+ "slupek_zamek": [
+  -32,
+  -448
+ ],
  "stojak_beczek": [
   -90,
   -148
+ ],
+ "stojak_beczek_w": [
+  -90,
+  -143
  ],
  "stol": [
   -118,
@@ -119,6 +723,14 @@
   -197,
   -167
  ],
+ "stol_dlugi_w": [
+  -194,
+  -162
+ ],
+ "stol_w": [
+  -118,
+  -128
+ ],
  "stolek": [
   -40,
   -67
@@ -127,21 +739,53 @@
   -52,
   -152
  ],
+ "szafa": [
+  -111,
+  -312
+ ],
+ "szafa_w": [
+  -111,
+  -312
+ ],
  "szafka": [
   -89,
   -132
  ],
- "tablica": [
-  -107,
-  -286
+ "szafka_nocna": [
+  -57,
+  -116
+ ],
+ "szafka_nocna_w": [
+  -56,
+  -116
+ ],
+ "szafka_w": [
+  -89,
+  -128
+ ],
+ "tablica_duza": [
+  -281,
+  -511
+ ],
+ "tablica_duza_w": [
+  -268,
+  -511
  ],
  "tron": [
   -143,
   -273
  ],
+ "tron_w": [
+  -143,
+  -268
+ ],
  "warsztat": [
   -115,
   -146
+ ],
+ "warsztat_w": [
+  -109,
+  -147
  ],
  "wegiel": [
   -96,
@@ -155,8 +799,20 @@
   -61,
   -250
  ],
+ "zbroja_w": [
+  -57,
+  -245
+ ],
  "zyrandol": [
   -99,
   -337
+ ],
+ "zywoplot": [
+  -88,
+  -86
+ ],
+ "zywoplot_w": [
+  -89,
+  -84
  ]
 }

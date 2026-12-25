@@ -29,7 +29,7 @@ def main(src):
         if name.startswith("runo_"): continue     # składa je runo.py
         info = json.load(open(meta))
         folder = ("tiles/buildings" if name in BUILDINGS else "tiles/props" if name in TOWN_PROPS
-                  else "interiors/rooms" if name.startswith("pokoj_") else "interiors/props")
+                  else "interiors/props")
         os.makedirs(os.path.join(ROOT, "assets", folder), exist_ok=True)
         shutil.copy(os.path.join(src, name + ".png"), os.path.join(ROOT, "assets", folder, name + ".png"))
         ox, oy = info["origin"]

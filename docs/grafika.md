@@ -20,6 +20,8 @@ ok. 20 min, lochy ok. 12 min. Renderuj w tle i przenoś częściami, `install.py
   Paczki (ponad 400 MB) nie leżą w repozytorium, linki są w pamięci projektu. `KIT` wskazuje folder z podfolderami `village`,
   `nature` i `props` z plikami glTF. Moduł ściany ma 2 m, czyli kafelek, a piętro 3 m. Dom to jedno wywołanie `house()`.
 - **Nasze bryły** (zamek, katedra, warownia, mury, baszty, port, cmentarze) są w `scenery.py` i `world.py`, w tym samym świetle.
+- **Wnętrza (`rooms.py`):** moduły ścian w siedmiu stylach (pełna, okno, przejście, niski skrawek), drzwi, schody, podłogi bez szwu
+  i dodatkowe meble. Końcówka `_w` to model odwrócony na wschód. Meble wspólne z miasteczkiem robi nadal `scenery.py`.
 - **Runo** (trawa, liście, kwiaty, kamyki): rendery `runo_*` składa `runo.py` w jeden atlas `assets/world/runo.png`.
 
 - **Ziemia:** `ground_textures.py` robi malowane tekstury (światło: `GOLDEN`), a łączy je shader w `scripts/world/world.gd`

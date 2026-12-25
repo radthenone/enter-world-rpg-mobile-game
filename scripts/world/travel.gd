@@ -11,15 +11,15 @@ static var place := "Popielny Rynek"
 static var return_position := Vector2.INF
 ## Miasto, w którym jest postać (także wewnątrz budynku).
 static var town := ""
-## Czy postać schodzi z pokoiku na górze z powrotem do karczmy.
-static var from_upstairs := false
+## Gdzie postać zaczyna we wnętrzu: puste to drzwi, "sen" to wynajęty pokój.
+static var arrive := ""
 
 
 static func enter(tree: SceneTree, room_name: String, display_name: String, back: Vector2) -> void:
 	room = room_name
 	place = display_name
 	return_position = back
-	from_upstairs = false
+	arrive = ""
 	_change(tree, INTERIOR)
 
 
@@ -32,15 +32,10 @@ static func change(tree: SceneTree, scene: String) -> void:
 	_change(tree, scene)
 
 
-## Z karczmy do wynajętego pokoju i z powrotem.
+## Z karczmy prosto do wynajętego pokoju na piętrze.
 static func upstairs(tree: SceneTree) -> void:
-	room = "pokoik"
-	_change(tree, INTERIOR)
-
-
-static func downstairs(tree: SceneTree) -> void:
 	room = "karczma"
-	from_upstairs = true
+	arrive = "sen"
 	_change(tree, INTERIOR)
 
 

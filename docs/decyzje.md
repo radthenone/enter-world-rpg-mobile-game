@@ -24,6 +24,9 @@
   Zamek zostaje jego: z kamienia, z bramą zamkową, ma się wyróżniać na tle miasta.
 - **Pory dnia (następny etap):** dzień, zmierzch i ciemna noc ze światłem ognisk, pochodni wojownika (w drugiej ręce) i kulki nad
   różdżką maga; nocą mieszkańcy idą do domów.
+- **Wnętrza (2026-12-25):** kamera jak na zewnątrz, każdy budynek inny, wchodzi się na piętra, w zamku komnaty, korytarze i ogród.
+  Pokoje niedostępne istnieją za drzwiami na klucz. Gildia ma okienka jak w banku (bez szyb) i bardzo dużą tablicę.
+  Zamki i pomieszczenia mają być pełne ludzi z dopasowanymi dialogami.
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
 - **Postacie:** zaakceptowane 2026-12-24. Rozbudowany kreator: najpierw płeć i rola, potem sylwetka, twarz, oczy, usta,
   włosy i kolory. Skromny ekwipunek na start (proste szaty lub ubranie, drewniana broń).
@@ -33,6 +36,7 @@
 - Godot 4.8, orientacja pozioma, 1280×720, renderer Compatibility, nazwa „Enter World”.
 - Rola to strój z kreatora; poziomy odblokowań skilli; kara za śmierć 10%.
 - Sen przyspiesza skille o 20% (dawniej Zryw). Czerwony dywan i plac ćwiczeń na dziedzińcach zamków.
+- Które drzwi są zamknięte i skąd jest klucz; komnata gościnna w zamku za 40 zł.
 - Ceny, nagrody, rangi gildii, działanie jedzenia i snu.
 - Nazwy i charakter miast, brak szybkiej podróży poza dorożką.
 - Głód tylko spowalnia; obóz tylko poza miastem.

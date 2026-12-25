@@ -28,9 +28,21 @@
 
 ## Wnętrza
 
-`scripts/world/interior.gd`, słownik `ROOMS`. Budynek bez własnego pokoju otwiera „dom”.
-Ściany i podłogi (`ROOMS` w `tools/blender/kit.py`) to obraz w `assets/interiors/rooms`, meble stoją osobno. Żyrandol wisi nad postaciami.
-Drzwi Popielnego Rynku: `scripts/town/doors.gd`.
+- **Plany** są w `scripts/world/floor_plans.gd`: piętra, pokoje (prostokąty z przeznaczeniem), przejścia, schody i klucze. Ten sam rodzaj
+  budynku ma kilka planów i kilka wystrojów (`PLANS`, `LOOKS`), przydzielanych po kolei według mapy, więc sąsiednie miasta się różnią.
+  Zamek ma krużganki wokół ogrodu, salę tronową, skarbiec, bibliotekę, kaplicę, kuchnię, zbrojownię i komnaty na piętrze.
+- **Umeblowanie i ludzie** zależą od przeznaczenia pokoju: jedna funkcja na rodzaj w `scripts/world/room_decor.gd` (`_kuchnia`, `_tron`…).
+  Losuje z ziarna budynku, omija drzwi i schody. Kwestie postaci: `scripts/npc/indoor_lines.gd`, według roli.
+- **Składanie:** `scripts/world/interior.gd` buduje piętro z modułów (`assets/interiors/walls`, `floors`, `props`). Kamera jest taka jak na
+  zewnątrz. Ściana albo wysoki mebel, które zasłoniłyby pokój gracza, znikają do niskiego skrawka. Inne pokoje są przyciemnione.
+- **Przejścia:** drzwi (`room_door.gd`) otwierają się same. Zamknięte mają kłódkę i mówią, skąd wziąć klucz (`FloorPlans.KEYS`),
+  a decyduje `Adventure.opens()`: pokój w karczmie po opłaceniu nocy, archiwum gildii od drugiej rangi, komnata gościnna za klucz
+  od szambelana (40 zł). Do reszty kluczy jeszcze nie ma. Schodami wchodzi się pieszo, w połowie biegu zmienia się piętro.
+- **Gildia:** okienka to przejścia rodzaju `okienko` w ścianie kantoru, a miejsce tablicy podaje `board` w planie. Miejsca rozmowy
+  „Okienko”, „Tablica zleceń” i „Mistrz gildii” otwierają na razie to samo `GuildMenu`.
+- Po zmianie planów lub mebli puść `godot --headless --path . -s tools/check_interiors.gd`: sprawdza wszystkie budynki,
+  czy da się dojść do każdego pokoju i miejsca rozmowy.
+- Drzwi budynków Popielnego Rynku: `scripts/town/doors.gd`.
 
 ## Mieszkańcy i pojazdy (`scripts/npc/`)
 

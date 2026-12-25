@@ -586,60 +586,6 @@ def rug(w, d, color):
     box((0, 0, 0.016), (w - 0.26, d - 0.26, 0.012), cloth(color))
 
 # ---------- wnętrza ----------
-def room(w, d, wall_mat, floor_color, windows, extra=None, H=2.1, win=(0.8, 0.36, 0.62), stained=False):
-    """Podłoga i dwie tylne ściany. Punkt (0,0) to tylny (północny) róg pokoju."""
-    r = random.Random(w * 10 + d)
-    if floor_color:
-        n = int(w / 0.25)
-        for i in range(n):
-            y = 0.0
-            while y < d:
-                ln = min(d - y, r.uniform(0.7, 1.6))
-                box(P(i * w / n + w / n / 2, y + ln / 2, -0.05), (w / n - 0.012, ln - 0.012, 0.1), plank(r.choice([floor_color, shade(floor_color, 0.82), shade(floor_color, 1.14)])), bevel=0.006)
-                y += ln
-    else:
-        box(P(w / 2, d / 2, -0.09), (w, d, 0.1), material("#1c191c", 0.9))
-        for i in range(w * 2):
-            for j in range(d * 2):
-                box(P((i + 0.5) / 2, (j + 0.5) / 2, -0.04), (0.47, 0.47, 0.08), rock(r.choice(["#5c5862", "#6a656c", "#504c56"])), bevel=0.02)
-    box(P(w / 2 - 0.12, -0.12, H / 2 - 0.1), (w + 0.24, 0.24, H), wall_mat, bevel=0.01)
-    box(P(-0.12, d / 2, H / 2 - 0.1), (0.24, d, H), wall_mat, bevel=0.01)
-    t = wood("#32221a")
-    for x in range(0, w + 1, 1):
-        beam(P(min(x, w - 0.05) + 0.03, 0.03, 0), P(min(x, w - 0.05) + 0.03, 0.03, H - 0.1), 0.09, t)
-    for y in range(1, d + 1):
-        beam(P(0.03, min(y, d - 0.04), 0), P(0.03, min(y, d - 0.04), H - 0.1), 0.09, t)
-    beam(P(0, 0.03, H - 0.16), P(w, 0.03, H - 0.16), 0.11, t); beam(P(0.03, 0, H - 0.16), P(0.03, d, H - 0.16), 0.11, t)
-    for side, u in windows:
-        if side == "n":
-            f = Face("l", 0, -1, w, 0)
-        else:
-            f = Face("r", -1, 0, 0, d)
-        z, ww, wh = win
-        if stained:      # witraż: kolorowe, świecące szybki w ostrym łuku
-            f.arch(u, z - 0.06, ww + 0.14, wh + 0.14, rock(), 0.012)
-            f.arch(u, z, ww, wh, material("#141018", 0.3), 0.02)
-            for i in range(3):
-                for j in range(int(wh / 0.2) - 1):
-                    c = r.choice(["#b0202c", "#2a50a8", "#c89028", "#2c7a50", "#6a2c8a"])
-                    f.box(u - ww / 3 + i * ww / 3, z + 0.12 + j * 0.2, ww / 3 - 0.035, 0.165, 0.01, emission(c, 1.1), 0.03, 0.0)
-        else:
-            f.window(u, z, ww, wh, False, lit=False)
-    if extra: extra(w, d)
-    # próg i wycieraczka przy wyjściu
-    box(P(w / 2, d - 0.16, 0.012), (0.9, 0.3, 0.02), cloth("#4a1c1c"))
-    box(P(w / 2, d + 0.03, 0.0), (1.1, 0.1, 0.06), rock(), bevel=0.01)
-
-def banners(w, d):
-    for x in (1.2, w - 1.2):
-        box(P(x, 0.04, 1.2), (0.5, 0.03, 1.15), cloth("#6e1a20")); beam(P(x - .32, 0.06, 1.8), P(x + .32, 0.06, 1.8), 0.05, iron())
-        box(P(x, 0.065, 1.35), (0.18, 0.02, 0.18), gold(), (0, math.pi / 4, 0))
-
-def trophies(w, d):
-    box(P(w - 1.0, 0.08, 1.35), (0.9, 0.16, 0.06), plank()); 
-    for i in range(4):
-        tube(P(w - 1.3 + i * .2, 0.09, 1.38), P(w - 1.3 + i * .2, 0.09, 1.55), 0.05, 0.035, material(["#3a5a48", "#6a3a20", "#2a3a5a", "#5a1c20"][i], 0.2), 10)
-
 
 # ---------- duże wnętrza ----------
 def pillar(h=3.0):
@@ -653,14 +599,6 @@ def post():
     for a in (-0.35, 0.35): beam((0, 0, 2.0), (a, 0, 2.45), 0.09, wood("#3a281d"))
     box((0.0, -0.1, 1.5), (0.08, 0.08, 0.18), emission("#ffb040", 2.6))
 
-def stairs():
-    """Schody na piętro, wznoszą się wzdłuż ściany północnej."""
-    for i in range(9):
-        x = -1.1 + i * 0.27; h = (i + 1) * 0.22
-        box(P(x, 0, h - 0.04), (0.3, 0.8, 0.08), plank("#5a402e"), bevel=0.01)
-        box(P(x, -0.02, (h - 0.08) / 2), (0.27, 0.74, max(0.02, h - 0.08)), wood("#3a281d"), bevel=0.01)
-        if i % 2 == 0: beam(P(x, 0.38, h), P(x, 0.38, h + 0.55), 0.05, wood())
-    beam(P(-1.1, 0.38, 0.77), P(1.06, 0.38, 2.53), 0.07, plank())
 
 def altar():
     box(P(0, 0, 0.07), (2.0, 1.0, 0.14), rock("#55525a"), bevel=0.02)
@@ -724,84 +662,8 @@ def kitchen():
         beam(P(x, -0.18, 1.65), P(x, -0.18, 1.45), 0.01, iron())
         ball(P(x, -0.18, 1.3), 0.09, cloth("#7a3a2a"), 2, scale=(1, 1, 1.6))
 
-def sconce_banner(f, u, z, color):
-    f.box(u, z, 0.5, 1.3, 0.025, cloth(color), 0.06)
-    f.box(u, z + 0.68, 0.64, 0.05, 0.05, iron(), 0.07)
-    f.box(u, z + 0.15, 0.2, 0.2, 0.02, gold(), 0.09)
-
-def wall_torch(f, u, z=1.45):
-    f.box(u, z - 0.14, 0.07, 0.28, 0.07, iron(), 0.06)
-    ball(f.p(u, z + 0.1, 0.12), 0.08, emission("#ff8a20", 6), 1, scale=(1, 1, 1.8))
-
 def walls_of(w, d):
     return Face("l", 0, -1, w, 0), Face("r", -1, 0, 0, d)
-
-def deco_hall(banner_color, north, west):
-    def extra(w, d):
-        n, we = walls_of(w, d)
-        for u in north: sconce_banner(n, u, 1.6, banner_color)
-        for u in west: sconce_banner(we, u, 1.6, banner_color)
-        for u in (0.5, w - 0.5): wall_torch(n, u)
-        for u in (d * 0.5, d - 0.6): wall_torch(we, u)
-    return extra
-
-def deco_tavern(w, d):
-    n, we = walls_of(w, d)
-    n.box(2.4, 1.6, 2.6, 0.07, 0.24, plank(), 0.1); n.box(2.4, 2.05, 2.6, 0.07, 0.24, plank(), 0.1)
-    r = random.Random(41)
-    for z in (1.64, 2.09):
-        for i in range(12):
-            u = 1.25 + i * 0.21
-            tube(n.p(u, z, 0.1), n.p(u, z + r.uniform(.14, .26), 0.1), 0.055, 0.03, material(r.choice(["#3a5a48", "#6a3a20", "#2a3a5a", "#5a1c20"]), 0.2), 10)
-    for u in (4.6, d - 1.0): wall_torch(we, u)
-    for u in (4.2, 8.3): wall_torch(n, u)
-    for u in (2.2, 3.0):     # poroże nad oknami
-        for k in (-1, 1):
-            beam(we.p(u, 1.95, 0.05), we.p(u + k * 0.3, 2.25, 0.15), 0.035, material("#b0a080", 0.6))
-            beam(we.p(u + k * 0.18, 2.13, 0.1), we.p(u + k * 0.14, 2.35, 0.14), 0.025, material("#b0a080", 0.6))
-
-def deco_forge(w, d):
-    n, we = walls_of(w, d)
-    for f, u0 in ((n, 3.9), (we, 0.6)):
-        f.box(u0 + 0.6, 1.55, 1.5, 0.08, 0.08, wood(), 0.06)
-        for i in range(6):
-            u = u0 + i * 0.24
-            f.box(u, 1.3, 0.035, 0.45, 0.04, iron(), 0.11)
-            f.box(u, 1.05 + (i % 2) * 0.04, 0.14 if i % 3 else 0.09, 0.09, 0.05, iron(), 0.12)
-    wall_torch(n, 6.4); wall_torch(we, 4.6)
-
-def notice_board():
-    """Tablica zleceń gildii."""
-    for x in (-0.55, 0.55): box(P(x, 0, 0.75), (0.08, 0.08, 1.5), wood(), bevel=0.01)
-    box(P(0, 0.02, 0.95), (1.1, 0.05, 0.8), plank("#5a4030"), bevel=0.01)
-    box(P(0, 0.02, 1.42), (1.3, 0.16, 0.07), wood("#3a281d"), bevel=0.015)
-    r = random.Random(17)
-    for i in range(9):
-        x, z = -0.4 + (i % 4) * 0.26 + r.uniform(-.03, .03), 0.75 + (i // 4) * 0.2 + r.uniform(-.03, .03)
-        box(P(x, 0.055, z), (r.uniform(.14, .2), 0.006, r.uniform(.15, .22)), cloth(r.choice(["#c8b88e", "#b8a67c", "#d2c6a4"])), (0, r.uniform(-.12, .12), 0))
-        ball(P(x, 0.065, z + 0.07), 0.014, cloth("#8a1e22"), 1)
-
-def deco_guild(w, d):
-    n, we = walls_of(w, d)
-    for u in (4.5, 5.6): sconce_banner(n, u, 1.7, "#1e3a3a")
-    for u in (2.0, 5.8): sconce_banner(we, u, 1.6, "#1e3a3a")
-    n.box(5.05, 1.75, 0.5, 0.6, 0.05, gold(), 0.07); n.box(5.05, 1.75, 0.38, 0.46, 0.05, cloth("#5a1e22"), 0.09)
-    for u in (2.6, 8.5): wall_torch(n, u)
-    for u in (4.0, 7.4): wall_torch(we, u)
-
-ROOMS = {
-    "pokoj_gildia": lambda: room(9, 8, plaster("#6f6658"), "#3e2a1c", [("w", 0.9), ("w", 4.9)], deco_guild, H=2.9, win=(0.9, 0.5, 1.0)),
-    "pokoj_pokoik": lambda: room(4, 4, plaster("#7d6650"), "#4c3424", [("n", 1.1), ("w", 3.0)]),
-    "pokoj_dom": lambda: room(4, 4, plaster("#8a7c68"), "#4c3424", [("n", 3.2), ("w", 2.4)]),
-    "pokoj_karczma": lambda: room(9, 8, plaster("#86684c"), "#46301f", [("n", 6.9), ("n", 8.3), ("w", 1.2), ("w", 3.9), ("w", 5.9)], deco_tavern, H=2.7, win=(0.9, 0.46, 0.8)),
-    "pokoj_kuznia": lambda: room(7, 6, stone("#514c54"), None, [("w", 3.2)], deco_forge, H=2.5),
-    "pokoj_ratusz": lambda: room(10, 9, stone("#5b5962"), None, [("n", 2.0), ("n", 8.0), ("w", 1.6), ("w", 4.5), ("w", 7.4)],
-                                 deco_hall("#6e1a20", (3.5, 6.5), (3.0, 6.0)), H=3.2, win=(0.8, 0.55, 1.5)),
-    "pokoj_katedra": lambda: room(10, 12, stone("#56545f"), None, [("n", 2.0), ("n", 5.0), ("n", 8.0), ("w", 2.0), ("w", 4.6), ("w", 7.2), ("w", 9.8)],
-                                  None, H=3.6, win=(0.7, 0.7, 2.1), stained=True),
-    "pokoj_warownia": lambda: room(9, 9, stone("#4e4a50"), None, [("w", 2.4), ("w", 6.4)],
-                                   deco_hall("#22304e", (1.8, 4.5, 7.2), (4.4,)), H=3.1, win=(1.1, 0.3, 0.9)),
-}
 
 BUILD = {
     "dom_czerwony": lambda: house(3, 3, "x", "#57262a", "#97866e", "l", 3),
@@ -822,29 +684,27 @@ BUILD = {
     "lozko": bed, "stol": lambda: table(), "stol_dlugi": lambda: table(2.2, 0.7), "stolek": stool, "regal": shelf,
     "kufer": chest, "kominek": fireplace, "lada": counter, "stojak_beczek": rack, "palenisko": forge,
     "bron": weapons, "kowadlo": lambda: anvil(0, 0), "swiecznik": candelabra,
-    "dywan": lambda: rug(1.8, 1.3, "#5a1e22"), "chodnik": lambda: rug(1.1, 3.6, "#4a1a30"),
-    "chodnik_dlugi": lambda: rug(1.2, 7.4, "#5a1620"), "filar": lambda: pillar(3.0), "slup": post, "schody": stairs,
-    "oltarz": altar, "lawa": pew, "tron": throne, "zbroja": armor_stand, "koryto": trough, "wegiel": coal, "kuchnia": kitchen, "tablica": notice_board,
+    "dywan": lambda: rug(1.8, 1.3, "#5a1e22"),
+    "filar": lambda: pillar(3.0), "slup": post,
+    "oltarz": altar, "lawa": pew, "tron": throne, "zbroja": armor_stand, "koryto": trough, "wegiel": coal, "kuchnia": kitchen,
 }
-BUILD.update(ROOMS)
 
 FURNITURE = ["lozko", "stol", "stol_dlugi", "stolek", "regal", "kufer", "kominek", "lada", "stojak_beczek", "palenisko", "bron", "kowadlo",
-             "swiecznik", "dywan", "chodnik", "chodnik_dlugi", "filar", "slup", "schody", "oltarz", "lawa", "tron", "zbroja", "koryto", "wegiel", "kuchnia", "tablica", "szafka", "zyrandol", "krzeslo", "warsztat"]
+             "swiecznik", "dywan", "filar", "slup", "oltarz", "lawa", "tron", "zbroja", "koryto", "wegiel", "kuchnia", "szafka", "zyrandol", "krzeslo", "warsztat"]
 SNOWY = ["sosna_snieg", "sosna_snieg_2"]
 
 def render(name, out):
-    reset(24 if name in ROOMS or name in ("karczma", "ratusz", "kuznia") or name.startswith("dom_") else 16)
+    reset(24 if name in ("karczma", "ratusz", "kuznia") or name.startswith("dom_") else 16)
     BUILD[name]()
     s = bpy.context.scene
-    interior = name in ROOMS
-    lights(2.3 if interior else 3.3, 0.9 if interior else 0.7)
+    lights(3.3, 0.7)
     cam = bpy.data.cameras.new("c"); cam.type = "ORTHO"
     co = bpy.data.objects.new("c", cam); s.collection.objects.link(co); s.camera = co
     co.rotation_euler = (math.radians(60), 0, math.radians(45))
     bpy.context.view_layer.update()
     R = co.rotation_euler.to_matrix(); Ri = R.transposed()
     pts = [Ri @ (o.matrix_world @ v.co) for o in s.collection.objects if o.type == "MESH" for v in o.data.vertices]
-    ground = None if interior or name in ("dywan", "chodnik", "chodnik_dlugi", "dywan_dwor", "zyrandol") else box((0, 0, -0.02), (60, 60, 0.04), material("#808080"))     # zbiera cień
+    ground = None if name in ("dywan", "dywan_dwor", "zyrandol") else box((0, 0, -0.02), (60, 60, 0.04), material("#808080"))     # zbiera cień
     pad = 0.06
     minx = min(p.x for p in pts) - pad; maxx = max(p.x for p in pts) + pad
     miny = min(p.y for p in pts) - pad; maxy = max(p.y for p in pts) + pad
@@ -857,7 +717,7 @@ def render(name, out):
     cam.sensor_fit = "HORIZONTAL" if W >= H else "VERTICAL"
     cam.ortho_scale = max(W, H) / PPU
     co.location = R @ Vector(((minx + maxx) / 2, (miny + maxy) / 2, 30))
-    golden(os.path.join(out, name + ".png"), ground, interior or name in FURNITURE, name in SNOWY,
+    golden(os.path.join(out, name + ".png"), ground, name in FURNITURE, name in SNOWY,
            0.4 if name.startswith(("drzewo", "sosna")) else 0.62)      # w lesie cienie nakładają się na siebie
     # piksel, w który rzutuje się punkt (0,0,0)
     json.dump({"origin": [-minx * PPU, maxy * PPU], "size": [W, H]}, open(os.path.join(out, name + ".json"), "w"))
