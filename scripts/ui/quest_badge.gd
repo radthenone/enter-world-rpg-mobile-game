@@ -17,6 +17,8 @@ static func make(giver: Dictionary, height := 78.0) -> QuestBadge:
 	result.position.y = -height
 	# nad sąsiednimi postaciami i meblami w tym samym pokoju
 	result.z_index = 1
+	# czytelne także w nocy
+	result.material = Fx.unshaded(false)
 	result.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return result
 

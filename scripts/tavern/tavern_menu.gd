@@ -33,8 +33,12 @@ static func open(hud: TalkHud) -> void:
 							panel.note = "Karczmarz: Zapakowane. Nie zgłodniejesz w trasie."])
 		rows.append(["Zapisz grę", "Po ponownym uruchomieniu zaczniesz w tej karczmie", "Zapisz", true, func() -> void:
 			panel.note = "Gra zapisana." if SavePoint.save("karczma", Travel.return_position) else "Nie udało się zapisać gry."])
+		if DayTime.is_day():
+			rows.append(["Posiedź do wieczora", "Czas minie do zmierzchu, a w oknach zapalą się światła", "Czekaj", true, func() -> void:
+				panel.close()
+				hud.blink(DayTime.wait_for_evening)])
 		var nights := state.nights(tavern)
-		rows.append(["Pokój na noc", "Opłacone noce: %d. Sen daje wypoczynek: skille odnawiają się o jedną piątą szybciej" % nights,
+		rows.append(["Pokój na noc", "Opłacone noce: %d. Śpisz do rana. Sen daje wypoczynek: skille odnawiają się o jedną piątą szybciej" % nights,
 				"%d zł" % Adventure.NIGHT_PRICE, state.gold >= Adventure.NIGHT_PRICE,
 				func() -> void:
 					if state.rent(tavern):

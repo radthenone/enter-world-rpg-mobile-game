@@ -56,7 +56,7 @@ var _here := ""
 var _moving := false
 var _seen := {}
 var _curtain := ColorRect.new()
-
+var _tone := CanvasModulate.new()
 
 
 func _ready() -> void:
@@ -74,9 +74,8 @@ func _ready() -> void:
 	_plan = FloorPlans.pick(room, Travel.place, Travel.return_position)
 	_offsets = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interiors/offsets.json"))
 	RenderingServer.set_default_clear_color(Color(0.03, 0.025, 0.035))
-	var night := CanvasModulate.new()
-	night.color = Color(1.0, 0.96, 0.93)
-	add_child(night)
+	add_child(_tone)
+	_dim()
 	_player = PLAYER.instantiate()
 	add_child(_player)
 	_player.lamp.ambient = [Color(0.9, 0.85, 1.0), 0.24, 1.3]
@@ -106,7 +105,13 @@ func _place_player(cell: Vector2) -> void:
 	_update_place(true)
 
 
+## Wieczorem w izbach robi się ciemniej, a świece i kominki widać mocniej.
+func _dim() -> void:
+	_tone.color = Color(1.0, 0.96, 0.93).lerp(Color(0.54, 0.50, 0.64), DayTime.night())
+
+
 func _physics_process(_delta: float) -> void:
+	_dim()
 	if _moving:
 		return
 	_update_place(false)
@@ -761,6 +766,7 @@ func _sleep(hud: TalkHud) -> void:
 		return
 	hud.blink(func() -> void:
 		Adventure.current().sleep(Travel.place)
+		DayTime.sleep()
 		hud.player.fighter.revive()
 		SavePoint.save("karczma", Travel.return_position)
 		hud.say("Poranek", "Wypoczęty i zdrowy! Przez 15 minut skille odnawiają się o jedną piątą szybciej. Gra zapisana."))

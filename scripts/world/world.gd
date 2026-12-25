@@ -65,6 +65,7 @@ const LIGHTS := {
 	"warownia": [Vector2(-60, 70), LAMP, 0.7, 2.0, false], "katedra": [Vector2(-70, 70), Color(0.75, 0.6, 1.0), 0.9, 2.4, false],
 	"latarnia_morska": [Vector2(0, -235), LAMP, 1.6, 3.4, true], "kopalnia": [Vector2(-20, 20), FIRE, 0.9, 1.2, true],
 	"pomnik": [Vector2(0, 0), FIRE, 0.9, 1.0, true], "ognisko": [Vector2(0, -12), FIRE, 1.6, 1.8, true],
+	"stragan_niebieski": [Vector2(0, -20), LAMP, 0.8, 1.2, true], "stragan_czerwony": [Vector2(0, -20), LAMP, 0.8, 1.2, true],
 	"krypta": [Vector2(50, 20), Color(0.4, 0.9, 0.65), 0.6, 0.9, false], "menhir_1": [Vector2(-10, -30), RUNE, 0.55, 0.7, false],
 }
 
@@ -244,6 +245,8 @@ func _prepare_ground() -> void:
 func _ground(key: Vector2i) -> TileMapLayer:
 	var ground := TileMapLayer.new()
 	ground.z_index = -2
+	# mniejsze płaty, bo jeden płat przyjmuje najwyżej 16 świateł
+	ground.rendering_quadrant_size = 5
 	ground.position = Vector2(-64, 0)
 	ground.scale = Vector2(0.5, 0.5)
 	ground.tile_set = _tiles
@@ -457,6 +460,11 @@ func _build(key: Vector2i) -> void:
 			var lamp := Atmosphere.light(chunk, spot + light[0], light[1], light[2], light[3])
 			if light[4]:
 				lamp.add_to_group(&"flame")
+		NightGlow.attach(sprite, name_)
+		if name_ == "ognisko":
+			var fire := Flame.new()
+			fire.position = spot
+			chunk.add_child(fire)
 	chunk.add_child(walls)
 	add_child(chunk)
 	_loaded[key] = chunk

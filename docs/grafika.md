@@ -7,7 +7,7 @@ Repozytorium jest publiczne: tylko własne zasoby (MIT) albo z licencją pozwala
 **Malowana złota godzina:** ciepłe słońce z lewej, chłodny fioletowy cień, plamy farby, delikatny kontur, bez połysku.
 Blender liczy tylko warstwy (kolor, słońce, normalne, głębia), a obraz składa z nich `golden()` w `tools/blender/common.py`.
 Tam zmienia się kolory światła dla całego świata. Cień leży w tym samym pliku pod rysunkiem. Szyby i lampy są w dzień zgaszone,
-blask w mroku dodaje gra. Kolory naszych modeli są w skryptach z mrocznej palety, na dzienne zamienia je `day()`.
+a nocny blask to osobne obrazki z `glow.py`. Kolory naszych modeli są w skryptach z mrocznej palety, na dzienne zamienia je `day()`.
 Lochy mają osobny, ponury rysunek (`dungeon.py`): mroczna paleta bez zamiany na dzienną, szare niebo i kontur (`common.DRAWN = True`).
 Każda kraina ma ściany, bramy, podłogę i własne rekwizyty. Można wyrenderować tylko wybrane nazwy, `--install` podmienia to, co znajdzie.
 
@@ -25,6 +25,8 @@ ok. 20 min, lochy ok. 6 min. Renderuj w tle i przenoś częściami, `install.py`
   i dodatkowe meble. Końcówka `_w` to model odwrócony na wschód. Meble wspólne z miasteczkiem robi nadal `scenery.py`.
 - **Runo** (trawa, liście, kwiaty, kamyki): rendery `runo_*` składa `runo.py` w jeden atlas `assets/world/runo.png`.
 
+- **Nocny blask (`glow.py`):** z modeli budynków robi maski szyb i ognia, a z gotowych rysunków odblask na ścianach (`assets/glow`).
+  Po zmianie budynku puść go od nowa dla tej nazwy. Nowy budynek dopisz do `NAMES`.
 - **Ziemia:** `ground_textures.py` robi malowane tekstury (światło: `GOLDEN`), a łączy je shader w `scripts/world/world.gd`
   według mapy rodzajów ziemi (piksel na kafelek, `_draw_kinds`). Stąd miękkie brzegi, pobocza i koleiny. Kafelki z `ground.py`
   dają już tylko kształt i kolizję wody.

@@ -38,6 +38,8 @@
   jest ich zawsze więcej, niż wymaga misja, i mają tam otwartą przestrzeń do walki, a nie gęsty las.
 - **Kupcy i misje (2026-12-25):** w miastach mają być kupcy i sprzedawcy. Więcej misji, także w zamkach i pomieszczeniach, z dopasowanymi
   dialogami. Każda misja zaznacza jeden lub kilka znaczników, a strzałka wewnątrz obręczy mapki pokazuje kierunek.
+- **Pory dnia (2026-12-25):** jasny dzień „złotej godziny” ze zgaszonymi ogniskami, potem mroczny zmierzch i pełna noc ze światłem okien,
+  latarni i ognisk. Cmentarze i lochy zawsze ciemne. Mieszkańcy mają nocą iść spać (następny etap).
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
 - **Postacie:** zaakceptowane 2026-12-24. Rozbudowany kreator: najpierw płeć i rola, potem sylwetka, twarz, oczy, usta,
   włosy i kolory. Skromny ekwipunek na start (proste szaty lub ubranie, drewniana broń).
@@ -46,6 +48,7 @@
 
 - Godot 4.8, orientacja pozioma, 1280×720, renderer Compatibility, nazwa „Enter World”.
 - Światło zapala się samo po ciemku; łotrzyk też ma pochodnię; tarcza przy pochodni jest na plecach.
+- Doba trwa 20 minut, sen kończy się o 7:00, u karczmarza i w obozie można poczekać do wieczora.
 - Rola to strój z kreatora; poziomy odblokowań skilli; kara za śmierć 10%.
 - Sen przyspiesza skille o 20% (dawniej Zryw). Czerwony dywan i plac ćwiczeń na dziedzińcach zamków.
 - Które drzwi są zamknięte i skąd jest klucz; komnata gościnna w zamku za 40 zł.

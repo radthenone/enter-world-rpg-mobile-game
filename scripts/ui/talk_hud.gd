@@ -71,6 +71,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_state.tick(delta)
+	DayTime.tick(delta)
 	_unsaved += delta
 	if _unsaved > 20.0:
 		_unsaved = 0.0

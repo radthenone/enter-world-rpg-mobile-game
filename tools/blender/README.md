@@ -10,6 +10,8 @@ export KIT=/tmp/kit                                        # modele Quaternius: 
 /tmp/bl/bin/python tools/blender/runo.py /tmp/sc            # atlas trawy, kwiatów i kamyków
 /tmp/bl/bin/python tools/blender/world.py /tmp/wr           # miasta i rekwizyty dużej mapy
 /tmp/bl/bin/python tools/blender/world.py --install /tmp/wr # kopiuje je do assets/world
+/tmp/bl/bin/python tools/blender/glow.py /tmp/gl            # nocne szyby budynków (po scenery.py i world.py)
+/tmp/bl/bin/python tools/blender/glow.py --install /tmp/gl  # składa je z rysunkami w assets/glow
 /tmp/bl/bin/python tools/blender/ground.py assets/tiles/podloze.png        # maska dróg i wody
 /tmp/bl/bin/python tools/blender/ground_textures.py assets/tiles/ground    # malowana trawa, bruk, droga, woda, pole
 /tmp/bl/bin/python tools/blender/camp.py /tmp/camp                # śpiwory, kociołek i kłoda

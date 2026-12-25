@@ -51,6 +51,8 @@ static func prop(name_: String) -> Node2D:
 	var half: Vector2 = SIZE.get(name_, Vector2.ZERO)
 	var result: Node2D = StaticBody2D.new() if half != Vector2.ZERO else Node2D.new()
 	result.add_child(sprite(name_))
+	if name_ == "ognisko":
+		result.add_child(Flame.new(true))
 	if half != Vector2.ZERO:
 		result.add_child(World._collision(World._box(Vector2.ZERO, half)))
 	if LIGHTS.has(name_):

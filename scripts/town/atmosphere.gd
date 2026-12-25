@@ -1,11 +1,11 @@
 class_name Atmosphere
 extends Node2D
-## Nastrój świata: słoneczny dzień złotej godziny z lekko przyciemnionymi brzegami, a na cmentarzach i bagnach mrok, w którym świecą lampy i lata żar.
+## Nastrój świata: pory dnia (DayTime), a na cmentarzach i bagnach mrok o każdej porze. Po ciemku świecą okna, lampy i ogniska.
 
-const DAY := Color(1.0, 1.0, 1.0)
 ## Rysunki budynków są jasne, więc światła z opisów osłabiamy.
 const GLOW := 0.6
-const NIGHT := Color(0.50, 0.52, 0.80)
+## Mrok złych miejsc w dzień; nocą są tak ciemne jak reszta świata.
+const GLOOM := Color(0.50, 0.52, 0.80)
 const FIRE := Color(1.0, 0.55, 0.22)
 const LAMP := Color(1.0, 0.7, 0.38)
 
@@ -20,21 +20,26 @@ void fragment() {
 
 static var _light_texture: GradientTexture2D
 
-## Ile mroku jest wokół gracza: 0 dzień, 1 noc. Od tego zależy siła wszystkich świateł.
+## Ile mroku jest wokół gracza: 0 dzień, 1 noc lub złe miejsce. Od tego zależy siła wszystkich świateł.
 static var dark := 1.0
 
 var _time := 0.0
 var _sky := CanvasModulate.new()
 var _edges: ColorRect
+var _gloomy := 0.0
+var _is_night := false
 
 
 func _ready() -> void:
-	dark = _gloom()
+	_gloomy = _gloom()
+	dark = maxf(_gloomy, DayTime.night())
 	($"../Player" as Player).lamp.dark = dark
+	($"../Town/Ground" as TileMapLayer).rendering_quadrant_size = 5
 	add_child(_sky)
 	for prop in $"../Town/Props".get_children():
 		if prop.name.begins_with("Latarnia"):
-			light(self, prop.global_position + Vector2(0, -98), LAMP, 0.65, 1.5).add_to_group(&"flame")
+			light(self, prop.global_position + Vector2(0, -98), LAMP, 1.1, 1.5).add_to_group(&"flame")
+			NightGlow.attach(prop.find_children("*", "Sprite2D", true, false)[0], "latarnia")
 	for building in $"../Town/Buildings".get_children():
 		var forge: bool = building.name == "Kuznia"
 		var offset := Vector2(-134, 30) if forge else Vector2(0, 40)
@@ -42,6 +47,8 @@ func _ready() -> void:
 				1.5 if forge else 0.55, 1.3 if forge else 1.5)
 		if forge:
 			glow.add_to_group(&"flame")
+		var sprite: Sprite2D = building.get_node(^"Sprite")
+		NightGlow.attach(sprite, sprite.texture.resource_path.get_file().get_basename())
 	_add_embers.call_deferred()
 	_add_vignette()
 
@@ -53,9 +60,11 @@ func _gloom() -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
-	dark = move_toward(dark, _gloom(), delta * 0.5)
+	_gloomy = move_toward(_gloomy, _gloom(), delta * 0.5)
+	dark = move_toward(dark, maxf(_gloomy, DayTime.night()), delta * 0.5)
 	($"../Player" as Player).lamp.dark = dark
-	_sky.color = DAY.lerp(NIGHT, dark)
+	_sky.color = DayTime.sky().lerp(GLOOM.lerp(DayTime.NIGHT, DayTime.night()), _gloomy)
+	NightGlow.update(get_tree(), dark)
 	(_edges.material as ShaderMaterial).set_shader_parameter(&"strength", lerpf(0.34, 0.8, dark))
 	flicker(get_tree(), _time)
 
@@ -106,7 +115,7 @@ static func light_texture() -> GradientTexture2D:
 	return texture
 
 
-## W mroku iskry, w dzień płatki kwiatów, w górach śnieg.
+## W mroku iskry, nocą świetliki, w dzień płatki kwiatów, w górach śnieg.
 func _add_embers() -> void:
 	var embers := CPUParticles2D.new()
 	embers.amount = 70
@@ -127,15 +136,24 @@ func _add_embers() -> void:
 	var world: World = $"../World"
 	world.place_changed.connect(func(_place: String) -> void: _set_weather(embers, world.is_snowy()))
 	_set_weather(embers, world.is_snowy())
+	var timer := Timer.new()
+	timer.wait_time = 1.0
+	timer.autostart = true
+	timer.timeout.connect(func() -> void:
+		if _is_night != (DayTime.night() > 0.5):
+			_is_night = not _is_night
+			_set_weather(embers, world.is_snowy()))
+	add_child(timer)
 
 
 func _set_weather(embers: CPUParticles2D, snowy: bool) -> void:
 	var night := _gloom() > 0.4 and not snowy
-	embers.color = Color(1.0, 0.5, 0.2, 0.8) if night else Color(1, 1, 1, 0.9) if snowy else Color(1.0, 0.78, 0.86, 0.85)
+	var flies := _is_night and not night and not snowy
+	embers.color = Color(1.0, 0.5, 0.2, 0.8) if night else Color(0.86, 1.0, 0.45, 0.8) if flies else Color(1, 1, 1, 0.9) if snowy else Color(1.0, 0.78, 0.86, 0.85)
 	embers.amount = 70 if night or snowy else 18
-	embers.direction = Vector2(0.3, -1) if night else Vector2(-0.4, 1)
-	embers.initial_velocity_min = 8.0 if night else 25.0
-	embers.initial_velocity_max = 30.0 if night else 60.0
+	embers.direction = Vector2(0.3, -1) if night or flies else Vector2(-0.4, 1)
+	embers.initial_velocity_min = 8.0 if night or flies else 25.0
+	embers.initial_velocity_max = 30.0 if night or flies else 60.0
 
 
 func _add_vignette() -> void:

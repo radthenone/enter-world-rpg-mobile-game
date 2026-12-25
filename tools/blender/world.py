@@ -350,10 +350,7 @@ def campfire():
         a = math.tau * i / 10; boulder(math.cos(a) * 0.32, math.sin(a) * 0.32, 0.05, 0.095, (1, 1, .8), i, "#5c5a64", 0.18)
     for i in range(5):
         a = math.tau * i / 5; beam(P(math.cos(a) * 0.24, math.sin(a) * 0.24, 0.04), P(0, 0, 0.3), 0.07, wood("#2a1c14"))
-    for i in range(12):
-        x, y, h = r.uniform(-.13, .13), r.uniform(-.13, .13), r.uniform(0.25, 0.62)
-        d = P(0.05, -0.05) ; p = P(x, y, 0.1)
-        mesh([p - d, p + d, p + Vector((r.uniform(-.05, .05), 0, h))], [(0, 1, 2)], emission(r.choice(["#ff7a18", "#ffb030", "#ff4a0a"]), 2.2))
+    ball(P(0, 0, 0.03), 0.2, material("#0c0a0a", 0.95, 0.4, 9, 0.3), 3, 0.05, (1, 1, 0.3))     # popiół; płomień rysuje gra (scripts/world/flame.gd)
 
 def wagon():
     for y in (-0.36, 0.36): box(P(0, y, 0.56), (1.4, 0.05, 0.3), plank("#5b4330"), bevel=0.01)
