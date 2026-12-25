@@ -18,6 +18,12 @@ var seconds := 0.0
 ## Napis na zablokowanym przycisku, np. poziom, na którym się odblokuje.
 var locked := ""
 var dimmed := false
+## Włączony przełącznik, np. zapalone światło.
+var active := false:
+	set(value):
+		if value != active:
+			active = value
+			queue_redraw()
 ## Trzymanie powtarza naciśnięcie.
 var repeats := false
 
@@ -59,7 +65,7 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	var back := Color(0.3, 0.09, 0.09, 0.95) if is_held() else DARK
+	var back := Color(0.3, 0.09, 0.09, 0.95) if is_held() else Color(0.42, 0.27, 0.08, 0.92) if active else DARK
 	var edge := GOLD if locked.is_empty() else Color("5a4a34")
 	var middle := size / 2.0
 	if round_shape:
@@ -92,7 +98,7 @@ func _draw() -> void:
 	elif seconds > 0.95:
 		_centred(font, str(ceili(seconds)), 40, Color.WHITE, middle.y + 14.0)
 	if not text.is_empty():
-		_centred(font, text, 26 if size.x > 120.0 else 21, PARCHMENT, middle.y + 7.0)
+		_centred(font, text, 26 if size.x > 120.0 else 21 if text.length() < 9 else 18, PARCHMENT, middle.y + 7.0)
 
 
 func _centred(font: Font, what: String, font_size: int, color: Color, y: float) -> void:

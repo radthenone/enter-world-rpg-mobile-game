@@ -30,6 +30,7 @@ var _edges: ColorRect
 
 func _ready() -> void:
 	dark = _gloom()
+	($"../Player" as Player).lamp.dark = dark
 	add_child(_sky)
 	for prop in $"../Town/Props".get_children():
 		if prop.name.begins_with("Latarnia"):
@@ -41,9 +42,6 @@ func _ready() -> void:
 				1.5 if forge else 0.55, 1.3 if forge else 1.5)
 		if forge:
 			glow.add_to_group(&"flame")
-	var hero := light(null, Vector2(0, -28), Color(1.0, 0.85, 0.62), 0.55, 1.6)
-	hero.name = "HeroLight"
-	$"../Player".add_child.call_deferred(hero)
 	_add_embers.call_deferred()
 	_add_vignette()
 
@@ -56,6 +54,7 @@ func _gloom() -> float:
 func _process(delta: float) -> void:
 	_time += delta
 	dark = move_toward(dark, _gloom(), delta * 0.5)
+	($"../Player" as Player).lamp.dark = dark
 	_sky.color = DAY.lerp(NIGHT, dark)
 	(_edges.material as ShaderMaterial).set_shader_parameter(&"strength", lerpf(0.34, 0.8, dark))
 	flicker(get_tree(), _time)
@@ -76,7 +75,7 @@ static func flicker(tree: SceneTree, time: float) -> void:
 ## Okrągłe miękkie światło; dodane do parent, jeśli podany.
 static func light(parent: Node, at: Vector2, color: Color, energy: float, size: float) -> PointLight2D:
 	var result := PointLight2D.new()
-	result.texture = _make_light_texture()
+	result.texture = light_texture()
 	result.color = color
 	energy *= GLOW
 	result.energy = energy
@@ -90,7 +89,7 @@ static func light(parent: Node, at: Vector2, color: Color, energy: float, size: 
 
 
 ## Jedna tekstura dla wszystkich świateł: mniej pamięci i szybsze rysowanie.
-static func _make_light_texture() -> GradientTexture2D:
+static func light_texture() -> GradientTexture2D:
 	if _light_texture:
 		return _light_texture
 	var gradient := Gradient.new()

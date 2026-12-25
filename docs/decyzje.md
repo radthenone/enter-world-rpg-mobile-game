@@ -22,8 +22,9 @@
   nigdy płasko od przodu. Nowe wnętrza i lasy podobają się.
 - **Mieszanie stylów (2026-12-25):** nie zastępować wszystkiego nowymi modelami. Dotychczasowe budynki właściciela stoją obok nowych.
   Zamek zostaje jego: z kamienia, z bramą zamkową, ma się wyróżniać na tle miasta.
-- **Pory dnia (następny etap):** dzień, zmierzch i ciemna noc ze światłem ognisk, pochodni wojownika (w drugiej ręce) i kulki nad
-  różdżką maga; nocą mieszkańcy idą do domów.
+- **Pory dnia (następny etap):** dzień, zmierzch i ciemna noc ze światłem ognisk; nocą mieszkańcy idą do domów.
+- **Światło gracza (2026-12-25):** wojownik ma pochodnię w drugiej ręce, mag kulkę nad głową, z tyłu po lewej (jest praworęczny),
+  łowca świecący amulet ze świetlikami jako stały czar pod przyciskiem światła, bo potrzebuje obu rąk.
 - **Wnętrza (2026-12-25):** kamera jak na zewnątrz, każdy budynek inny, wchodzi się na piętra, w zamku komnaty, korytarze i ogród.
   Pokoje niedostępne istnieją za drzwiami na klucz. Gildia ma okienka jak w banku (bez szyb) i bardzo dużą tablicę.
   Zamki i pomieszczenia mają być pełne ludzi z dopasowanymi dialogami.
@@ -34,6 +35,7 @@
 ## Wybory Claude’a, jeszcze niepotwierdzone
 
 - Godot 4.8, orientacja pozioma, 1280×720, renderer Compatibility, nazwa „Enter World”.
+- Światło zapala się samo po ciemku; łotrzyk też ma pochodnię; tarcza przy pochodni jest na plecach.
 - Rola to strój z kreatora; poziomy odblokowań skilli; kara za śmierć 10%.
 - Sen przyspiesza skille o 20% (dawniej Zryw). Czerwony dywan i plac ćwiczeń na dziedzińcach zamków.
 - Które drzwi są zamknięte i skąd jest klucz; komnata gościnna w zamku za 40 zł.

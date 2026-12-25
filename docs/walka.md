@@ -20,11 +20,21 @@
 ## HUD i sterowanie
 
 - `scripts/ui/hud.gd`: portret, mapka, stały joystick w lewym dolnym rogu, 8 kwadratów skilli w prawym dolnym
-  (`skill_pad.gd`), Latarnia, ekran Postać (`hero_screen.gd`).
+  (`skill_pad.gd`), przycisk światła, ekran Postać (`hero_screen.gd`).
 - Układ i wielkość przycisków ustawia się w Menu (`pad_layout.gd`).
 - **Nie zmniejszaj** przycisków (przy 1280×720: skill 114 px, joystick 290, kulka 136) i nie stawiaj na nich
   nowych elementów: właściciel nie trafiał w mniejsze. Przycisk działania jest na dole na środku.
 - Klawiatura: WASD/strzałki, 1–8, spacja, E, K, I, M.
+
+## Światło gracza
+
+- `scripts/character/hero_lamp.gd` (`Player.lamp`), stały czar bez many: rycerz i łotrzyk trzymają w lewej ręce pochodnię
+  (tarcza wędruje na plecy, statystyki bez zmian), nad magiem z tyłu po lewej wisi kulka, łowcę oświetlają amulet i świetliki,
+  bo potrzebuje obu rąk. Barwa, siła i zasięg: `KINDS`.
+- Po ciemku zapala się samo. Przycisk zapala i gasi, a wybór obowiązuje do najbliższej zmiany z dnia w mrok lub odwrotnie.
+- Scena podaje mrok przez `lamp.dark` (świat: `atmosphere.gd`, loch: zawsze 1, wnętrza: 1 w kryptach i piwnicach) i słabą
+  poświatę przy zgaszonym świetle przez `lamp.ambient`. Nie dodawaj graczowi osobnego `PointLight2D`.
+- Na siedząco pochodnia jest odłożona i nie świeci.
 
 ## Efekty
 

@@ -6,6 +6,7 @@ extends Node3D
 
 const CREATURE := preload("creature.gdshader")
 const OUTLINE := preload("outline.gdshader")
+const TorchArm := preload("torch_arm.gd")
 const DIR := "res://assets/3d/models/hero/"
 ## Fryzura z kreatora -> części modelu.
 const HAIR := {
@@ -38,8 +39,11 @@ var info := {}
 var fine := true
 ## Bez broni i tarczy: na stołku, przy ognisku i w siodle.
 var bare_hands := false
+## Pochodnia w lewej ręce; tarcza wędruje wtedy na plecy.
+var torch := false
 
 var _mesh := MeshInstance3D.new()
+var _arm: TorchArm
 var _rig: Node
 var _sex := ""
 
@@ -95,6 +99,7 @@ func dress(look: Dictionary, worn: Dictionary, only_head := false) -> void:
 					style = STYLES.get(part, "")
 			parts.append([part] + _item_colors(item))
 	paint(&"ember", EMBER[role])
+	_hold_torch(torch and not bare_hands and not only_head)
 	var bust: int = look["bust"] - 2
 	var sliders := {"build": (look["build"] - 2) / 2.0, "bust": bust / (2.0 if bust > 0 else 2.8)}
 	if look["mouth"] > 0:
@@ -123,6 +128,7 @@ func _take_rig(sex: String) -> void:
 		return
 	_sex = sex
 	if _rig:
+		_hold_torch(false)
 		_mesh.get_parent().remove_child(_mesh)
 		_rig.free()
 	if not _rigs.has(sex):
@@ -203,6 +209,31 @@ static func _prepare(arrays: Array, group: String, map: PackedInt32Array) -> voi
 		arrays[Mesh.ARRAY_TEX_UV] = blank
 
 
+## Zdejmuje albo zakłada pochodnię w lewej dłoni.
+func _hold_torch(on: bool) -> void:
+	if on and _arm == null:
+		_arm = TorchArm.new()
+		skeleton.add_child(_arm)
+	elif not on and _arm:
+		_arm.free()
+		_arm = null
+
+
+## Czubek pochodni w metrach względem stóp.
+func torch_tip() -> Vector3:
+	return _arm.tip if _arm else Vector3.ZERO
+
+
+## Tarcza leży w modelu na lewym przedramieniu przodem do góry. Tu staje na plecach przodem do tyłu.
+func _to_back(spots: PackedVector3Array) -> Transform3D:
+	var box := AABB(spots[0], Vector3.ZERO)
+	for spot in spots:
+		box = box.expand(spot)
+	var turn := Basis(Vector3.RIGHT, -PI / 2.0)
+	var back := skeleton.get_bone_global_rest(skeleton.find_bone("spine_03")).origin + Vector3(0.0, 0.0, -0.24)
+	return Transform3D(turn, back - turn * box.get_center())
+
+
 static func _dyed(tints: PackedColorArray, by: Color) -> PackedColorArray:
 	var result := tints.duplicate()
 	for i in result.size():
@@ -212,7 +243,8 @@ static func _dyed(tints: PackedColorArray, by: Color) -> PackedColorArray:
 
 
 func _join(parts: Array, size: Dictionary) -> ArrayMesh:
-	var key := var_to_str([_sex, parts, size, fine])
+	var on_back := _arm != null
+	var key := var_to_str([_sex, parts, size, fine, on_back])
 	if _made.has(key):
 		return _made[key]
 	var points := PackedVector3Array()
@@ -240,8 +272,17 @@ func _join(parts: Array, size: Dictionary) -> ArrayMesh:
 					var moved: PackedVector3Array = piece[1][slider]
 					for v in spots.size():
 						spots[v] += moved[v] * by
+			var ways: PackedVector3Array = from[Mesh.ARRAY_NORMAL]
+			var joints: PackedInt32Array = from[Mesh.ARRAY_BONES]
+			var shares: PackedFloat32Array = from[Mesh.ARRAY_WEIGHTS]
+			if on_back and id.begins_with("shield"):
+				var turn := _to_back(spots)
+				spots = turn * spots
+				ways = Transform3D(turn.basis) * ways
+				joints = joints.duplicate()
+				joints.fill(skeleton.find_bone("spine_03"))
 			points.append_array(spots)
-			normals.append_array(from[Mesh.ARRAY_NORMAL])
+			normals.append_array(ways)
 			var paint_group := int(from[Mesh.ARRAY_TEX_UV2][0].x)
 			if part is Array and paint_group >= 5:
 				tints.append_array(_dyed(from[Mesh.ARRAY_COLOR], part[paint_group - 4]))
@@ -252,8 +293,8 @@ func _join(parts: Array, size: Dictionary) -> ArrayMesh:
 				tints.append_array(from[Mesh.ARRAY_COLOR])
 				groups.append_array(from[Mesh.ARRAY_TEX_UV2])
 			uvs.append_array(from[Mesh.ARRAY_TEX_UV])
-			bones.append_array(from[Mesh.ARRAY_BONES])
-			weights.append_array(from[Mesh.ARRAY_WEIGHTS])
+			bones.append_array(joints)
+			weights.append_array(shares)
 			var begin := order.size()
 			order.append_array(from[Mesh.ARRAY_INDEX])
 			for i in range(begin, order.size()):

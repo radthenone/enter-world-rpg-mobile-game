@@ -305,7 +305,8 @@ func _add_player() -> void:
 	var camera: Camera2D = _player.get_node(^"Camera")
 	camera.zoom = Vector2(1.7, 1.7)
 	camera.reset_smoothing.call_deferred()
-	Atmosphere.light(_player, Vector2(0, -28), _theme["hero"], 1.0, 2.1).name = "HeroLight"
+	_player.lamp.dark = 1.0
+	_player.lamp.ambient = [_theme["hero"], 0.6, 2.1]
 	_add_motes()
 	PartyCrew.join(_player, _grid)
 	add_child(HUD.instantiate())

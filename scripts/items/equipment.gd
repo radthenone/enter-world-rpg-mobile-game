@@ -63,6 +63,13 @@ static func load_saved(outfit := "traveler", path := SAVE_PATH) -> Equipment:
 				seen[id] = true
 	for id in lost:
 		result.add(id)
+	# łowcy sprzed świetlików dostają je raz
+	if outfit == "ranger" and not file.get_value(SECTION + outfit, "fireflies", false) and not seen.has("amulet_firefly"):
+		if not result.worn.has("amulet"):
+			result.worn["amulet"] = "amulet_firefly"
+			result._commit()
+		elif result.bag.has(""):
+			result.add("amulet_firefly")
 	return result
 
 
@@ -135,6 +142,7 @@ func _commit() -> void:
 	file.load(_path)   # zapisy pozostałych postaci zostają
 	file.set_value(SECTION + _outfit, "worn", worn)
 	file.set_value(SECTION + _outfit, "bag", bag)
+	file.set_value(SECTION + _outfit, "fireflies", true)
 	var error := file.save(_path)
 	if error != OK:
 		push_error("Nie udało się zapisać ekwipunku (błąd %d)." % error)

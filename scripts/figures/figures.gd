@@ -13,6 +13,9 @@ const FEET := Vector2(0.5, 0.74)
 ## Piksele świata na metr.
 const PIXELS := 43.478
 
+## Ustawienie kamery, ten sam rzut co w świecie: obrót 45°, pochylenie 30°.
+static var VIEW := Basis.from_euler(Vector3(deg_to_rad(-30.0), deg_to_rad(45.0), 0.0))
+
 static var _shared: Figures
 
 var _camera := Camera3D.new()
@@ -36,8 +39,7 @@ func _init() -> void:
 	gui_disable_input = true
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	# ten sam rzut co w świecie: obrót 45°, pochylenie 30°
-	_camera.rotation = Vector3(deg_to_rad(-30.0), deg_to_rad(45.0), 0.0)
+	_camera.basis = VIEW
 	_camera.near = 0.5
 	_camera.far = 60.0
 	add_child(_camera)

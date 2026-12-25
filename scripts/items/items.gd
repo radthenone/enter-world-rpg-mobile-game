@@ -91,6 +91,8 @@ const ALL := {
 		"colors": ["561a22", "a8843c", "6e6259"], "stats": {"armor": 6, "life": 15}},
 	"amulet_silver": {"name": "Srebrny amulet", "slot": "amulet", "model": "amulet", "rarity": 0,
 		"colors": ["a9acb5", "4a78a8", "4a3020"], "stats": {"mana": 10}},
+	"amulet_firefly": {"name": "Świetliki lasu", "slot": "amulet", "model": "amulet", "rarity": 0, "classes": ["ranger"],
+		"colors": ["7a5a34", "b6e83c", "4a3020"], "stats": {"mana": 10}},
 	"amulet_blood": {"name": "Krwawa łza", "slot": "amulet", "model": "amulet", "rarity": 3,
 		"colors": ["b08a40", "b3141e", "4a3020"], "stats": {"mana": 25, "life": 30}},
 	"ring_copper": {"name": "Miedziany sygnet", "slot": "ring", "model": "ring_band", "rarity": 0,
@@ -104,7 +106,7 @@ const STARTING := {
 	"traveler": {"weapon": "knife_old", "belt": "belt_travel", "boots": "boots_leather"},
 	"mage": {"weapon": "stick", "belt": "belt_travel", "boots": "boots_leather"},
 	"knight": {"weapon": "sword_wood", "shield": "shield_plank", "belt": "belt_travel", "boots": "boots_leather"},
-	"ranger": {"weapon": "bow_plain", "belt": "belt_travel", "boots": "boots_leather"},
+	"ranger": {"weapon": "bow_plain", "amulet": "amulet_firefly", "belt": "belt_travel", "boots": "boots_leather"},
 }
 
 
