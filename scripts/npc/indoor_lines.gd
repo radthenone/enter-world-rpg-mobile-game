@@ -2,6 +2,14 @@ class_name IndoorLines
 extends RefCounted
 ## Kto mieszka i pracuje we wnętrzach oraz co mówi. Klucz to rola nadana postaci w RoomDecor.
 
+## Kto nie śpi w nocy: karczma, straże, modlitwy i okienka gildii.
+const NIGHT_SHIFT: Array[String] = ["karczmarz", "mistrz", "szambelan", "krol", "krolowa", "sluzaca_karczmy", "podrozny", "bard", "szeptacz",
+	"okienko_1", "okienko_2", "okienko_3", "straz", "straz_zamku", "gwardia", "zolnierz", "straznik_wiary", "mnich_katedry", "klucznik", "wiezien"]
+## Kto ma w swoim pokoju łóżko albo pryczę i nocą w nich leży. Służba nie kładzie się w cudzych.
+const IN_BED: Array[String] = ["domownik", "rzemieslnik_dom", "gosc_pokoju", "zolnierz", "wiezien"]
+const WOKEN: Array[String] = ["Hę? Co? Nie śpię, nie śpię…", "Aaa… Która to godzina? No, mów, skoro już stoję.", "Oby to było ważne. Śnił mi się pieczony gęsior.",
+	"Ciszej, ludzie śpią! Czego potrzebujesz?", "Mmm… jeszcze chwilkę. Ach, to ty."]
+
 ## Rola: [podpis, kwestie...].
 const ROLES := {
 	# gospodarze z własnymi oknami rozmowy

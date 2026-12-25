@@ -62,6 +62,11 @@
 
 - `crowd.gd` tworzy NPC tylko blisko gracza (do 72 mieszkańców i 4 pojazdów). Straż przy bramach, na drogach
   jeźdźcy, wozy, dorożki i karety. Trasy (`routes.gd`) wynikają z `WorldMap`, więc nowe miasta działają same.
+- **Noc:** część osób na dworze podaje `DayTime.outside()`. Od 19:30 mieszkańcy idą najbliższą drogą do drzwi (`home_ways.gd`) i w nich
+  znikają, po 22 na ulicach zostaje kilku strażników, a między 5 i 7 ludzie wychodzą z domów. Straż przy bramach i dorożki stoją całą dobę.
+- **We wnętrzach** noc trwa od 22 do 6 (`DayTime.bedtime()`). Kto ma w pokoju łóżko (`IndoorLines.IN_BED`), leży w nim, karczma, straż i okienka
+  pracują (`NIGHT_SHIFT`), a reszta znika, chyba że może mieć misję albo sklep: wtedy drzemie na stojąco. Śpiącego budzi przycisk „Obudź”.
+- **Noc nie może blokować postępu:** każdy zleceniodawca i odbiorca musi być osiągalny o każdej porze. Pilnuje tego `tools/check_night.gd`.
 - Arkusze robi `tools/bake_people.gd` z modeli postaci (zob. [grafika.md](grafika.md)). Mają celowo małą gęstość i brak mipmap (pamięć telefonu).
 
 ## Kupcy (`scripts/tavern/shops.gd`, `scripts/ui/shop_screen.gd`)
@@ -69,6 +74,8 @@
 - Każdy stragan na mapie ma kupca i szyld. Siedem rodzajów (`Shops.KINDS`): broń, zioła, zbroje, jadło, biżuteria, stroje, starocie.
   Duże miasto ma wszystkie, a miejsce z jednym straganem dostaje starocie, czyli po trochu wszystkiego. W kuźni kowal sprzedaje broń,
   a płatnerz zbroje. Nowy stragan wystarczy dopisać w `world_map.gd` (potem zrób na nowo obraz mapy).
+- Stragan to `StallPost` (`scripts/npc/stall_post.gd`). Wieczorem kupiec idzie spać, a przycisk „Zadzwoń” go budzi: nocą też handluje
+  i przyjmuje misje. Znaczek misji widać nad pustym straganem.
 - Towar jest dla roli i poziomu gracza, zmienia się co 20 minut. Zapisujemy tylko, co kupiono (`Adventure.bought`).
 - Zakup kosztuje 4× wartość przedmiotu, skup daje 1,5× (rozbicie w plecaku 1×). Umiejętność „Kupiec” poprawia obie ceny.
 - Zielarka ma napary, które działają od razu (życie i mana, wypoczynek, szybszy bieg).

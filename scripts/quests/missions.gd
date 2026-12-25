@@ -107,7 +107,7 @@ static func goal(job: Dictionary) -> String:
 		"straz":
 			return "Porozmawiaj ze strażnikiem w mieście: %s." % job["to"]
 		"wiesci":
-			return "Porozmawiaj z trzema mieszkańcami w mieście: %s." % job["to"]
+			return "Porozmawiaj z trzema mieszkańcami w mieście: %s. Nocą szukaj ich w karczmie albo gildii." % job["to"]
 	return "%s: %d." % [KINDS[job["kind"]]["goal"], job["need"]]
 
 

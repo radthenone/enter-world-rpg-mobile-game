@@ -7,6 +7,9 @@ const ART := "res://assets/npc/"
 ## Tyle pikseli arkusza (przy gęstości 1) przechodzi koń w jednym cyklu kroku. Ludzie mają to w pliku arkusza.
 const WALK_CYCLE := 88.0
 const WHEEL_CYCLE := 26.0
+## Głowa na arkuszu (przy gęstości 1): wielkość i odległość czubka od stóp.
+const HEAD := Vector2(27, 29)
+const HEAD_TOP := 105.0
 
 static var _infos := {}
 static var _textures := {}
@@ -39,6 +42,18 @@ static func make(sheet: String) -> NpcSheet:
 	result.reach = float(info.get("reach", 0.0)) * Character.WORLD_SCALE
 	result._wheels = result.hframes == 4
 	result._cycle = WHEEL_CYCLE if result._wheels else float(info.get("cycle", WALK_CYCLE))
+	return result
+
+
+## Sama głowa, zwrócona twarzą do kamery: do leżenia na poduszce. Punkt (0,0) jest w środku głowy.
+func head() -> Sprite2D:
+	var frame := Vector2(texture.get_width() / float(hframes), texture.get_height() / 5.0)
+	var density := Character.WORLD_SCALE / scale.x
+	var result := Sprite2D.new()
+	result.texture = texture
+	result.region_enabled = true
+	result.region_rect = Rect2(-offset.x - HEAD.x * 0.5 * density, -offset.y - HEAD_TOP * density, HEAD.x * density, HEAD.y * density).intersection(Rect2(Vector2.ZERO, frame))
+	result.scale = scale
 	return result
 
 

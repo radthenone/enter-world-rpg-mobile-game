@@ -65,7 +65,8 @@ static func of_job(job: Dictionary) -> Array:
 				return not town.is_empty() and (town[1] as Rect2).grow(2.0).has_point(Vector2(gate[0], gate[1])))
 			return [[_square(job["to"]), 60.0]] if posts.is_empty() else posts.map(func(gate: Array) -> Array: return [Vector2(gate[0], gate[1]) + gate[2], 90.0])
 		"wiesci":
-			return [[_square(job["to"]), 60.0]]
+			# nocą ulice są puste, ale w karczmie i gildii wciąż siedzą goście
+			return [[_square(job["to"]), 60.0]] if DayTime.outside() > 0.3 else _houses(["karczma", "gildia"], middle, 2, job["to"])
 		"loch", "boss":
 			return _dungeons()
 	if about.has("food"):

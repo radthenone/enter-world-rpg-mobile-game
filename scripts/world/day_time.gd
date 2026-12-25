@@ -15,7 +15,12 @@ const SKY := [[0.0, NIGHT], [4.6, NIGHT], [5.8, Color(0.62, 0.56, 0.74)], [6.8, 
 const DARK := [[0.0, 1.0], [5.0, 1.0], [6.8, 0.0], [18.0, 0.0], [19.6, 0.8], [21.0, 1.0], [24.0, 1.0]]
 ## Godzina -> jaka część okien już zgasła.
 const ASLEEP := [[0.0, 0.62], [1.5, 0.84], [5.0, 0.84], [6.0, 0.4], [12.0, 0.0], [21.0, 0.0], [24.0, 0.62]]
-const NEWS := {6: "Świta.", 18: "Zapada zmierzch. W oknach zapalają się światła.", 21: "Zapadła noc."}
+## Godzina -> jaka część mieszkańców jest na dworze. Reszta siedzi w domach.
+const OUTSIDE := [[0.0, 0.0], [5.2, 0.0], [7.0, 1.0], [19.5, 1.0], [22.0, 0.0], [24.0, 0.0]]
+## W tych godzinach mieszkańcy śpią także we wnętrzach.
+const BED := 22.0
+const RISE := 6.0
+const NEWS := {6: "Świta.", 18: "Zapada zmierzch. W oknach zapalają się światła.", 21: "Zapadła noc. Mieszkańcy wracają do domów."}
 
 static var _hour := -1.0
 
@@ -70,6 +75,14 @@ static func sky() -> Color:
 
 static func asleep() -> float:
 	return _read(ASLEEP)
+
+
+static func outside() -> float:
+	return _read(OUTSIDE)
+
+
+static func bedtime() -> bool:
+	return hour() >= BED or hour() < RISE
 
 
 static func text() -> String:
