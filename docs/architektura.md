@@ -38,6 +38,7 @@ Warstwy kolizji: 1 ściany, 2 bohaterowie, 4 potwory.
 - Złoto trzyma `Adventure.current()` (`earn`, `pay`).
 - `Monster.spawn(rodzic, rodzaj, poziom, miejsce, opcje)` tworzy potwora, `Combat.bus().monster_killed` zgłasza zabicie,
   `monster.zone` to „las”, „pole” albo „cmentarz” (na tym opierają się misje).
+- Zlecenia gildii: `Adventure.jobs`, postęp liczy `Missions` (słucha `monster_killed`, lochy wołają `reached_depth()` i `boss_killed()`).
 - XP rozdaje `Combat.share_xp` (ustawia je drużyna), śmierć bohatera może przejąć `Combat.on_hero_death` (lochy).
 - `hud.add_menu_button(napis, działanie, opis)` dodaje pozycję do Menu, `hud.toast()` pokazuje napis.
 - Przedmioty czytaj przez `Items.data(id)`, nie `Items.ALL[id]`: rzeczy z łupów mają id `wzór~poziom~rzadkość~ziarno`.

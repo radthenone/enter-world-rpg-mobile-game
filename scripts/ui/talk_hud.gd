@@ -114,7 +114,8 @@ func blink(action: Callable) -> void:
 	tween.tween_callback(black.queue_free)
 
 
-func open_panel(panel: MenuPanel) -> void:
+## MenuPanel albo inne okno z grupy „modal”, np. BoardScreen.
+func open_panel(panel: CanvasLayer) -> void:
 	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
 		Input.action_release(action)
 	_box.visible = false
@@ -142,10 +143,7 @@ func _show_status() -> void:
 	for mood: Array in [["Najedzony", _state.fed], ["Wypoczęty", _state.rested]]:
 		if mood[1] > 0.0:
 			lines.append("%s  %d:%02d" % [mood[0], int(mood[1]) / 60, int(mood[1]) % 60])
-	if not _state.job.is_empty():
-		var text := Adventure.describe(_state.job)
-		if _state.job["kind"] == "wiesci":
-			text += " (%d z %d)" % [_state.job["progress"], Adventure.NEWS_NEEDED]
-		lines.append(text)
+	for job: Dictionary in _state.jobs:
+		lines.append("[%s] %s" % [Missions.GRADES[job["grade"]], Missions.short(job)])
 	_status.text = "\n".join(lines)
 	_status.reset_size()

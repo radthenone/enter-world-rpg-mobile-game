@@ -28,6 +28,8 @@
 - **Wnętrza (2026-12-25):** kamera jak na zewnątrz, każdy budynek inny, wchodzi się na piętra, w zamku komnaty, korytarze i ogród.
   Pokoje niedostępne istnieją za drzwiami na klucz. Gildia ma okienka jak w banku (bez szyb) i bardzo dużą tablicę.
   Zamki i pomieszczenia mają być pełne ludzi z dopasowanymi dialogami.
+- **Gildia (2026-12-25):** zlecenia bierze się z tablicy jako kartki i zgłasza w okienku. Kategorie od F do S zależą od poziomu postaci,
+  w każdej gildii 20–30 ogłoszeń, które się odnawiają, najwyżej 3 naraz.
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
 - **Postacie:** zaakceptowane 2026-12-24. Rozbudowany kreator: najpierw płeć i rola, potem sylwetka, twarz, oczy, usta,
   włosy i kolory. Skromny ekwipunek na start (proste szaty lub ubranie, drewniana broń).
@@ -39,6 +41,7 @@
 - Rola to strój z kreatora; poziomy odblokowań skilli; kara za śmierć 10%.
 - Sen przyspiesza skille o 20% (dawniej Zryw). Czerwony dywan i plac ćwiczeń na dziedzińcach zamków.
 - Które drzwi są zamknięte i skąd jest klucz; komnata gościnna w zamku za 40 zł.
+- Progi poziomów dla kategorii zleceń (1, 5, 10, 16, 23, 31, 40) i odnawianie kartek co 20 minut.
 - Ceny, nagrody, rangi gildii, działanie jedzenia i snu.
 - Nazwy i charakter miast, brak szybkiej podróży poza dorożką.
 - Głód tylko spowalnia; obóz tylko poza miastem.
