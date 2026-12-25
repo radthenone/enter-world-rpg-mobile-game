@@ -140,7 +140,8 @@ static func road_spot(around: Vector2, closest: float, furthest: float) -> Vecto
 
 
 ## Siatka chodzenia po ulicach miasta: bruk i ścieżki bez budynków i rekwizytów.
-static func walk_grid(town: Array, home: Node2D) -> AStarGrid2D:
+## Z lawns wolno też iść po trawie, ale taka droga kosztuje więcej (zob. HomeWays).
+static func walk_grid(town: Array, home: Node2D, lawns := false) -> AStarGrid2D:
 	var area := Rect2i((town[1] as Rect2).grow(3.0))
 	var grid := AStarGrid2D.new()
 	grid.region = area
@@ -153,11 +154,15 @@ static func walk_grid(town: Array, home: Node2D) -> AStarGrid2D:
 			var cell := Vector2i(x, y)
 			var kind := WorldMap.at(x, y)
 			var open := kind == WorldMap.COBBLE or kind == WorldMap.DIRT
+			var lawn := lawns and kind != WorldMap.WATER
 			if is_home and WorldMap.HOME.has_point(cell):
 				var tile := ground.get_cell_atlas_coords(cell)
 				var index := tile.x + tile.y * 8
 				open = index >= 8 and index < 40
-			if not open:
+				lawn = lawns and index < 40
+			if not open and lawn:
+				grid.set_point_weight_scale(cell, 4.0)
+			elif not open:
 				grid.set_point_solid(cell)
 	if is_home:
 		for shape: CollisionPolygon2D in home.find_children("*", "CollisionPolygon2D", true, false):

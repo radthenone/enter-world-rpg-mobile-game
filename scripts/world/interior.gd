@@ -28,6 +28,9 @@ const STAIRS_UP := 2.4
 ## Kto w kuźni handluje i czym.
 const SHOPS := {"kowal": "bron", "platnerz": "zbroja"}
 
+## Gdzie na łóżku leży głowa, w pikselach od jego środka.
+const PILLOWS := {"lozko": Vector2(26, -31), "lozko_w": Vector2(-26, -31), "prycza": Vector2(24, -22), "prycza_w": Vector2(-24, -22)}
+
 ## Światło mebla: kolor, siła, wielkość, wysokość w pikselach.
 const LIGHTS := {
 	"kominek": [FIRE, 1.2, 1.8, 24.0], "palenisko": [FIRE, 1.4, 1.9, 44.0], "kociol": [FIRE, 0.9, 1.1, 14.0],
@@ -53,6 +56,8 @@ var _tall: Array = []
 var _doors: Array[RoomDoor] = []
 var _stairs: Array = []
 var _here := ""
+## Czy ludzie na tym piętrze są rozstawieni jak w nocy.
+var _night := false
 var _moving := false
 var _seen := {}
 var _curtain := ColorRect.new()
@@ -116,6 +121,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	_update_place(false)
 	_climb()
+	if _night != DayTime.bedtime():
+		_change_shift()
 
 
 # ---------- budowa piętra ----------
@@ -127,6 +134,7 @@ func _show_level(index: int) -> void:
 	_floor.y_sort_enabled = true
 	add_child(_floor)
 	_rooms.clear()
+	_night = DayTime.bedtime()
 	_hired.clear()
 	_walls.clear()
 	_tall.clear()
@@ -584,8 +592,49 @@ func _change_level(target: int, up: bool) -> void:
 
 # ---------- ludzie i miejsca, w których można coś zrobić ----------
 func _people(info: Dictionary, decor: RoomDecor) -> void:
+	info["decor"] = decor
+	info["people"] = [] as Array[Node2D]
+	_place_people(info, decor)
+	_hosts(info, decor)
+
+
+## Wieczorem część ludzi kładzie się spać, a rano wstaje: rozstawia ich od nowa, bez gospodarzy i gości.
+func _change_shift() -> void:
+	_night = DayTime.bedtime()
+	for role: String in _hired.keys():
+		if role not in Household.HOSTS:
+			_hired.erase(role)
+	for info: Dictionary in _rooms.values():
+		for figure: Node2D in info["people"]:
+			figure.queue_free()
+		info["people"].clear()
+		_place_people(info, info["decor"])
+
+
+## Łóżka w pokoju: [mebel, miejsce]. Łóżko w pokoju gracza jest jego.
+func _beds(decor: RoomDecor) -> Array:
+	if decor.spots.any(func(spot: Array) -> bool: return spot[2] == "sen"):
+		return []
+	return decor.items.filter(func(item: Array) -> bool: return PILLOWS.has(item[0]))
+
+
+## Miejsce, w którym staje się po wstaniu z łóżka: przy jego boku, a gdy tam ciasno, tam gdzie ta osoba stoi za dnia.
+func _beside(decor: RoomDecor, bed: Array, usual: Vector2) -> Vector2:
+	var half := RoomDecor.half(bed[0]) + Vector2(0.28, 0.28)
+	for way: Vector2 in [Vector2(half.x, 0), Vector2(0, half.y), Vector2(-half.x, 0), Vector2(0, -half.y)]:
+		var spot: Vector2 = bed[1] + way
+		var mark := Rect2(spot - Vector2(0.15, 0.15), Vector2(0.3, 0.3))
+		if decor.area.encloses(mark) and not decor.items.any(func(item: Array) -> bool:
+				var other := RoomDecor.half(item[0])
+				return Rect2(item[1] - other, other * 2.0).intersects(mark)):
+			return spot
+	return usual
+
+
+func _place_people(info: Dictionary, decor: RoomDecor) -> void:
 	var node: Node2D = info["node"]
 	var cells: AStarGrid2D = null
+	var beds := _beds(decor)
 	for someone: Array in decor.people:
 		var spot: Vector2 = someone[2]
 		var figure: Node2D
@@ -596,13 +645,30 @@ func _people(info: Dictionary, decor: RoomDecor) -> void:
 		else:
 			var resident := Resident.make(someone[0])
 			resident.role = someone[1]
-			if _gives(someone[1], info):
+			var gives := _gives(someone[1], info)
+			var in_bed: bool = _night and not beds.is_empty() and someone[1] in IndoorLines.IN_BED
+			var sleeps: bool = in_bed or _night and someone[1] not in IndoorLines.NIGHT_SHIFT
+			# nocą zostają ci, na których czekają misje i zakupy, oraz śpiący we własnym łóżku
+			if sleeps and not in_bed and not gives and not (someone[1] in SHOPS and _plan["kind"] == "kuznia"):
+				resident.free()
+				continue
+			if gives:
 				resident.hire(_giver(someone[1]))
 			if someone[1] in SHOPS and _plan["kind"] == "kuznia":
 				resident.shop = SHOPS[someone[1]]
 				resident.giver = _giver(someone[1])
 			figure = resident
-			if someone[3]:
+			if in_bed:
+				var bed: Array = beds.pop_front()
+				var beside := _beside(decor, bed, spot)
+				resident.lie_down(PILLOWS[bed[0]], Travel.iso(beside.x, beside.y))
+				# tuż przed łóżkiem w kolejności rysowania
+				spot = bed[1] + Vector2(0.01, 0.01)
+			elif sleeps:
+				resident.add_body()
+				resident.face(0)
+				resident.doze()
+			elif someone[3]:
 				if cells == null:
 					cells = _walkable(decor)
 				spot = spot.floor() + Vector2(0.5, 0.5)
@@ -613,6 +679,11 @@ func _people(info: Dictionary, decor: RoomDecor) -> void:
 		figure.position = Travel.iso(spot.x, spot.y)
 		figure.z_index = Z_THINGS
 		node.add_child(figure)
+		info["people"].append(figure)
+
+
+func _hosts(info: Dictionary, decor: RoomDecor) -> void:
+	var node: Node2D = info["node"]
 	var actions := {"karczmarz": _host.bind("karczmarz", TavernMenu.open), "sen": _sleep, "tablica": BoardScreen.open, "okienko": GuildMenu.open, "mistrz": _host.bind("mistrz", GuildMenu.master),
 		"szambelan": _host.bind("szambelan", _chamberlain),
 		"krol": _host.bind("krol", _speak.bind("krol")), "krolowa": _host.bind("krolowa", _speak.bind("krolowa"))}

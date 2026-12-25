@@ -22,7 +22,6 @@
   nigdy płasko od przodu. Nowe wnętrza i lasy podobają się.
 - **Mieszanie stylów (2026-12-25):** nie zastępować wszystkiego nowymi modelami. Dotychczasowe budynki właściciela stoją obok nowych.
   Zamek zostaje jego: z kamienia, z bramą zamkową, ma się wyróżniać na tle miasta.
-- **Pory dnia (następny etap):** dzień, zmierzch i ciemna noc ze światłem ognisk; nocą mieszkańcy idą do domów.
 - **Światło gracza (2026-12-25):** wojownik ma pochodnię w drugiej ręce, mag kulkę nad głową, z tyłu po lewej (jest praworęczny),
   łowca świecący amulet ze świetlikami jako stały czar pod przyciskiem światła, bo potrzebuje obu rąk.
 - **Wnętrza (2026-12-25):** kamera jak na zewnątrz, każdy budynek inny, wchodzi się na piętra, w zamku komnaty, korytarze i ogród.
@@ -39,7 +38,7 @@
 - **Kupcy i misje (2026-12-25):** w miastach mają być kupcy i sprzedawcy. Więcej misji, także w zamkach i pomieszczeniach, z dopasowanymi
   dialogami. Każda misja zaznacza jeden lub kilka znaczników, a strzałka wewnątrz obręczy mapki pokazuje kierunek.
 - **Pory dnia (2026-12-25):** jasny dzień „złotej godziny” ze zgaszonymi ogniskami, potem mroczny zmierzch i pełna noc ze światłem okien,
-  latarni i ognisk. Cmentarze i lochy zawsze ciemne. Mieszkańcy mają nocą iść spać (następny etap).
+  latarni i ognisk. Cmentarze i lochy zawsze ciemne. Nocą mieszkańcy idą do domów i znikają, rano wychodzą.
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
 - **Postacie:** zaakceptowane 2026-12-24. Rozbudowany kreator: najpierw płeć i rola, potem sylwetka, twarz, oczy, usta,
   włosy i kolory. Skromny ekwipunek na start (proste szaty lub ubranie, drewniana broń).
@@ -49,6 +48,7 @@
 - Godot 4.8, orientacja pozioma, 1280×720, renderer Compatibility, nazwa „Enter World”.
 - Światło zapala się samo po ciemku; łotrzyk też ma pochodnię; tarcza przy pochodni jest na plecach.
 - Doba trwa 20 minut, sen kończy się o 7:00, u karczmarza i w obozie można poczekać do wieczora.
+- Mieszkańcy wracają do domów od 19:30 do 22 i wychodzą między 5 a 7. Nocą chodzi tylko straż, kupca budzi się dzwonkiem, a śpiących przyciskiem „Obudź”.
 - Rola to strój z kreatora; poziomy odblokowań skilli; kara za śmierć 10%.
 - Sen przyspiesza skille o 20% (dawniej Zryw). Czerwony dywan i plac ćwiczeń na dziedzińcach zamków.
 - Które drzwi są zamknięte i skąd jest klucz; komnata gościnna w zamku za 40 zł.

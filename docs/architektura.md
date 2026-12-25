@@ -35,7 +35,7 @@ Warstwy kolizji: 1 ściany, 2 bohaterowie, 4 potwory.
 
 ## Styki między systemami
 
-- Porę dnia podaje `DayTime` (`hour()`, `night()`, `is_day()`), mrok wokół gracza `Atmosphere.dark`.
+- Porę dnia podaje `DayTime` (`hour()`, `night()`, `is_day()`, `outside()`, `bedtime()`), mrok wokół gracza `Atmosphere.dark`.
 - Złoto trzyma `Adventure.current()` (`earn`, `pay`).
 - `Monster.spawn(rodzic, rodzaj, poziom, miejsce, opcje)` tworzy potwora, `Combat.bus().monster_killed` zgłasza zabicie,
   `monster.zone` to „las”, „pole” albo „cmentarz” (na tym opierają się misje).

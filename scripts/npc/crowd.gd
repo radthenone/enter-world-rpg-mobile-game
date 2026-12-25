@@ -14,13 +14,19 @@ const FAR := 1150.0
 const CROWD_FAR := 760.0
 ## Jeden mieszkaniec na tyle kafelków ulicy.
 const STREET_PER_PERSON := 3.0
+## Tylu strażników chodzi po ulicach, gdy reszta śpi.
+const NIGHT_WATCH := 5
 const TRAFFIC: Array[String] = ["jezdziec", "jezdziec", "rycerz_konny", "woz", "woz", "dorozka", "kareta", "kareta"]
 
 var _town: Array = []
 var _grid: AStarGrid2D
+## Drogi do drzwi, liczone dopiero, gdy ktoś idzie do domu.
+var _home_ways: HomeWays
 var _streets: Array[Vector2i] = []
 var _residents: Array[Resident] = []
 var _travellers: Array[Traveller] = []
+## Idący do domów, już poza liczbą mieszkańców na ulicach.
+var _leaving: Array = []
 ## Numer bramy -> węzeł z jej strażą i dorożką.
 var _posts := {}
 var _near_streets: Array[Vector2i] = []
@@ -42,15 +48,23 @@ func _process(delta: float) -> void:
 	if _tick > 0.0:
 		return
 	_tick = 0.25
+	_near_stalls()
 	_clean()
 	_find_town()
 	_man_posts()
 	_scan_streets()
 	# kilka osób na raz, żeby tłum nadążał za biegnącym graczem
-	if _residents.size() < _wanted():
-		for i in 5:
+	var missing := _wanted() - _residents.size()
+	var morning := DayTime.outside() < 1.0 and DayTime.hour() < 12.0
+	if missing > 0 and missing < 6 and morning:
+		_come_out()
+	elif missing > 0:
+		for i in mini(missing, 5):
 			_add_resident(HIDDEN)
-	if _travellers.size() < MAX_TRAVELLERS and randf() < 0.6:
+	elif missing < 0:
+		_send_home(-missing)
+	# nocą drogi pustoszeją
+	if _travellers.size() < roundi(lerpf(1.0, MAX_TRAVELLERS, DayTime.outside())) and randf() < 0.6:
 		_add_traveller(HIDDEN + 120.0)
 
 
@@ -76,6 +90,7 @@ func _find_town() -> void:
 		return
 	_town = town
 	_grid = Routes.walk_grid(town, _home)
+	_home_ways = null
 	_streets.clear()
 	for y in range(_grid.region.position.y, _grid.region.end.y):
 		for x in range(_grid.region.position.x, _grid.region.end.x):
@@ -92,10 +107,73 @@ func _scan_streets() -> void:
 
 
 func _wanted() -> int:
-	return mini(MAX_RESIDENTS, int(_near_streets.size() / STREET_PER_PERSON))
+	var full := mini(MAX_RESIDENTS, int(_near_streets.size() / STREET_PER_PERSON))
+	return maxi(_watch(), roundi(full * DayTime.outside()))
+
+
+## Ilu strażników ma zostać na ulicach.
+func _watch() -> int:
+	return mini(NIGHT_WATCH, int(_near_streets.size() / 40.0))
+
+
+func _guards() -> int:
+	return _residents.reduce(func(sum: int, someone: Resident) -> int: return sum + int(someone.look == "straznik"), 0)
+
+
+# ---------- wieczór i ranek ----------
+func ways() -> HomeWays:
+	if _home_ways == null and not _town.is_empty():
+		_home_ways = HomeWays.make(_town, _home)
+	return _home_ways
+
+
+## Kilka osób naraz rusza do domów. Dalej prowadzi ich Resident, a tłum już ich nie liczy.
+func _send_home(count: int) -> void:
+	var options := _residents.duplicate()
+	options.shuffle()
+	var spare := _guards() - _watch()
+	for someone: Resident in options:
+		if count <= 0:
+			return
+		if someone.look == "straznik":
+			if spare <= 0:
+				continue
+			spare -= 1
+		count -= 1
+		_residents.erase(someone)
+		_leaving.append(someone)
+		someone.go_home(ways().to_door(WorldMap.cell_of(someone.position)))
+
+
+## Rano ktoś wychodzi z drzwi w okolicy, także na oczach gracza.
+func _come_out() -> void:
+	if _near_streets.is_empty():
+		return
+	var cell: Vector2i = _near_streets.pick_random()
+	var way := ways().from_door(Vector2(cell) + Vector2(0.5, 0.5))
+	if way.is_empty() or way.size() > 24:
+		return
+	var someone := Resident.make(_look(Travel.iso(way[0].x, way[0].y)), _grid)
+	someone.travel(way)
+	someone.appear()
+	_residents.append(someone)
+	add_child(someone)
+
+
+## Kupcy zwijają i rozkładają stragany.
+func _near_stalls() -> void:
+	for post: Node in _posts.values():
+		if post is StallPost:
+			(post as StallPost).update(_player.position, _tick)
 
 
 func _clean() -> void:
+	for i in range(_leaving.size() - 1, -1, -1):
+		if not is_instance_valid(_leaving[i]):
+			_leaving.remove_at(i)
+		elif _away(_leaving[i].position) > CROWD_FAR + 60.0:
+			_leaving[i].queue_free()
+			_leaving.remove_at(i)
 	for list: Array in [_residents, _travellers]:
 		for i in range(list.size() - 1, -1, -1):
 			if _away(list[i].position) > (FAR if list == _travellers else CROWD_FAR + 60.0):
@@ -116,11 +194,12 @@ func _add_resident(closest: float) -> void:
 		if _away(at) < closest:
 			continue
 		# co trzecie miejsce to grupka zajęta rozmową
-		var group := randi_range(2, 3) if randf() < 0.3 else 1
+		var watch := _residents.size() < _watch() and DayTime.outside() < 0.5
+		var group := randi_range(2, 3) if randf() < 0.3 and not watch else 1
 		var turn := randf() * TAU
 		var seconds := randf_range(25.0, 70.0)
 		for i in group:
-			var someone := Resident.make(_look(at), _grid)
+			var someone := Resident.make("straznik" if watch else _look(at), _grid)
 			if group > 1:
 				someone.chat(at, Vector2.from_angle(turn + TAU * i / group) * Vector2(27, 15), seconds)
 			else:
@@ -225,22 +304,9 @@ func _man_castle(post: Node2D, spot: Vector2) -> void:
 	post.add_child(knight)
 
 
-## Kupiec i klientka przy straganie, a nad straganem szyld.
 func _make_stall(stall: Dictionary) -> Node2D:
-	var spot: Vector2 = stall["cell"]
-	var kind: String = stall["kind"]
-	var post := Node2D.new()
-	post.y_sort_enabled = true
+	var post := StallPost.make(stall, ways)
 	add_child(post)
-	var merchant := _stand(post, Shops.KINDS[kind]["look"], spot + Vector2(0.95, 0.25), Vector2(1, 1))
-	merchant.shop = kind
-	merchant.hire(Errands.giver("kupiec_" + kind, stall["town"], stall["town"], spot))
-	var board := SignBoard.new()
-	board.kind = "targ"
-	board.text = Shops.KINDS[kind]["name"]
-	board.position = Travel.iso(spot.x, spot.y) + Vector2(0, -104)
-	post.add_child(board)
-	_stand(post, ["gospodyni", "mieszczka", "rzemieslnik"][absi(hash(spot)) % 3], spot + Vector2(1.6, 0.95), Vector2(-1, -1))
 	return post
 
 

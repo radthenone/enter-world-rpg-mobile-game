@@ -76,6 +76,10 @@ func park(cell: Vector2, direction: int) -> void:
 	_arrange()
 
 
+func is_parked() -> bool:
+	return road.is_empty()
+
+
 func _process(delta: float) -> void:
 	if road.is_empty():
 		return

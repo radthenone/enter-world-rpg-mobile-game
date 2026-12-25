@@ -20,6 +20,11 @@ const COMMON: Array[String] = [
 	"W karczmie dają gorący gulasz. Po nim nogi same niosą.", "Zmęczony? Karczmarz wynajmie ci pokój na noc.",
 	"Gildia zawsze szuka kogoś, kto szybko chodzi.", "Dorożkarz przy bramie zawiezie cię, dokąd zechcesz.",
 ]
+## Kto wieczorem idzie już spać.
+const HOMEWARD: Array[String] = [
+	"Późno już, wracam do domu.", "Dobranoc, wędrowcze. Jutro też jest dzień.", "Gaszę świecę i do łóżka.",
+	"Po nocy chodzi tylko straż i ci, co mają coś na sumieniu.", "W karczmie jeszcze nie śpią. Tam szukaj ludzi.",
+]
 const OWN := {
 	"kupiec": ["Karety kosztują, ale towar musi jechać.", "Najlepszy zarobek? Listy gildii."],
 	"chlop": ["Siano samo się nie zwiezie.", "Wóz mi skrzypi od samego rana."],

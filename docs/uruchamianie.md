@@ -22,6 +22,7 @@ Skrypt sam pobiera Godota (albo używa zmiennej `GODOT`), wypisuje tylko błędy
 - Zlecenia gildii: `godot --headless --path . -s tools/check_notices.gd` (liczba kartek, limit, wykonalność).
 - Misje mieszkańców i kupcy: `godot --headless --path . -s tools/check_errands.gd` (zlecenie, znacznik, wykonanie, zapłata, towar, dojście do straganów).
 - Pory dnia: `godot --headless --path . -s tools/check_day.gd` (przebieg doby, zapis, okna, liczba świateł).
+- Noc mieszkańców: `godot --headless --fixed-fps 30 --path . -s tools/check_night.gd` (drogi do domów, straż, dzwonki, śpiący zleceniodawcy).
 - Zrzuty i testy dotyku: `xvfb-run -s "-screen 0 1280x720x24"` z `--resolution 1280x720`
   (w `--headless` dotyk nie trafia w joystick).
 - Ostrzeżenie o V-Sync pochodzi z kontenera.

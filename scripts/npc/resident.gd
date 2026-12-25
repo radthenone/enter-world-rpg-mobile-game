@@ -16,6 +16,10 @@ var speed := 42.0
 var grid: AStarGrid2D
 ## Gość na stołku nie odwraca się podczas rozmowy.
 var seated := false
+## Śpi: na łóżku (in_bed) albo na stojąco przy pracy. Rozmowa najpierw go budzi.
+var asleep := false
+## Idzie do domu i zniknie w drzwiach.
+var leaving := false
 ## Pojazdy w okolicy, wspólne dla wszystkich mieszkańców. Pojazdy same się dopisują i wypisują.
 static var wagons: Array[Node2D] = []
 
@@ -25,6 +29,16 @@ var _next := 0
 var _wait := 0.0
 var _late := 0.0
 var _side := Vector2.ZERO
+var _body: StaticBody2D
+var _badge: QuestBadge
+## Co zrobić na końcu drogi z travel().
+var _arrived := Callable()
+## Ile razy na tej drodze stanął przed graczem.
+var _blocked := 0
+var _sleep_sign: SleepSign
+var _head: Sprite2D
+## Gdzie staje po wstaniu z łóżka.
+var _beside := Vector2.ZERO
 
 
 static func make(sheet: String, streets: AStarGrid2D = null) -> Resident:
@@ -54,7 +68,91 @@ func stay_inside(cells: AStarGrid2D) -> void:
 func hire(who: Dictionary) -> void:
 	giver = who
 	role = who["role"]
-	add_child(QuestBadge.make(who))
+	_badge = QuestBadge.make(who)
+	add_child(_badge)
+
+
+## Przestaje handlować i zlecać misje, bo idzie do domu.
+func retire() -> void:
+	shop = ""
+	role = ""
+	giver = {}
+	if _badge:
+		_badge.queue_free()
+		_badge = null
+	drop_body()
+
+
+# ---------- droga do domu i z domu ----------
+## Idzie podaną drogą (kafelki), a na końcu woła arrived.
+func travel(way: PackedVector2Array, arrived := Callable()) -> void:
+	position = Travel.iso(way[0].x, way[0].y)
+	_side = Vector2.ZERO
+	_path = way
+	_next = 1
+	_wait = 0.0
+	_arrived = arrived
+	_blocked = 0
+
+
+func _has_route() -> bool:
+	return leaving or _arrived.is_valid()
+
+
+## Idzie do drzwi i w nich znika. Bez drogi po prostu odchodzi w cień.
+func go_home(way: PackedVector2Array) -> void:
+	leaving = true
+	if way.is_empty():
+		_vanish()
+		return
+	var here := WorldMap.cell_of(position)
+	travel(PackedVector2Array([here]) + way, _vanish)
+
+
+func _vanish() -> void:
+	remove_from_group(&"talk")
+	var tween := create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(queue_free)
+
+
+func appear() -> void:
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
+
+
+# ---------- sen ----------
+## Drzemie tam, gdzie stoi.
+func doze() -> void:
+	asleep = true
+	_sleep_sign = SleepSign.make(Vector2(12, -66))
+	add_child(_sleep_sign)
+
+
+## Leży w łóżku: widać tylko głowę na poduszce. pillow to miejsce głowy względem środka łóżka, beside to miejsce obok niego.
+func lie_down(pillow: Vector2, beside: Vector2) -> void:
+	asleep = true
+	_beside = beside
+	_sheet.hide()
+	_head = _sheet.head()
+	_head.position = pillow
+	_head.rotation = deg_to_rad(62.0 if pillow.x > 0.0 else -62.0)
+	add_child(_head)
+	_sleep_sign = SleepSign.make(pillow + Vector2(4, -14))
+	add_child(_sleep_sign)
+
+
+func _wake(hud: TalkHud) -> void:
+	asleep = false
+	_sleep_sign.queue_free()
+	if _head:
+		_head.queue_free()
+		_head = null
+		position = _beside
+		_sheet.show()
+		appear()
+	_look_at_player()
+	hud.say(IndoorLines.title(role), IndoorLines.WOKEN.pick_random())
 
 
 func face(direction: int) -> void:
@@ -78,13 +176,25 @@ func add_body() -> void:
 	shape.shape = circle
 	body.add_child(shape)
 	add_child(body)
+	_body = body
+
+
+func drop_body() -> void:
+	if _body:
+		_body.queue_free()
+		_body = null
 
 
 func talk_label() -> String:
+	if asleep:
+		return "Obudź"
 	return "Handluj" if shop != "" else "Rozmawiaj"
 
 
 func talk(hud: TalkHud) -> void:
+	if asleep:
+		_wake(hud)
+		return
 	_wait = maxf(_wait, 5.0)
 	if not seated:
 		_look_at_player()
@@ -100,11 +210,11 @@ func talk(hud: TalkHud) -> void:
 			line.call()
 		return
 	var text := Adventure.current().heard(look)
-	hud.say(NpcLines.TITLES[look], text if text != "" else NpcLines.pick(look))
+	hud.say(NpcLines.TITLES[look], text if text != "" else NpcLines.HOMEWARD.pick_random() if leaving else NpcLines.pick(look))
 
 
 func _process(delta: float) -> void:
-	if grid == null:
+	if grid == null and _next >= _path.size():
 		return
 	var player := get_tree().get_first_node_in_group(&"player") as Node2D
 	# poza ekranem wystarczy ruch co czwartą klatkę
@@ -119,6 +229,8 @@ func _process(delta: float) -> void:
 		_sheet.advance(0.0)
 		return
 	if _next >= _path.size():
+		if leaving:
+			return
 		_choose()
 		return
 	var goal := Travel.iso(_path[_next].x, _path[_next].y) + _side
@@ -128,12 +240,17 @@ func _process(delta: float) -> void:
 	var step := pace * delta
 	if player:
 		var gap := player.global_position - global_position
-		if gap.length_squared() < 900.0 and gap.dot(way) > 0.0:
+		if gap.length_squared() < 900.0 and gap.dot(way) > 0.0 and _blocked < 3:
 			_look_at_player()
 			_wait = 1.0
+			# kto ma wyznaczoną drogę, po chwili omija gracza, żeby nie stać do rana
+			_blocked += int(_has_route())
 			return
 	for wagon in wagons:
 		var gap := wagon.global_position - global_position
+		# kto ma wyznaczoną drogę do drzwi, mija stojącą dorożkę, zamiast czekać na nią całą noc
+		if _has_route() and (wagon as Traveller).is_parked():
+			continue
 		if gap.length_squared() < 7000.0 and gap.dot(way) > 0.0:
 			_sheet.advance(0.0)   # przepuszcza pojazd
 			_wait = 0.5
@@ -143,6 +260,11 @@ func _process(delta: float) -> void:
 		_next += 1
 		if _next >= _path.size():
 			_wait = randf_range(1.5, 6.0)
+			if _arrived.is_valid():
+				_sheet.advance(0.0)
+				var arrived := _arrived
+				_arrived = Callable()
+				arrived.call()
 		return
 	position += way.normalized() * step
 	_sheet.direction = NpcSheet.towards(way)
