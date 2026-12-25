@@ -18,6 +18,9 @@
   Nowy rodzaj budynku dopisz do `MARK_NAMES` i narysuj mu znaczek w `tools/map_icons.py`. Te same znaczki są na szyldach
   nad drzwiami (`scripts/town/sign_board.gd`, stawia je `doors.gd`). Zwykłe domy nie mają podpisu.
 - **Cel:** dotknięcie miejsca na mapie ustawia `MapView.goal`; mapka pokazuje strzałkę i odległość, a cel znika po dojściu.
+- Ścieżki pod drzwi liczy `_trails()` w `world_map.gd`: od każdego wejścia z `BUILDINGS` do najbliższej ulicy, z ominięciem
+  budynków, murów i straganów. Drobiazgi z `MOVABLE` znikają z przejścia. Nowy dom dostaje ścieżkę sam. Popielny Rynek ma
+  własną scenę, więc jego ścieżki są wpisane w `HOME_TRAILS`.
 - Po większej zmianie mapy sprawdź po drogach, czy z Popielnego Rynku da się dojść do wszystkich drzwi i bram.
 - Budynki importujemy jako lossy (`compress/mode=1`, jakość 0.85).
 - `building.gd` robi budynek albo drzewo przezroczystym, gdy zasłania postać. Sortowanie po Y działa dla podstaw o bokach

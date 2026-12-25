@@ -338,6 +338,15 @@ func _draw_kinds() -> Image:
 			bytes[at + k] = 0
 		if index >= 8:
 			bytes[at + mini((index - 8) / 16, 3)] = 255
+	for i: int in WorldMap.trails:
+		var trail: Array = WorldMap.trails[i]
+		var at := i * 4 + int(channel[trail[0]])
+		var other := i * 4 + 1 - int(channel[trail[0]])
+		var home := WorldMap.HOME.has_point(Vector2i(i % full.size.x, i / full.size.x) + full.position)
+		# w Popielnym Rynku ścieżka nie zakrywa bruku ze sceny
+		if home and bytes[other] == 255:
+			continue
+		bytes[at] = maxi(bytes[at] if home else 0, int(trail[1] * 255.0))
 	return Image.create_from_data(full.size.x, full.size.y, false, Image.FORMAT_RGBA8, bytes)
 
 

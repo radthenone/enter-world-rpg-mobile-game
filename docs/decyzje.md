@@ -18,6 +18,8 @@
 - **Wygląd świata (2026-12-25):** jasna wersja była „cukierkowa”. Przyjęty styl to „malowana złota godzina” na modelach
   Quaternius, z ciemniejszym kontrastem. Mapa zostaje ta sama, tylko dopasowana. Najsłabsze były ścieżki, wnętrza, puste miejsca
   w zamkach oraz lasy i łąki. Postacie anime i panele zostają bez zmian.
+- **Miasta (2026-12-25):** ścieżka ma dochodzić pod drzwi każdego domu. Zamek zawsze w ukośnym rzucie 3D jak reszta gry,
+  nigdy płasko od przodu. Nowe wnętrza i lasy podobają się.
 - **Pory dnia (następny etap):** dzień, zmierzch i ciemna noc ze światłem ognisk, pochodni wojownika (w drugiej ręce) i kulki nad
   różdżką maga; nocą mieszkańcy idą do domów.
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
