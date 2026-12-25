@@ -119,6 +119,22 @@ const DOORS := {
 	"warownia": [Vector2(0, 1.95), Vector2(0, 1)], "katedra": [Vector2(0, 2.3), Vector2(0, 1)],
 }
 
+## Ścieżki pod drzwi w Popielnym Rynku, który ma własną scenę: [rodzaj, punkty...].
+const HOME_TRAILS := [
+	[DIRT, 5.5, 4.9, 5.6, 6.0, 6.4, 6.5, 7.6, 6.5], [DIRT, 17.9, 7.5, 18.8, 7.8, 19.2, 8.6, 19.2, 10.4],
+	[DIRT, 10.9, 16.5, 11.6, 16.5], [DIRT, 14.5, 16.9, 14.5, 18.2], [DIRT, 16.5, 3.9, 16.5, 4.6],
+	[COBBLE, 10.5, 6.9, 10.5, 8.0], [COBBLE, 6.9, 10.5, 8.0, 10.5],
+]
+## Połowa boku budynków i rzeczy, które mają własną scenę, więc nie ma ich w World.SIZE.
+const SOLID := {
+	"karczma": Vector2(2, 2), "ratusz": Vector2(2, 2), "kuznia": Vector2(1.5, 1.5), "dom_fioletowy": Vector2(1.5, 1.5),
+	"dom_czerwony": Vector2(1.5, 1.5), "dom_zielony": Vector2(1.5, 1.5), "dom_niebieski": Vector2(1.5, 1.5),
+	"studnia": Vector2(0.58, 0.58), "stragan_czerwony": Vector2(0.95, 0.55), "stragan_niebieski": Vector2(0.95, 0.55),
+	"plot_x": Vector2(0.5, 0.1), "plot_y": Vector2(0.1, 0.5), "latarnia": Vector2(0.1, 0.1), "drogowskaz": Vector2(0.1, 0.1),
+}
+## Drobiazgi, które znikają, gdy przez ich miejsce biegnie ścieżka do drzwi. Reszta rzeczy ją odgina.
+const MOVABLE := ["krzak", "kwiaty_1", "kwiaty_2", "beczki", "beczka", "skrzynie", "worki_dwor", "siano", "kamien", "wozek_dwor", "drzewo_1", "drzewo_2", "drzewo_3", "sosna"]
+
 ## Podpisy na mapie i szyldach. Zwykłe domy nie mają podpisu.
 const MARK_NAMES := {
 	"karczma": "Karczma", "gildia": "Gildia", "kuznia": "Kuźnia", "ratusz": "Ratusz", "katedra": "Katedra",
@@ -213,6 +229,8 @@ static var SQUARES := {}
 ## Kafelki wody pod mostami i pomostami, po których można chodzić.
 static var decks := {}
 static var terrain := PackedByteArray()
+## Ścieżki pod drzwi: numer kafelka w terrain -> [COBBLE albo DIRT, siła 0-1]. Ułamki dają gładki brzeg pod dowolnym kątem.
+static var trails := {}
 ## Rzeczy ustawione na stałe w kawałkach mapy: Vector2i -> [[rodzaj, x, y, odcień], ...].
 ## Las dokłada dopiero items(), bo cały świat naraz liczyłby się zbyt długo.
 static var chunks := {}
@@ -303,6 +321,7 @@ static func build() -> void:
 	_objects()
 	_wilds()
 	_ponds()
+	_trails()
 
 
 static func _put(x: int, y: int, kind: int) -> void:
@@ -416,6 +435,133 @@ static func _ground() -> void:
 					_put(x, y, WATER)
 				_add("molo", x + 0.5, y + 0.5)
 				decks[Vector2i(x, y)] = true
+
+
+## Prowadzi ścieżkę od każdych drzwi do najbliższej ulicy albo drogi, z ominięciem budynków i murów.
+static func _trails() -> void:
+	for trail: Array in HOME_TRAILS:
+		var line := PackedVector2Array()
+		for i in range(1, trail.size(), 2):
+			line.append(Vector2(trail[i], trail[i + 1]))
+		_wear(line, trail[0])
+	var solid := {}
+	for key: Vector2i in chunks:
+		for item: Array in chunks[key]:
+			var half: Vector2 = Vector2.ZERO if item[0] in MOVABLE else World.SIZE.get(item[0], SOLID.get(item[0], Vector2(0.3, 0.3)))
+			if half == Vector2.ZERO:
+				continue
+			# pół kafelka zapasu, żeby ścieżka nie tarła o ściany; punkty siatki leżą co pół kafelka
+			var from := ((Vector2(item[1], item[2]) - half - Vector2(0.45, 0.45)) * 2.0).ceil()
+			var to := ((Vector2(item[1], item[2]) + half + Vector2(0.45, 0.45)) * 2.0).floor()
+			for y in range(int(from.y), int(to.y) + 1):
+				for x in range(int(from.x), int(to.x) + 1):
+					solid[Vector2i(x, y)] = true
+	for item: Array in BUILDINGS:
+		var door: Array = DOORS[item[0]]
+		var wall: Vector2 = Vector2(item[1], item[2]) + door[0]
+		var line := _trail(wall, door[1], solid)
+		if line.is_empty():
+			push_warning("Brak ścieżki do drzwi: %s" % [item])
+			continue
+		var kind := at(floori(line[-1].x), floori(line[-1].y))
+		_wear(line, kind)
+		_clear(line)
+
+
+## Najkrótsza droga od drzwi do ulicy: przeszukiwanie wszerz, potem wyprostowanie i zaokrąglenie zakrętów.
+static func _trail(wall: Vector2, out: Vector2, solid: Dictionary) -> PackedVector2Array:
+	var start := Vector2i(((wall + out * 0.8) * 2.0).round())
+	var from := {start: start}
+	var queue: Array[Vector2i] = [start]
+	var head := 0
+	var end := Vector2i.MAX
+	while head < queue.size() and head < 4000:
+		var node := queue[head]
+		head += 1
+		if _is_street(node):
+			end = node
+			break
+		for step: Vector2i in [Vector2i(out), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+			var next := node + step
+			if not from.has(next) and not solid.has(next) and at(next.x >> 1, next.y >> 1) != WATER:
+				from[next] = node
+				queue.append(next)
+	if end == Vector2i.MAX:
+		return PackedVector2Array()
+	var nodes: Array[Vector2i] = [end]
+	while nodes[-1] != start:
+		nodes.append(from[nodes[-1]])
+	nodes.reverse()
+	var line := PackedVector2Array([wall - out * 0.1, Vector2(start) / 2.0])
+	var i := 0
+	while i < nodes.size() - 1:
+		var j := nodes.size() - 1
+		while j > i + 1 and not _is_clear(nodes[i], nodes[j], solid):
+			j -= 1
+		line.append(Vector2(nodes[j]) / 2.0)
+		i = j
+	for turn in 2:
+		var smooth := PackedVector2Array([line[0]])
+		for k in line.size() - 1:
+			smooth.append(line[k].lerp(line[k + 1], 0.25))
+			smooth.append(line[k].lerp(line[k + 1], 0.75))
+		smooth.append(line[-1])
+		line = smooth
+	return line
+
+
+## Czy punkt siatki leży w środku ulicy, a nie tylko na jej brzegu.
+static func _is_street(node: Vector2i) -> bool:
+	for corner: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+		var kind := at((node.x + corner.x) >> 1, (node.y + corner.y) >> 1)
+		if kind != COBBLE and kind != DIRT:
+			return false
+	return true
+
+
+static func _is_clear(a: Vector2i, b: Vector2i, solid: Dictionary) -> bool:
+	var steps := maxi(absi(b.x - a.x), absi(b.y - a.y)) * 2
+	for step in steps + 1:
+		if solid.has(Vector2i(Vector2(a).lerp(Vector2(b), float(step) / steps).round())):
+			return false
+	return true
+
+
+## Wydeptuje ścieżkę: kafelki dostają siłę zależną od odległości od linii.
+static func _wear(line: PackedVector2Array, kind: int) -> void:
+	var area := Rect2(line[0], Vector2.ZERO)
+	for point in line:
+		area = area.expand(point)
+	area = area.grow(1.3)
+	for y in range(floori(area.position.y), ceili(area.end.y)):
+		for x in range(floori(area.position.x), ceili(area.end.x)):
+			var index := (y - FULL.position.y) * FULL.size.x + x - FULL.position.x
+			if terrain[index] != SOIL and not trails.has(index):
+				continue
+			var power := clampf((1.2 - _distance(Vector2(x + 0.5, y + 0.5), line)) / 0.7, 0.0, 1.0)
+			if power > 0.0 and (not trails.has(index) or trails[index][1] < power):
+				trails[index] = [kind, power]
+				if power > 0.55:
+					terrain[index] = kind
+
+
+static func _distance(spot: Vector2, line: PackedVector2Array) -> float:
+	var best := INF
+	for i in line.size() - 1:
+		best = minf(best, spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, line[i], line[i + 1])))
+	return best
+
+
+## Zabiera z przejścia krzaki, beczki i inne drobiazgi.
+static func _clear(line: PackedVector2Array) -> void:
+	var keys := {}
+	for point in line:
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			keys[Vector2i(((point + corner) / CHUNK).floor())] = true
+	for key: Vector2i in keys:
+		if chunks.has(key):
+			chunks[key] = (chunks[key] as Array).filter(func(item: Array) -> bool:
+				return not item[0] in MOVABLE or _distance(Vector2(item[1], item[2]), line) > 0.8)
 
 
 static func _objects() -> void:
