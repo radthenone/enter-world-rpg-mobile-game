@@ -166,16 +166,16 @@ func _add_traveller(closest: float) -> void:
 ## Stałe miejsca: straż i dorożki przy bramach, dziedzińce zamków, kupcy przy straganach.
 func _man_posts() -> void:
 	var gates := WorldMap.GATES
-	var stalls := Routes.stalls()
+	var stalls := Shops.stalls()
 	for i in gates.size() + stalls.size():
-		var spot := Vector2(gates[i][0], gates[i][1]) if i < gates.size() else stalls[i - gates.size()]
+		var spot := Vector2(gates[i][0], gates[i][1]) if i < gates.size() else stalls[i - gates.size()]["cell"] as Vector2
 		var away := _away(Travel.iso(spot.x, spot.y))
 		if _posts.has(i):
 			if away > FAR + 300.0:
 				(_posts[i] as Node).queue_free()
 				_posts.erase(i)
 		elif away < FAR + 150.0:
-			_posts[i] = _make_post(spot, gates[i][2]) if i < gates.size() else _make_stall(spot)
+			_posts[i] = _make_post(spot, gates[i][2]) if i < gates.size() else _make_stall(stalls[i - gates.size()])
 
 
 func _make_post(spot: Vector2, out: Vector2) -> Node2D:
@@ -186,7 +186,10 @@ func _make_post(spot: Vector2, out: Vector2) -> Node2D:
 	# przed bramą zwróconą w głąb ekranu mur zasłoniłby straż, więc stoi po stronie miasta
 	var front := out if out.x + out.y > 0.0 else -out
 	for k: float in [-1.0, 1.0]:
-		_stand(post, "straznik", spot + front * 0.95 + side * 1.35 * k, front)
+		var guard := _stand(post, "straznik", spot + front * 0.95 + side * 1.35 * k, front)
+		var town := Routes.town_at(spot, 1.0)
+		if k > 0.0 and not town.is_empty() and not Routes.is_castle_gate(spot):
+			guard.hire(Errands.giver("straz_bramy", town[0], town[0], spot + front * 0.95 + side * 1.35))
 	if Routes.is_castle_gate(spot):
 		_man_castle(post, spot)
 		return post
@@ -201,12 +204,13 @@ func _make_post(spot: Vector2, out: Vector2) -> Node2D:
 
 
 ## Nieruchoma postać zwrócona w podaną stronę (kafelki).
-func _stand(post: Node2D, look: String, cell: Vector2, way: Vector2) -> void:
+func _stand(post: Node2D, look: String, cell: Vector2, way: Vector2) -> Resident:
 	var someone := Resident.make(look)
 	someone.position = Travel.iso(cell.x, cell.y)
 	someone.face(NpcSheet.towards(Travel.iso(way.x, way.y)))
 	someone.add_body()
 	post.add_child(someone)
+	return someone
 
 
 ## Krata w bramie zamku, warta przy drzwiach i szpaler na dziedzińcu.
@@ -221,12 +225,21 @@ func _man_castle(post: Node2D, spot: Vector2) -> void:
 	post.add_child(knight)
 
 
-## Kupiec i klientka przy straganie.
-func _make_stall(spot: Vector2) -> Node2D:
+## Kupiec i klientka przy straganie, a nad straganem szyld.
+func _make_stall(stall: Dictionary) -> Node2D:
+	var spot: Vector2 = stall["cell"]
+	var kind: String = stall["kind"]
 	var post := Node2D.new()
 	post.y_sort_enabled = true
 	add_child(post)
-	_stand(post, "kupiec", spot + Vector2(0.95, 0.25), Vector2(1, 1))
+	var merchant := _stand(post, Shops.KINDS[kind]["look"], spot + Vector2(0.95, 0.25), Vector2(1, 1))
+	merchant.shop = kind
+	merchant.hire(Errands.giver("kupiec_" + kind, stall["town"], stall["town"], spot))
+	var board := SignBoard.new()
+	board.kind = "targ"
+	board.text = Shops.KINDS[kind]["name"]
+	board.position = Travel.iso(spot.x, spot.y) + Vector2(0, -104)
+	post.add_child(board)
 	_stand(post, ["gospodyni", "mieszczka", "rzemieslnik"][absi(hash(spot)) % 3], spot + Vector2(1.6, 0.95), Vector2(-1, -1))
 	return post
 

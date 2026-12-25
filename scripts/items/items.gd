@@ -151,13 +151,14 @@ static func exists(id: String) -> bool:
 const SIMPLE: Array[String] = ["knife_old", "stick", "sword_wood", "bow_plain", "shield_plank"]
 
 
-## Nowy losowy przedmiot dla roli outfit, najlepiej na miejsce slot (pusty napis to dowolne).
-static func roll(level: int, rarity: int, outfit: String, slot := "") -> String:
+## Nowy losowy przedmiot dla roli outfit, najlepiej na miejsce slot (pusty napis to dowolne). random: powtarzalne losowanie (kupcy).
+static func roll(level: int, rarity: int, outfit: String, slot := "", random: RandomNumberGenerator = null) -> String:
 	var bases := ALL.keys().filter(func(base: String) -> bool: return usable(base, outfit) and base not in SIMPLE)
 	var fitting := bases.filter(func(base: String) -> bool: return ALL[base]["slot"] == slot)
 	if not fitting.is_empty():
 		bases = fitting
-	return "%s~%d~%d~%d" % [bases.pick_random(), maxi(1, level), clampi(rarity, 0, 3), randi()]
+	var pick := random.randi() if random else randi()
+	return "%s~%d~%d~%d" % [bases[pick % bases.size()], maxi(1, level), clampi(rarity, 0, 3), random.randi() if random else randi()]
 
 
 ## Ile złota jest wart przedmiot.

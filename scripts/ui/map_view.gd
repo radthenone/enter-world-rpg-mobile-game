@@ -1,12 +1,14 @@
 class_name MapView
 extends Control
-## Okrągła mapka w rogu, napis z nazwą odwiedzanego miejsca i cel wybrany na dużej mapie (big_map.gd).
+## Okrągła mapka w rogu, napis z nazwą odwiedzanego miejsca i strzałka do celu z dużej mapy (big_map.gd) albo do śledzonej misji.
 
 const GOLD := Color("c9a45c")
 const PARCHMENT := Color("e8dcc0")
 const RADIUS := 100.0
 ## Ile pikseli ekranu ma na mapce jeden kafelek (w poziomie, na osi siatki).
 const SMALL_SCALE := 5.5
+## Bliżej niż tyle pikseli mapki strzałka jest zbędna, bo cel widać obok postaci.
+const NEAR := 26.0
 const ICON := "res://assets/ui/map/%s.png"
 ## Mapka jest mała, więc mniej ważne znaczki są tylko na dużej mapie.
 const ONLY_BIG: Array[String] = ["stajnia"]
@@ -42,6 +44,9 @@ func _ready() -> void:
 	var world := get_node_or_null(^"../../World") as World
 	if world:
 		world.place_changed.connect(_on_place_changed)
+		var pins := QuestPins.new()
+		pins.player = player
+		world.get_parent().add_child.call_deferred(pins)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -76,8 +81,8 @@ static func _projection(scale_: float, centre: Vector2, middle: Vector2) -> Tran
 
 
 ## Odległość do celu słowami, np. „84 kroki”.
-static func steps(from: Vector2) -> String:
-	var count := roundi(from.distance_to(goal["cell"]))
+static func steps(from: Vector2, to: Dictionary = goal) -> String:
+	var count := roundi(from.distance_to(to["cell"]))
 	var few := count % 10 in [2, 3, 4] and count % 100 not in [12, 13, 14]
 	return "%d %s" % [count, "krok" if count == 1 else "kroki" if few else "kroków"]
 
@@ -117,25 +122,36 @@ func _draw() -> void:
 		var at := to_screen * (site["cell"] as Vector2)
 		if at.distance_to(middle) < RADIUS - 14.0:
 			icon(self, "loch", at, 27.0)
+	var quests := QuestMarks.all(cell)
+	for mark in quests:
+		var at := to_screen * (mark["cell"] as Vector2)
+		if at.distance_to(middle) < RADIUS - 14.0:
+			icon(self, mark["kind"], at, 30.0)
 	draw_circle(middle, 8.0, Color.BLACK)
 	draw_circle(middle, 6.0, Color("ff5a3c"))
 	draw_circle(middle, 2.5, Color.WHITE)
 	draw_arc(middle, RADIUS, 0, TAU, 64, GOLD, 5.0, true)
-	if not goal.is_empty():
-		_draw_goal(to_screen, middle, cell)
+	# strzałka prowadzi do celu wybranego na dużej mapie, a bez niego do śledzonej misji
+	var target := goal if not goal.is_empty() else QuestMarks.tracked(cell)
+	if not target.is_empty():
+		_draw_goal(target, to_screen, middle, cell)
 
 
-## Flaga w miejscu celu albo na brzegu mapki, a obok mapki nazwa i odległość.
-func _draw_goal(to_screen: Transform2D, middle: Vector2, cell: Vector2) -> void:
-	var away := to_screen * (goal["cell"] as Vector2) - middle
-	if away.length() > RADIUS - 6.0:
+## Strzałka wewnątrz obręczy, flaga w miejscu celu, a obok mapki nazwa i odległość.
+func _draw_goal(target: Dictionary, to_screen: Transform2D, middle: Vector2, cell: Vector2) -> void:
+	var away := to_screen * (target["cell"] as Vector2) - middle
+	if target == goal and away.length() < RADIUS - 14.0:
+		icon(self, "cel", middle + away, 34.0)
+	if away.length() > NEAR:
 		var way := away.normalized()
-		var side := way.orthogonal() * 13.0
-		away = way * (RADIUS - 6.0)
-		draw_colored_polygon(PackedVector2Array([middle + way * (RADIUS + 22.0), middle + away + side, middle + away - side]), Color("e8541c"))
-	icon(self, "cel", middle + away, 34.0)
+		var tip := middle + way * (RADIUS - 5.0)
+		var side := way.orthogonal() * 12.0
+		var shape := PackedVector2Array([tip, tip - way * 25.0 + side, tip - way * 18.0, tip - way * 25.0 - side])
+		draw_colored_polygon(shape, Color("ff7a2e") if target == goal else Color("ffd23c"))
+		shape.append(shape[0])
+		draw_polyline(shape, Color.BLACK, 2.5, true)
 	var font := get_theme_default_font()
-	var lines := [[goal["title"], 20, Color("ffd9a0")], [steps(cell), 18, PARCHMENT]]
+	var lines := [[target["title"], 20, Color("ffd9a0")], [steps(cell, target), 18, PARCHMENT]]
 	var y := 26.0
 	for line: Array in lines:
 		var left := Vector2(-14.0 - font.get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, line[1]).x, y)

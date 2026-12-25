@@ -73,6 +73,10 @@ static func load_saved(outfit := "traveler", path := SAVE_PATH) -> Equipment:
 	return result
 
 
+func outfit() -> String:
+	return _outfit
+
+
 func can_wear(id: String) -> bool:
 	return Items.usable(id, _outfit)
 

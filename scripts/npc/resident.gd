@@ -8,6 +8,10 @@ const OFFSCREEN := 480.0
 var look := ""
 ## Rola we wnętrzu (IndoorLines). Pusta: zwykły przechodzień z kwestiami NpcLines.
 var role := ""
+## Kim jest jako zleceniodawca misji (Errands.giver). Puste: nie ma misji.
+var giver := {}
+## Rodzaj sklepu (Shops.KINDS), jeśli ta osoba handluje.
+var shop := ""
 var speed := 42.0
 var grid: AStarGrid2D
 ## Gość na stołku nie odwraca się podczas rozmowy.
@@ -46,6 +50,13 @@ func stay_inside(cells: AStarGrid2D) -> void:
 	_side = Vector2.ZERO
 
 
+## Ta osoba może zlecać misje, więc dostaje znaczek nad głową.
+func hire(who: Dictionary) -> void:
+	giver = who
+	role = who["role"]
+	add_child(QuestBadge.make(who))
+
+
 func face(direction: int) -> void:
 	_sheet.direction = direction
 
@@ -70,15 +81,23 @@ func add_body() -> void:
 
 
 func talk_label() -> String:
-	return "Rozmawiaj"
+	return "Handluj" if shop != "" else "Rozmawiaj"
 
 
 func talk(hud: TalkHud) -> void:
 	_wait = maxf(_wait, 5.0)
 	if not seated:
 		_look_at_player()
+	var line := func() -> void: hud.say(IndoorLines.title(role), IndoorLines.pick(role))
+	if shop != "":
+		line = func() -> void: ShopScreen.open(hud, shop, IndoorLines.title(role), giver["place"] + role)
 	if role != "":
-		hud.say(IndoorLines.title(role), IndoorLines.pick(role))
+		# zlecenia gildii mają pierwszeństwo przed własnymi sprawami strażnika
+		var news := Adventure.current().heard(look) if role == "straz_bramy" else ""
+		if news != "":
+			hud.say(IndoorLines.title(role), news)
+		elif giver.is_empty() or not Errands.talk(hud, giver, "Pokaż towary" if shop != "" else "Porozmawiaj", line, shop != ""):
+			line.call()
 		return
 	var text := Adventure.current().heard(look)
 	hud.say(NpcLines.TITLES[look], text if text != "" else NpcLines.pick(look))

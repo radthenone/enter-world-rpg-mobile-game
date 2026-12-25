@@ -25,6 +25,9 @@ const GLOOM := Color(0.56, 0.56, 0.68)
 const GLOOMY := ["krypta", "loch", "cela", "piwnica", "grobowiec"]
 const STAIRS_UP := 2.4
 
+## Kto w kuźni handluje i czym.
+const SHOPS := {"kowal": "bron", "platnerz": "zbroja"}
+
 ## Światło mebla: kolor, siła, wielkość, wysokość w pikselach.
 const LIGHTS := {
 	"kominek": [FIRE, 1.2, 1.8, 24.0], "palenisko": [FIRE, 1.4, 1.9, 44.0], "kociol": [FIRE, 0.9, 1.1, 14.0],
@@ -36,6 +39,9 @@ var _offsets: Dictionary
 var _player: Player
 var _hud: TalkHud
 var _level := 0
+var _room := ""
+## Role, które na tym piętrze już mają swojego zleceniodawcę.
+var _hired := {}
 ## Wszystko, co należy do bieżącego piętra.
 var _floor: Node2D
 ## Nazwa pokoju -> {node, area, order, lights, near, title}.
@@ -64,6 +70,7 @@ func _ready() -> void:
 		room = "dom"
 	if WorldMap.BUILDINGS.is_empty():
 		WorldMap.build()
+	_room = room
 	_plan = FloorPlans.pick(room, Travel.place, Travel.return_position)
 	_offsets = JSON.parse_string(FileAccess.get_file_as_string("res://assets/interiors/offsets.json"))
 	RenderingServer.set_default_clear_color(Color(0.03, 0.025, 0.035))
@@ -115,6 +122,7 @@ func _show_level(index: int) -> void:
 	_floor.y_sort_enabled = true
 	add_child(_floor)
 	_rooms.clear()
+	_hired.clear()
 	_walls.clear()
 	_tall.clear()
 	_doors.clear()
@@ -583,6 +591,11 @@ func _people(info: Dictionary, decor: RoomDecor) -> void:
 		else:
 			var resident := Resident.make(someone[0])
 			resident.role = someone[1]
+			if _gives(someone[1], info):
+				resident.hire(_giver(someone[1]))
+			if someone[1] in SHOPS and _plan["kind"] == "kuznia":
+				resident.shop = SHOPS[someone[1]]
+				resident.giver = _giver(someone[1])
 			figure = resident
 			if someone[3]:
 				if cells == null:
@@ -595,10 +608,16 @@ func _people(info: Dictionary, decor: RoomDecor) -> void:
 		figure.position = Travel.iso(spot.x, spot.y)
 		figure.z_index = Z_THINGS
 		node.add_child(figure)
-	var actions := {"karczmarz": TavernMenu.open, "sen": _sleep, "tablica": BoardScreen.open, "okienko": GuildMenu.open, "mistrz": GuildMenu.master,
-		"szambelan": _chamberlain, "krol": _speak.bind("krol"), "krolowa": _speak.bind("krolowa")}
+	var actions := {"karczmarz": _host.bind("karczmarz", TavernMenu.open), "sen": _sleep, "tablica": BoardScreen.open, "okienko": GuildMenu.open, "mistrz": _host.bind("mistrz", GuildMenu.master),
+		"szambelan": _host.bind("szambelan", _chamberlain),
+		"krol": _host.bind("krol", _speak.bind("krol")), "krolowa": _host.bind("krolowa", _speak.bind("krolowa"))}
 	for item: Array in decor.spots:
 		_spot(node, item[0], item[1], actions[item[2]])
+		if item[2] in Household.HOSTS and _gives(item[2], info):
+			var badge := QuestBadge.make(_giver(item[2]), 96.0)
+			badge.position += Travel.iso(item[1].x, item[1].y)
+			badge.z_index = Z_FRONT
+			node.add_child(badge)
 	if decor.theme in ["karczma", "biesiada", "gildia"]:
 		var seats := decor.seats.duplicate()
 		seats.shuffle()
@@ -634,6 +653,30 @@ func _walkable(decor: RoomDecor) -> AStarGrid2D:
 				if mark.intersects(Rect2(x + 0.3, y + 0.3, 0.4, 0.4)):
 					cells.set_point_solid(Vector2i(x, y))
 	return cells
+
+
+func _giver(role: String) -> Dictionary:
+	var cell := WorldMap.cell_of(Travel.return_position)
+	var town := Routes.town_at(cell, 1.0)
+	return Errands.giver(role, Travel.place, "" if town.is_empty() else town[0], cell, _room)
+
+
+## Misje zleca tylko pierwsza osoba o danej roli, do której da się dojść bez klucza.
+func _gives(role: String, info: Dictionary) -> bool:
+	var home: Dictionary = Household.of(_room, Travel.place, Travel.return_position).get(role, {})
+	return not home.is_empty() and home["level"] == _level and _rooms.get(home["id"], {}) == info and not _hired.has(role) and _hire(role)
+
+
+func _hire(role: String) -> bool:
+	_hired[role] = true
+	return true
+
+
+## Gospodarz z własnym oknem: najpierw misje, potem jego zwykłe sprawy.
+func _host(hud: TalkHud, role: String, usual: Callable) -> void:
+	var plain := role in ["krol", "krolowa"]
+	if not Errands.talk(hud, _giver(role), "Porozmawiaj" if plain else "Inne sprawy", usual.bind(hud), not plain):
+		usual.call(hud)
 
 
 func _speak(hud: TalkHud, role: String) -> void:

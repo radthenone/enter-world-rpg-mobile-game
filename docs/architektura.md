@@ -39,6 +39,10 @@ Warstwy kolizji: 1 ściany, 2 bohaterowie, 4 potwory.
 - `Monster.spawn(rodzic, rodzaj, poziom, miejsce, opcje)` tworzy potwora, `Combat.bus().monster_killed` zgłasza zabicie,
   `monster.zone` to „las”, „pole” albo „cmentarz” (na tym opierają się misje).
 - Zlecenia gildii: `Adventure.jobs`, postęp liczy `Missions` (słucha `monster_killed`, lochy wołają `reached_depth()` i `boss_killed()`).
+- Misje mieszkańców: `Adventure.errands`, zasady w `Errands`, podpięte pod te same wywołania `Missions` (zabicia, lochy).
+  `Adventure.news` pokazuje ważny napis na HUD, `Adventure.tracked` to śledzona misja.
+- Kto mieszka w którym budynku i czy da się do niego dojść bez klucza, mówi `Household.of()`, a listę budynków `Household.buildings()`.
+- `Resident.hire(giver)` robi z postaci zleceniodawcę ze znaczkiem, `Resident.shop` kupca.
 - XP rozdaje `Combat.share_xp` (ustawia je drużyna), śmierć bohatera może przejąć `Combat.on_hero_death` (lochy).
 - `hud.add_menu_button(napis, działanie, opis)` dodaje pozycję do Menu, `hud.toast()` pokazuje napis.
 - Przedmioty czytaj przez `Items.data(id)`, nie `Items.ALL[id]`: rzeczy z łupów mają id `wzór~poziom~rzadkość~ziarno`.
@@ -47,5 +51,5 @@ Warstwy kolizji: 1 ściany, 2 bohaterowie, 4 potwory.
 ## Zapisy (`user://`)
 
 `appearance.cfg` (wygląd), `hero.cfg` (poziomy i skille na rolę), `equipment.cfg`, `controls.cfg` (układ przycisków),
-`adventure.cfg` (złoto, zlecenia, przepustki), `survival.cfg` (głód), `party.cfg`, `dungeons.cfg`,
+`adventure.cfg` (złoto, zlecenia, misje, przepustki, zakupy), `survival.cfg` (głód), `party.cfg`, `dungeons.cfg`,
 `checkpoint.cfg` (miejsce startu).

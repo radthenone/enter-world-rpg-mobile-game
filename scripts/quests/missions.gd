@@ -36,6 +36,14 @@ const KINDS := {
 	"upior": {"title": "Szepty po zmroku", "goal": "Upiory", "monster": "upior", "where": "cmentarze, bagna i śniegi", "grades": [2, 6], "need": 3, "pay": 1.6, "icon": "czaszka"},
 	"golem": {"title": "Chodzące skały", "goal": "Golemy", "monster": "golem", "where": "ośnieżone lasy", "grades": [3, 6], "need": 2, "pay": 1.8, "icon": "miecze"},
 	"demon": {"title": "Ogień z otchłani", "goal": "Demony", "monster": "demon", "where": "popielne lasy wokół Popielnego Tronu", "grades": [4, 6], "need": 2, "pay": 2.0, "icon": "miecze"},
+	"goblin": {"title": "Goblińskie myto", "goal": "Gobliny", "monster": "goblin", "where": "lasy i pola", "grades": [0, 4], "need": 7, "pay": 1.2, "icon": "miecze"},
+	"nietoperz": {"title": "Skrzydła nad dachami", "goal": "Krwawe nietoperze", "monster": "nietoperz", "where": "lasy i cmentarze", "grades": [0, 3], "need": 6, "pay": 1.1, "icon": "lapa"},
+	"plugawiec": {"title": "Szlam w studniach", "goal": "Plugawce", "monster": "plugawiec", "where": "lasy, pola i bagna", "grades": [0, 3], "need": 7, "pay": 1.1, "icon": "worek"},
+	"dzik": {"title": "Zryte pola", "goal": "Odyńce", "monster": "dzik", "where": "lasy i pola", "grades": [1, 4], "need": 4, "pay": 1.3, "icon": "lapa"},
+	"skorpion": {"title": "Kolce w trawie", "goal": "Skorpiony", "monster": "skorpion", "where": "dalsze lasy i pola, popielne lasy", "grades": [2, 6], "need": 3, "pay": 1.5, "icon": "lapa"},
+	"troll": {"title": "Troll na trakcie", "goal": "Trolle", "monster": "troll", "where": "dalsze lasy i śniegi", "grades": [2, 6], "need": 2, "pay": 1.8, "icon": "miecze"},
+	"drzewiec": {"title": "Las, który chodzi", "goal": "Drzewce", "monster": "drzewiec", "where": "dalsze lasy", "grades": [2, 5], "need": 2, "pay": 1.7, "icon": "drzewo"},
+	"smok": {"title": "Cień nad krainą", "goal": "Smoki", "monster": "smok", "where": "ośnieżone i popielne lasy", "grades": [4, 6], "need": 1, "pay": 3.4, "icon": "korona"},
 	"loch": {"title": "Zejście do lochu", "goal": "Poziom do osiągnięcia w dowolnym lochu", "grades": [0, 6], "pay": 2.3, "icon": "schody"},
 	"boss": {"title": "Głowa bestii", "goal": "Bossowie w głębi lochów", "grades": [2, 6], "need": 1, "pay": 3.6, "icon": "korona"},
 }
@@ -129,6 +137,7 @@ static func short(job: Dictionary) -> String:
 
 ## Pokonany potwór liczy się do każdego pasującego zlecenia.
 static func killed(kind: String, zone: String, level: int) -> void:
+	Errands.killed(kind, zone)
 	_advance(func(job: Dictionary) -> int:
 		var about: Dictionary = KINDS[job["kind"]]
 		var fits: bool = about["zone"] == zone if about.has("zone") else about.has("monster") and kind.begins_with(about["monster"])
@@ -142,6 +151,13 @@ static func hunted() -> Dictionary:
 		var about: Dictionary = KINDS[job["kind"]]
 		if job["signed"] and about.has("monster"):
 			result[about["monster"]] = maxi(result.get(about["monster"], 0), int(job["need"]) - int(job["progress"]))
+	for errand: Dictionary in Adventure.current().errands:
+		if Errands.about(errand)["kind"] == "monster":
+			var prey: String = Errands.about(errand)["what"]
+			result[prey] = maxi(result.get(prey, 0), int(errand["need"]) - int(errand["progress"]))
+	for prey: String in result.keys():
+		if result[prey] <= 0:
+			result.erase(prey)
 	return result
 
 
@@ -151,15 +167,20 @@ static func missing_in(zone: String) -> int:
 	for job: Dictionary in Adventure.current().jobs:
 		if job["signed"] and KINDS[job["kind"]].get("zone", "") == zone:
 			result = maxi(result, int(job["need"]) - int(job["progress"]))
+	for errand: Dictionary in Adventure.current().errands:
+		if Errands.about(errand)["kind"] == "zone" and Errands.about(errand)["what"] == zone:
+			result = maxi(result, int(errand["need"]) - int(errand["progress"]))
 	return result
 
 
 static func boss_killed() -> void:
+	Errands.boss_killed()
 	_advance(func(job: Dictionary) -> int: return 1 if job["kind"] == "boss" else 0)
 
 
 ## Postać weszła na poziom lochu.
 static func reached_depth(depth: int) -> void:
+	Errands.reached_depth(depth)
 	_advance(func(job: Dictionary) -> int: return maxi(depth - int(job["progress"]), 0) if job["kind"] == "loch" else 0)
 
 
@@ -171,5 +192,7 @@ static func _advance(steps: Callable) -> void:
 		if by > 0 and int(job["progress"]) < int(job["need"]):
 			job["progress"] = mini(int(job["progress"]) + by, int(job["need"]))
 			changed = true
+			if is_ready(job):
+				state.news.emit("%s: gotowe!\nZapłata czeka w okienku gildii." % title(job))
 	if changed:
 		state.save()

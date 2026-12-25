@@ -9,6 +9,19 @@
 - `PartyCrew.join(player)` stawia drużynę w dowolnej scenie. `gate_watch.gd` nie wypuszcza z miasta,
   dopóki drużyna się nie zbierze.
 
+## Misje mieszkańców (`scripts/quests/`)
+
+- **Kto zleca:** król, dworzanie, służba, straż, karczmarze i goście, domownicy, kowale, urzędnicy, kapłani, kupcy i straż przy bramach.
+  Żółty wykrzyknik nad głową (`quest_badge.gd`) to nowa misja, zielony znak zapytania to coś do oddania.
+- **Treść:** `errand_book.gd`. Nowa misja to jeden wpis: kto, rodzaj i własne kwestie (prośba, ponaglenie, podziękowanie, słowa odbiorcy).
+  Rodzaje: potwory, teren, prowiant, przesyłka (w budynku, w mieście, do innego miasta, także z powrotem), zwiad, głębokość lochu, boss.
+- **Zasady:** `errands.gd`. Najwyżej 6 naraz, niezależnie od trzech zleceń gildii. Po wykonaniu ta sama osoba odpoczywa 15 minut,
+  a propozycje zmieniają się co 40 minut. Misja, której nie da się wykonać w okolicy, nie jest proponowana. Przesyłki idą tylko do osób,
+  do których da się dojść bez klucza. Liczba celów i zapłata rosną z kategorią gracza, trudniejsze dają też przedmiot.
+- **Potwory:** w miejscu zaznaczonym na mapie zawsze stoi wataha, której szuka misja (`Wilds._choose`).
+- **Dziennik:** `scripts/ui/journal.gd` (Menu albo dotknięcie listy misji pod portretem): śledzenie i porzucanie.
+- Po zmianach puść `tools/check_errands.gd`: wykonuje na próbę każdą misję.
+
 ## Zlecenia gildii (`scripts/quests/`)
 
 - **Przebieg:** kartka z tablicy, zgłoszenie w okienku (dopiero od tej chwili liczy się postęp i schodzi się drużyna), robota, zapłata

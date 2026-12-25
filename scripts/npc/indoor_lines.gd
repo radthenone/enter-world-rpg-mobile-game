@@ -4,6 +4,18 @@ extends RefCounted
 
 ## Rola: [podpis, kwestie...].
 const ROLES := {
+	# gospodarze z własnymi oknami rozmowy
+	"karczmarz": ["Karczmarz", "Siadaj, siadaj!"],
+	"mistrz": ["Mistrz gildii", "Kartki wiszą na tablicy."],
+	# ulica
+	"straz_bramy": ["Strażnik bramy", "Bez awantur w mieście.", "Brama jest pod dobrą strażą.", "Do zamku tylko za opłatą albo z przepustką.", "Uważaj na karety. Nie zawsze hamują.", "Jak zobaczysz coś z zębami, wołaj."],
+	"kupiec_bron": ["Handlarz bronią", "Wróć, gdy stępisz to, co masz."],
+	"kupiec_zbroja": ["Handlarz zbrojami", "Dobra zbroja nie szeleści."],
+	"kupiec_stroje": ["Krawcowa", "Szew podwójny, słowo daję."],
+	"kupiec_bizuteria": ["Jubiler", "Złoto nie pyta, skąd jest."],
+	"kupiec_ziola": ["Zielarka", "Nie wąchaj tego. Za późno."],
+	"kupiec_jadlo": ["Przekupka", "Jabłka, cebula, chleb!"],
+	"kupiec_starocie": ["Handlarz starociami", "Wszystko ma swoją historię, a ja ją zmyślam."],
 	# karczma
 	"sluzaca_karczmy": ["Dziewka karczemna", "Uważaj, gorące! Kto zamawiał gulasz?", "Przy szynkwasie szybciej się doczekasz.", "Na górze ciepło i czysto. Klucze ma gospodarz.", "Tamci w kącie od rana grają w kości."],
 	"podrozny": ["Podróżny", "Trzy dni w siodle. Tyłek mam jak z drewna.", "Na trakcie coraz więcej wilków. Nie chodź sam po lesie.", "Dobre piwo, uczciwa cena. Rzadkość.", "Szukam kogoś, kto zna drogę przez bagna."],

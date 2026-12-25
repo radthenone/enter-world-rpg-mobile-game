@@ -20,6 +20,7 @@ Skrypt sam pobiera Godota (albo używa zmiennej `GODOT`), wypisuje tylko błędy
 - Lochy: `godot --headless --path . -s tools/check_dungeons.gd` (sale, bramy, dojście do schodów i bossa).
 - Potwory: `godot --headless --path . -s tools/check_monsters.gd` (modele, ruchy, skille, klasy, otwarte polany).
 - Zlecenia gildii: `godot --headless --path . -s tools/check_notices.gd` (liczba kartek, limit, wykonalność).
+- Misje mieszkańców i kupcy: `godot --headless --path . -s tools/check_errands.gd` (zlecenie, znacznik, wykonanie, zapłata, towar, dojście do straganów).
 - Zrzuty i testy dotyku: `xvfb-run -s "-screen 0 1280x720x24"` z `--resolution 1280x720`
   (w `--headless` dotyk nie trafia w joystick).
 - Ostrzeżenie o V-Sync pochodzi z kontenera.
