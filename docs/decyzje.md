@@ -33,6 +33,9 @@
 - **Lochy (2026-12-25):** każdy w jednym własnym stylu, np. jaskinia szkieletów jak mroczne katakumby z kości i krwi. Brzydkie, także jeziora,
   bez czarnych kwadratów. Ciemne, ale widać, co się dzieje; bezpieczne piętra rozjaśnia ogień. Pomieszczenia z przejściami
   jak w Diablo 2, nie jedna wielka jaskinia (taka może być najwyżej na niskich poziomach).
+- **Potwory (2026-12-25):** więcej rodzajów z ciekawymi mechanikami i ruchami, także z gotowych modeli fantasy; klasy od F do SSS obok
+  poziomów. Świat potworów rośnie razem z postacią, a doświadczenie wpada dużo wolniej. Potwory odradzają się po czasie, w rejonie misji
+  jest ich zawsze więcej, niż wymaga misja, i mają tam otwartą przestrzeń do walki, a nie gęsty las.
 - Bez „Zrywu”. Gra tylko na pełnym ekranie w poziomie.
 - **Postacie:** zaakceptowane 2026-12-24. Rozbudowany kreator: najpierw płeć i rola, potem sylwetka, twarz, oczy, usta,
   włosy i kolory. Skromny ekwipunek na start (proste szaty lub ubranie, drewniana broń).
@@ -52,5 +55,6 @@
 - Szansa na łup na początku 40%, od poziomu 8 co piąty przedmiot dla innej roli.
 - Baza postaci z modeli VRoid Studio (zob. [grafika.md](grafika.md)).
 - 22 lochy naraz, znikanie po bossie; siedem stylów lochów i nazwy; jedna wielka jaskinia nie trafia się nigdzie.
+- Które potwory są w której klasie, cechy od klasy B, tempo awansu, czasy powrotu (2,5 min las, 14 s pola i cmentarze).
 
 Potwierdzenie lub zmianę przenieś do listy wyżej albo popraw wpis.

@@ -13,6 +13,7 @@
   Nie rysuj cieczy kafelkami: właściciel odrzucił czarne romby.
 - **Światło:** loch jest ciemny, ale czytelny (`dark` w stylu), z jednym ogniem w sali. Poziomy 6 i 10 to strefy spokoju
   (leczenie, gotowanie, sen, portal): jasne i ciepłe, z kręgiem koszy z ogniem. Po śmierci bohater budzi się w ostatniej z nich.
+- **Poziom potworów** rośnie w głąb, a loch poniżej poziomu bohatera dogania go (`DungeonRun.monster_level`). Czempion grupy ma klasę wyższą o dwa.
 - Mapka i interfejs lochu: `dungeon_hud.gd`.
 - **Uwaga:** zmiana układu w `dungeon_level.gd` psuje zapisane lochy (skrzynie i grupy są zapisane numerami).
   Podnieś wtedy `LAYOUT` w `dungeon_run.gd`: stare znaczniki znikną, a odkryte obozy zostaną.

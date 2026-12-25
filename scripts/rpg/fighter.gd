@@ -37,6 +37,9 @@ var crit := 0.08
 ## Nietykalny, np. w bezpiecznej strefie.
 var untouchable := false
 
+## Dodatek do każdego trafienia, np. {"burn": 0.3}. Mają go potwory z cechami.
+var edge := {}
+
 var body: Node2D
 ## Węzeł z metodą attack(kierunek, czas); może zostać pusty.
 var visual: Node2D
@@ -236,12 +239,16 @@ func use(id: String, aim: Vector2, target: Fighter = null) -> bool:
 func strike(enemy: Fighter, power: float, skill := {}) -> void:
 	if not is_instance_valid(enemy) or not enemy.is_alive():
 		return
+	if not edge.is_empty():
+		skill = edge.merged(skill, true)
 	var critical := randf() < crit * factor("crit") + float(skill.get("crit", 0.0))
 	var amount := damage * power * factor("damage") * randf_range(0.9, 1.1) * (1.8 if critical else 1.0)
 	if skill.has("execute") and enemy.life < enemy.max_life * 0.35:
 		amount *= float(skill["execute"])
 	var color: Color = Color(skill.get("color", "ffffff")).lerp(Color.WHITE, 0.35)
-	enemy.take(amount, self, critical, color)
+	var loss := enemy.take(amount, self, critical, color)
+	if skill.has("steal"):
+		heal(loss * float(skill["steal"]))
 	Fx.hit(enemy.body, enemy.centre(), color)
 	if not enemy.is_alive():
 		return

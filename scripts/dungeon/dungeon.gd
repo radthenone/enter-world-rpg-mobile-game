@@ -533,8 +533,8 @@ func _wake(pack: Dictionary) -> void:
 		var options := {"tint": _tint_of(kind), "zone": "loch"}
 		var monster_level := _run.monster_level()
 		if pack["elite"] and i == 0:
-			options.merge({"name": "Czempion: " + String(Monsters.ALL[kind]["name"]), "size": 1.3, "life": 2.6, "damage": 1.25,
-				"xp": 3.0, "tint": "ffd070"}, true)
+			options.merge({"name": "Czempion: " + String(Monsters.ALL[kind]["name"]), "size": 1.3, "life": 1.9, "damage": 1.1,
+				"xp": 2.0, "rank_up": 2, "tint": "ffd070"}, true)
 			monster_level += 1
 		var at := places[random.randi() % places.size()] + Vector2(random.randf_range(-14, 14), random.randf_range(-8, 8))
 		var monster := Monster.spawn(self, kind, monster_level, at, options)

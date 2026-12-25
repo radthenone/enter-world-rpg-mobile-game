@@ -75,6 +75,11 @@ static func warning(node: Node, at: Vector2, radius: float, time: float) -> void
 	_put(node, GROUND, {"kind": "warning", "at": at, "time": time, "color": Color("ff3020"), "radius": radius})
 
 
+## Kałuża na ziemi, która zostaje przez time sekund.
+static func pool(node: Node, at: Vector2, radius: float, time: float, color: Color) -> void:
+	_put(node, GROUND, {"kind": "pool", "at": at, "time": time, "color": color, "radius": radius, "seed": randi() % 100})
+
+
 ## Pas na ziemi pokazujący kierunek szarży.
 static func arrow(node: Node, at: Vector2, aim: Vector2, reach: float, time: float, color: Color) -> void:
 	_put(node, GROUND, {"kind": "arrow", "at": at, "time": time, "color": color, "aim": aim, "reach": reach})
@@ -157,6 +162,20 @@ func _draw() -> void:
 				draw_circle(Vector2.ZERO, item["radius"] * t, Color(color, 0.34))
 				draw_arc(Vector2.ZERO, item["radius"], 0.0, TAU, 48, Color(color, 0.9), 3.0)
 				draw_set_transform(Vector2.ZERO)
+			"pool":
+				var alpha := minf(1.0, minf(t * 12.0, (1.0 - t) * 5.0))
+				var edge := PackedVector2Array()
+				for i in 28:
+					var angle := TAU * i / 28.0
+					var wave := 0.9 + 0.1 * sin(angle * 3.0 + item["seed"]) + 0.05 * sin(angle * 7.0 + item["seed"] * 2.0)
+					edge.append(at + Vector2(cos(angle), sin(angle) / Combat.FLATTEN) * item["radius"] * wave)
+				draw_colored_polygon(edge, Color(color.darkened(0.45), 0.6 * alpha))
+				edge.append(edge[0])
+				draw_polyline(edge, Color(color, 0.9 * alpha), 3.0)
+				for i in 7:
+					var life := fposmod(t * 6.0 + i * 0.37, 1.0)
+					var spot := at + Vector2.from_angle(i * 2.4 + item["seed"]) * float(item["radius"]) * (0.25 + 0.09 * i) * Vector2(1.0, 0.6)
+					draw_circle(spot - Vector2(0, 10.0 * life), 5.0 * (1.0 - life) + 1.0, Color(color, 0.85 * alpha * (1.0 - life)))
 			"arrow":
 				var aim: Vector2 = item["aim"]
 				var length: float = item["reach"] / Combat.ground(aim).length()

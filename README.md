@@ -26,10 +26,12 @@ a rzecz z plecaka można też **rozbić** na złoto.
 - **Ekran Postać** (klawisz K): statystyki, kolejność skilli na kwadracikach i umiejętności za punkty (po jednym za poziom), w tym Kupiec.
 - **Potwory:** wilki, pająki, bandyci, szkielety, ghule, upiory, golemy i demony. Im dalej od Popielnego Rynku, tym silniejsze.
   Pola i cmentarze są zaznaczone na dużej mapie na czerwono. W miastach jest bezpiecznie.
+- **Potwory:** 21 rodzajów, od goblinów i dzików po smoki, każdy walczy inaczej. Oprócz poziomu mają klasę od F do SSS, widoczną nad głową.
+  Ich poziom rośnie razem z postacią, a pokonane po pewnym czasie wracają.
 - **Śmierć:** postać budzi się w najbliższym mieście i traci część doświadczenia z bieżącego poziomu.
 
 Kod: `scripts/rpg/` (role w `classes.gd`, skille w `skills.gd`, potwory w `monsters.gd`), rozmieszczenie potworów
-w `scripts/world/wilds.gd`. Modele potworów robi `tools/blender/monsters.py`, ikony skilli `tools/skill_icons.py`.
+w `scripts/world/wilds.gd`. Modele potworów robią `tools/blender3d/monsters.py` i `import_monsters.py`, ikony skilli `tools/skill_icons.py`.
 
 ## Mieszkańcy, tawerny i gildie
 
@@ -115,6 +117,7 @@ Pliki `.import` i `.uid` tworzy Godot. Trzeba je commitować razem z plikami, kt
 Budynki, rekwizyty, wnętrza i podłoże powstają z własnych modeli renderowanych skryptami
 w `tools/blender/` (licencja MIT jak kod). Postacie powstały z przykładowych modeli VRoid Studio (pixiv Inc.)
 na ich własnej licencji (`assets/3d/models/hero/LICENSE.md`), stroje i przedmioty są własne.
+Część potworów to modele CC0 z OpenGameArt (`assets/3d/models/monsters/LICENSE.md`).
 
 ## Ustawienia dla telefonu
 

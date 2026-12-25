@@ -222,7 +222,7 @@ func _add_boss_bar() -> void:
 			return
 		var rect := Rect2(_boss_bar.size.x / 2.0 - 190.0, 30, 380, 18)
 		_bar(_boss_bar, rect, float(_boss.fighter.life) / _boss.fighter.max_life, BLOOD)
-		_text_on(_boss_bar, Vector2(rect.get_center().x, 20), "%s  (poz. %d)" % [_boss.title, _boss.level], 22, GOLD))
+		_text_on(_boss_bar, Vector2(rect.get_center().x, 20), "%s  (klasa %s, poz. %d)" % [_boss.title, Monsters.RANKS[_boss.rank], _boss.level], 22, GOLD))
 	add_child(_boss_bar)
 
 
